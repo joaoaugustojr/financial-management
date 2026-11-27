@@ -133,7 +133,7 @@ Feito em par com o agente (está no plan.md):
 - [x] `.claude/settings.json` (versionado): o agente roda sem pedir permissão os comandos de leitura e verificação (testes, Pint, PHPStan, lint, `make:*`, `route:list`, git de leitura). Pede confirmação para os destrutivos ou que saem da máquina (`migrate:fresh`, `db:wipe`, `down -v`, `git commit`, `git push`). O Pint roda sozinho depois de cada edição, pelo PHP do host, que funciona mesmo com os containers parados. Permissões pessoais ficam no `.claude/settings.local.json`, que é ignorado.
 - [x] Skill oficial do shadcn-vue: `npx skills add unovue/shadcn-vue -s shadcn-vue -a claude-code --copy -y`, travada no `skills-lock.json`. A CLI do shadcn-vue roda no container: `sail pnpm dlx shadcn-vue@latest add <componente>`.
 - [x] Remover cadastro público, verificação de e-mail e passkeys do Fortify, e criar o usuário inicial pelo `.env` (`INITIAL_USER_*` + `sail artisan db:seed`).
-- Mensagens de validação em pt-BR (`lang/pt_BR`).
+- [x] Mensagens em pt-BR sem pacote extra: `lang/pt_BR/{validation,auth,passwords,pagination}.php`, os nomes dos campos (`attributes`) e o `lang/pt_BR.json` para as mensagens soltas do kit. O `lang/en` não fica no projeto (o Laravel já traz o inglês). Teste garantindo as mensagens em português.
 
 ## Observações
 
