@@ -138,6 +138,14 @@ O que hoje está escrito dentro do texto da linha vira campo.
     - Subcategoria é criada e renomeada **na própria linha** (Enter salva, Esc cancela).
     - **Lista padrão para conta nova:** Casa, Transporte, Alimentação, Saúde, Lazer, Educação e Compras, com subcategorias genéricas (`CreateDefaultCategoriesAction`).
     - Nome único: por conta (categoria) e por categoria (subcategoria), validado antes de chegar ao banco.
+- **Cadastros (implementados):**
+    - Abas: Categorias, Pessoas, Formas de pagamento, Recorrentes, Parcelamentos e Receitas, todas sob o item **Cadastros** do menu.
+    - **Dinheiro:** digitado como "1.234,56" e convertido para centavos uma única vez (`MoneyCast` + `Money::PATTERN`). "1234.56" é recusado, para não haver ambiguidade.
+    - **Mês:** campo `<input type="month">` ("2027-01"), guardado como o primeiro dia (`MonthCast`). O banco recusa datas que não sejam dia 1.
+    - **Referências** (subcategoria, pessoa, forma de pagamento) sempre validadas com `TenantRule::exists` e protegidas no banco por chave composta com `account_id`.
+    - **Pessoas e formas de pagamento** são arquivadas, não apagadas. **Recorrentes, parcelamentos manuais e receitas** podem ser excluídos (com confirmação): meses já abertos guardam a própria cópia.
+    - **Conta nova** começa também com as formas de pagamento Boleto, PIX, Débito automático e Dinheiro. Cartões são cadastrados pelo usuário, com o dia de fechamento e o de vencimento (o banco exige os dois para cartão).
+    - Parcelamentos de cartão e de fatura aparecem na lista, mas só os manuais são editados na tela.
 - **Repositório público:** nenhum dado pessoal real no repositório. Seeders, factories, testes e arquivos de exemplo de CSV usam dados fictícios. `.env` nunca vai para o git.
 
 ### Stack

@@ -36,6 +36,10 @@ const editing = computed(
 );
 const openEditor = useEditorFocus(editingId, 'bill-editor');
 
+const activeCount = computed(
+    () => props.bills.filter((b) => b.isActive).length,
+);
+
 const activeTotal = computed(() =>
     props.bills
         .filter((b) => b.isActive)
@@ -75,7 +79,8 @@ const toggle = (bill: RecurringBill, active: boolean) =>
             <CardHeader class="py-5">
                 <CardTitle>Contas recorrentes</CardTitle>
                 <CardDescription class="mt-1">
-                    {{ bills.filter((b) => b.isActive).length }} ativas ·
+                    {{ activeCount }}
+                    {{ activeCount === 1 ? 'ativa' : 'ativas' }} ·
                     {{ formatMoney(activeTotal) }} por mês
                 </CardDescription>
             </CardHeader>

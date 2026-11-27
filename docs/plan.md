@@ -30,12 +30,13 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 
 - [x] Base do multi-tenant: `accounts`, `users.account_id`, `CurrentAccount`, trait `BelongsToAccount` (falha fechada) e testes de isolamento.
 - [x] Dados de categorias e subcategorias: migrations, models, factories, FK composta por conta e `CHECK` do ícone.
-- [ ] Migrations, models e factories do resto do domínio (pessoas, formas de pagamento, recorrentes, parcelamentos, contas a pagar, receitas), cada um com a sua feature, sempre com `account_id` e teste de isolamento.
+- [x] Pessoas, formas de pagamento, contas recorrentes, parcelamentos manuais e receitas recorrentes: dados, telas (abas de Cadastros) e testes de isolamento.
+- [ ] Contas a pagar e receitas do mês (entram com "Abrir mês").
 - [x] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
 - [x] Categorias e subcategorias (tela "Cadastros → Categorias"): criar, renomear, trocar ícone, ordenar (arrastar ou setas do teclado), arquivar e restaurar ("Mostrar arquivadas"); lista padrão de 7 categorias para conta nova.
-- [ ] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.
+- [x] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.
 - [ ] Receitas do mês: lançar várias (descrição, previsto, recebido), recorrentes ou avulsas; marcar como recebida.
-- [ ] Parcelas com `k/n` calculado + testes (primeira e última parcela, virada de ano).
+- [x] Parcelas com `k/n` calculado + testes (primeira e última parcela, virada de ano): `InstallmentSchedule`.
 - [ ] **Abrir mês:** cria o mês de pagamento e traz as contas recorrentes ativas, as parcelas do mês e as receitas recorrentes. Rodar duas vezes não duplica nada. Com testes.
 - [ ] Débito automático marcado como pago no dia do vencimento (tarefa agendada diária, com possibilidade de desfazer) + teste.
 - [ ] Tela do mês: saldo previsto e realizado no topo (verde/vermelho, atualiza a cada lançamento); receitas e despesas em blocos por categoria → subcategoria com subtotal (como a planilha); totais por pessoa; lista de contas com status colorido (paga / pendente / vencida); marcar como paga (valor real e data); linha digitável do boleto com botão de copiar; adicionar uma conta avulsa.
