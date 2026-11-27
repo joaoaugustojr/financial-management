@@ -126,10 +126,10 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Migrations e seeders:** até a primeira ida para produção, **sempre os mesmos arquivos**. Uma mudança de esquema edita a migration original (`create_*`), uma mudança de dados edita o seeder existente, e o banco de dev é recriado com `migrate:fresh --seed`. **A partir da primeira ida para produção** (a produção local com dados reais conta), cada mudança vira uma **nova** migration ou um **novo** seeder, e nunca se edita um que já rodou em produção.
 - **Multi-tenant desde a primeira migration:** toda tabela do domínio tem `account_id`, e toda consulta é filtrada pela conta do usuário logado (escopo global no model). Um usuário pertence a uma conta. **Tabela `accounts` própria, sem o `--teams` do starter kit:** troca de time e convites não são necessários agora. Se um dia uma conta tiver vários usuários, os convites entram sobre a nossa tabela.
 - **Como o tenant é aplicado (implementado):**
-  - `accounts` é o tenant. `users.account_id` aponta para ele, e apagar a conta apaga os usuários.
-  - `App\Support\Tenancy\CurrentAccount` informa a conta atual: em requisições, vem do usuário logado; em seeders, comandos e jobs, é preciso chamar `set()`.
-  - O trait `BelongsToAccount` filtra toda consulta pela conta atual e preenche `account_id` ao criar. **Sem conta atual, a consulta não traz nada e criar lança erro** (falha fechada). `account_id` nunca é `fillable`.
-  - **Filho aponta para o pai pela dupla `(id, account_id)`:** a chave estrangeira composta faz o próprio banco impedir uma subcategoria de outra conta. Esse padrão vale para toda tabela filha do domínio.
+    - `accounts` é o tenant. `users.account_id` aponta para ele, e apagar a conta apaga os usuários.
+    - `App\Support\Tenancy\CurrentAccount` informa a conta atual: em requisições, vem do usuário logado; em seeders, comandos e jobs, é preciso chamar `set()`.
+    - O trait `BelongsToAccount` filtra toda consulta pela conta atual e preenche `account_id` ao criar. **Sem conta atual, a consulta não traz nada e criar lança erro** (falha fechada). `account_id` nunca é `fillable`.
+    - **Filho aponta para o pai pela dupla `(id, account_id)`:** a chave estrangeira composta faz o próprio banco impedir uma subcategoria de outra conta. Esse padrão vale para toda tabela filha do domínio.
 - **Categorias e subcategorias (dados):** nome único por conta (categoria) e por categoria (subcategoria); `position` para ordenar; `archived_at` para arquivar; categoria com subcategorias não pode ser apagada (só arquivada). O ícone é um enum (`CategoryIcon`, 12 ícones Lucide) com `CHECK` no banco.
 - **Repositório público:** nenhum dado pessoal real no repositório. Seeders, factories, testes e arquivos de exemplo de CSV usam dados fictícios. `.env` nunca vai para o git.
 

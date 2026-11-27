@@ -1,0 +1,87 @@
+/*
+ * Brand layer from the approved mockups. app.css belongs to the shadcn-vue CLI;
+ * every override and app-specific token lives here.
+ */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@theme inline {
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+    --color-positive: var(--positive);
+    --color-positive-soft: var(--positive-soft);
+    --color-negative: var(--negative);
+    --color-negative-soft: var(--negative-soft);
+    --color-pending: var(--pending);
+    --color-pending-soft: var(--pending-soft);
+    --color-third-party: var(--third-party);
+    --color-hero: var(--hero);
+    --color-hero-foreground: var(--hero-foreground);
+    --color-hero-muted: var(--hero-muted);
+    --color-hero-positive: var(--hero-positive);
+}
+
+:root {
+    --background: #f2f1ee;
+    --foreground: #1c1917;
+    --card: #ffffff;
+    --card-foreground: #1c1917;
+    --popover: #ffffff;
+    --popover-foreground: #1c1917;
+    --primary: #1c1917;
+    --primary-foreground: #fafaf9;
+    --secondary: #efedea;
+    --secondary-foreground: #1c1917;
+    --muted: #f4f3f1;
+    --muted-foreground: #6b6560;
+    --accent: #edebe8;
+    --accent-foreground: #1c1917;
+    --border: #e2dfda;
+    --input: #d6d2cd;
+    --ring: #a8a29e;
+
+    --positive: #047857;
+    --positive-soft: #ecfdf5;
+    --negative: #be123c;
+    --negative-soft: #fff1f2;
+    --pending: #b45309;
+    --pending-soft: #fffbeb;
+    --third-party: #6d5bd0;
+    --hero: #1c1917;
+    --hero-foreground: #fafaf9;
+    --hero-muted: #a8a29e;
+    --hero-positive: #6ee7b7;
+}
+
+.dark {
+    --background: #0c0a09;
+    --foreground: #f5f5f4;
+    --card: #151311;
+    --card-foreground: #f5f5f4;
+    --popover: #1c1917;
+    --popover-foreground: #f5f5f4;
+    --primary: #f5f5f4;
+    --primary-foreground: #1c1917;
+    --secondary: #24211e;
+    --secondary-foreground: #f5f5f4;
+    --muted: #1e1b19;
+    --muted-foreground: #a8a29e;
+    --accent: #24211e;
+    --accent-foreground: #f5f5f4;
+    --border: #292524;
+    --input: #3a3531;
+    --ring: #78716c;
+
+    --positive: #34d399;
+    --positive-soft: #0f2a20;
+    --negative: #fb7185;
+    --negative-soft: #33141b;
+    --pending: #fbbf24;
+    --pending-soft: #2e2410;
+    --third-party: #a99bf5;
+    --hero: #1c1917;
+    --hero-foreground: #f5f5f4;
+    --hero-muted: #a8a29e;
+    --hero-positive: #6ee7b7;
+}

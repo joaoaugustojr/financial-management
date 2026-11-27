@@ -55,6 +55,8 @@ description: Frontend standard for the Inertia + Vue 3 + shadcn-vue screens — 
 
 ## Styling and theme
 
+- **`resources/css/app.css` belongs to the shadcn-vue CLI** (it rewrites it on `init`/`add`); never edit it by hand beyond the final `@import './brand.css';`. **All brand tokens live in `resources/css/brand.css`**: stone palette, Geist (self-hosted via `@fontsource-variable`), and the app tokens exposed as Tailwind colors: `positive`, `negative`, `pending` (+ `-soft`), `third-party`, `hero*`. Use them as `text-positive`, `bg-pending-soft`, etc.
+- The app shell is `AppHeaderLayout` + `AppHeader` (top nav, `AppearanceTabs` Sistema/Claro/Escuro). Add a nav item to `navItems` in `AppHeader.vue` when its screen ships, never before.
 - Tailwind utilities with **semantic tokens only** (`bg-background`, `text-muted-foreground`, `bg-primary`). No raw hex colors or palette classes in components.
 - Light, dark and system through the starter kit's appearance setting. Every screen works in both.
 - Icons from `@lucide/vue` (the package the starter kit ships), imported explicitly. Icon-only buttons get a pt-BR `aria-label`.
