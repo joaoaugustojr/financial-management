@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\SubcategoryController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,14 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('people/{person}', 'update')->name('people.update');
         Route::patch('people/{person}/archive', 'archive')->name('people.archive');
         Route::patch('people/{person}/restore', 'restore')->name('people.restore');
+    });
+
+    Route::controller(PaymentSourceController::class)->group(function () {
+        Route::get('payment-sources', 'index')->name('payment-sources.index');
+        Route::post('payment-sources', 'store')->name('payment-sources.store');
+        Route::patch('payment-sources/{paymentSource}', 'update')->name('payment-sources.update');
+        Route::patch('payment-sources/{paymentSource}/archive', 'archive')->name('payment-sources.archive');
+        Route::patch('payment-sources/{paymentSource}/restore', 'restore')->name('payment-sources.restore');
     });
 
     Route::controller(SubcategoryController::class)->group(function () {

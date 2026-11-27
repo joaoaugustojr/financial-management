@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Data\PaymentSources;
+
+use App\Models\PaymentSource;
+use Spatie\LaravelData\Data;
+
+class PaymentSourceData extends Data
+{
+    public function __construct(
+        public int $id,
+        public string $name,
+        public string $kind,
+        public ?int $closingDay,
+        public ?int $dueDay,
+        public bool $archived,
+    ) {}
+
+    public static function fromModel(PaymentSource $source): self
+    {
+        return new self(
+            id: $source->id,
+            name: $source->name,
+            kind: $source->kind->value,
+            closingDay: $source->closing_day,
+            dueDay: $source->due_day,
+            archived: $source->archived_at !== null,
+        );
+    }
+}

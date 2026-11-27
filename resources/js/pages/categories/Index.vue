@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useEditorFocus } from '@/composables/useEditorFocus';
 import { useReorderable } from '@/composables/useReorderable';
 import type { Category } from '@/types/categories';
 
@@ -35,15 +36,7 @@ const editing = computed(
     () => props.categories.find((c) => c.id === editingId.value) ?? null,
 );
 
-const openEditor = (id: number | null) => {
-    editingId.value = id;
-
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-        document
-            .getElementById('category-editor')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-};
+const openEditor = useEditorFocus(editingId, 'category-editor');
 
 const order = useReorderable(items, (ids) =>
     router.put(

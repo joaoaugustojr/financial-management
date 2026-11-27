@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Categories\CreateDefaultCategoriesAction;
+use App\Actions\PaymentSources\CreateDefaultPaymentSourcesAction;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -42,5 +43,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         app(CreateDefaultCategoriesAction::class)->handle($account);
+        app(CreateDefaultPaymentSourcesAction::class)->handle($account);
     }
 }
