@@ -4,7 +4,7 @@ import ClassificationFields from '@/components/forms/ClassificationFields.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
-import EditorCard from '@/components/registry/EditorCard.vue';
+import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
@@ -24,7 +24,7 @@ const props = defineProps<{
     people: PersonData[];
     paymentSources: PaymentSourceData[];
 }>();
-defineEmits<{ deleted: [] }>();
+const emit = defineEmits<{ done: [] }>();
 
 const { form, submit } = useRegistryForm(
     () => props.bill,
@@ -42,11 +42,12 @@ const { form, submit } = useRegistryForm(
         store: () => RecurringBillController.store.url(),
         update: (id) => RecurringBillController.update.url(id),
     },
+    () => emit('done'),
 );
 </script>
 
 <template>
-    <EditorCard
+    <EditorForm
         :title="bill ? 'Editar conta recorrente' : 'Nova conta recorrente'"
         :description="bill?.name ?? 'Entra sozinha em todo mês aberto.'"
         :is-editing="!!bill"
@@ -125,8 +126,8 @@ const { form, submit } = useRegistryForm(
                 :url="RecurringBillController.destroy.url(bill!.id)"
                 title="Excluir conta recorrente?"
                 description="Ela deixa de entrar nos próximos meses. Meses já abertos não mudam."
-                @deleted="$emit('deleted')"
+                @deleted="emit('done')"
             />
         </template>
-    </EditorCard>
+    </EditorForm>
 </template>

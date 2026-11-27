@@ -2,7 +2,7 @@
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import InputError from '@/components/InputError.vue';
 import ArchiveRecordButton from '@/components/registry/ArchiveRecordButton.vue';
-import EditorCard from '@/components/registry/EditorCard.vue';
+import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
@@ -10,7 +10,7 @@ import { categoryIcons } from '@/lib/categoryIcons';
 import type { CategoryData, CategoryIcon } from '@/types/generated';
 
 const props = defineProps<{ category: CategoryData | null }>();
-const emit = defineEmits<{ archived: [] }>();
+const emit = defineEmits<{ done: [] }>();
 
 const { form, submit } = useRegistryForm(
     () => props.category,
@@ -22,11 +22,12 @@ const { form, submit } = useRegistryForm(
         store: () => CategoryController.store.url(),
         update: (id) => CategoryController.update.url(id),
     },
+    () => emit('done'),
 );
 </script>
 
 <template>
-    <EditorCard
+    <EditorForm
         :title="category ? 'Editar categoria' : 'Nova categoria'"
         :description="category?.name ?? 'Nome e ícone'"
         :is-editing="!!category"
@@ -80,8 +81,8 @@ const { form, submit } = useRegistryForm(
         <template #secondary>
             <ArchiveRecordButton
                 :url="CategoryController.archived.url(category!.id)"
-                @archived="emit('archived')"
+                @archived="emit('done')"
             />
         </template>
-    </EditorCard>
+    </EditorForm>
 </template>

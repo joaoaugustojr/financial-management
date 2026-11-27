@@ -4,7 +4,7 @@ import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourc
 import OptionSelect from '@/components/forms/OptionSelect.vue';
 import InputError from '@/components/InputError.vue';
 import ArchiveRecordButton from '@/components/registry/ArchiveRecordButton.vue';
-import EditorCard from '@/components/registry/EditorCard.vue';
+import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
@@ -12,7 +12,7 @@ import { paymentKinds } from '@/lib/paymentKinds';
 import type { PaymentKind, PaymentSourceData } from '@/types/generated';
 
 const props = defineProps<{ source: PaymentSourceData | null }>();
-const emit = defineEmits<{ archived: [] }>();
+const emit = defineEmits<{ done: [] }>();
 
 const { form, submit } = useRegistryForm(
     () => props.source,
@@ -26,6 +26,7 @@ const { form, submit } = useRegistryForm(
         store: () => PaymentSourceController.store.url(),
         update: (id) => PaymentSourceController.update.url(id),
     },
+    () => emit('done'),
 );
 
 const kindOptions = Object.entries(paymentKinds).map(([value, kind]) => ({
@@ -39,7 +40,7 @@ const kind = computed({
 </script>
 
 <template>
-    <EditorCard
+    <EditorForm
         :title="
             source ? 'Editar forma de pagamento' : 'Nova forma de pagamento'
         "
@@ -103,8 +104,8 @@ const kind = computed({
         <template #secondary>
             <ArchiveRecordButton
                 :url="PaymentSourceController.archived.url(source!.id)"
-                @archived="emit('archived')"
+                @archived="emit('done')"
             />
         </template>
-    </EditorCard>
+    </EditorForm>
 </template>

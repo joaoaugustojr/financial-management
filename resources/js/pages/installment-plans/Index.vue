@@ -4,7 +4,7 @@ import { Pencil, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import InstallmentPlanEditor from '@/components/installment-plans/InstallmentPlanEditor.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
-import RegistrySplit from '@/components/registry/RegistrySplit.vue';
+import EditorDialog from '@/components/registry/EditorDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +13,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { useEditorFocus } from '@/composables/useEditorFocus';
+import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatMoney } from '@/lib/money';
 import { formatMonth } from '@/lib/months';
@@ -48,11 +48,8 @@ const visible = computed(() =>
     ),
 );
 
-const editingId = ref<number | null>(null);
-const editing = computed(
-    () => props.plans.find((p) => p.id === editingId.value) ?? null,
-);
-const openEditor = useEditorFocus(editingId);
+const { isOpen, editing, isEditing, openNew, openEdit, close } =
+    useRegistryEditor(() => props.plans);
 
 const originLabel: Record<InstallmentOrigin, string> = {
     manual: 'Manual',
@@ -72,144 +69,142 @@ const progress = (plan: InstallmentPlanData) =>
         description="Manuais geram uma conta por mês. Os de cartão nascem na importação da fatura e ficam dentro dela."
     >
         <template #actions>
-            <Button @click="openEditor(null)">
+            <Button @click="openNew()">
                 <Plus />
                 Novo parcelamento manual
             </Button>
         </template>
     </RegistryHeader>
 
-    <RegistrySplit>
-        <Card class="gap-0 py-0">
-            <CardHeader
-                class="flex flex-row flex-wrap items-center justify-between gap-4 py-5"
+    <Card class="gap-0 py-0">
+        <CardHeader
+            class="flex flex-row flex-wrap items-center justify-between gap-4 py-5"
+        >
+            <div>
+                <CardTitle>Parcelamentos</CardTitle>
+                <CardDescription class="mt-1"
+                    >{{ visible.length }} no filtro</CardDescription
+                >
+            </div>
+            <div
+                role="radiogroup"
+                aria-label="Origem"
+                class="inline-flex h-9 items-center gap-0.5 rounded-lg bg-muted p-0.5"
             >
-                <div>
-                    <CardTitle>Parcelamentos</CardTitle>
-                    <CardDescription class="mt-1"
-                        >{{ visible.length }} no filtro</CardDescription
-                    >
-                </div>
-                <div
-                    role="radiogroup"
-                    aria-label="Origem"
-                    class="inline-flex h-9 items-center gap-0.5 rounded-lg bg-muted p-0.5"
-                >
-                    <button
-                        v-for="option in filters"
-                        :key="option.value"
-                        type="button"
-                        role="radio"
-                        :aria-checked="filter === option.value"
-                        :class="[
-                            'h-8 rounded-md px-3 text-sm font-medium transition-colors',
-                            filter === option.value
-                                ? 'bg-card text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground',
-                        ]"
-                        @click="filter = option.value"
-                    >
-                        {{ option.label }}
-                    </button>
-                </div>
-            </CardHeader>
-            <ul class="border-t border-border">
-                <li
-                    v-for="plan in visible"
-                    :key="plan.id"
+                <button
+                    v-for="option in filters"
+                    :key="option.value"
+                    type="button"
+                    role="radio"
+                    :aria-checked="filter === option.value"
                     :class="[
-                        'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 last:border-b-0',
-                        plan.id === editingId ? 'bg-accent' : 'hover:bg-muted',
+                        'h-8 rounded-md px-3 text-sm font-medium transition-colors',
+                        filter === option.value
+                            ? 'bg-card text-foreground shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground',
                     ]"
+                    @click="filter = option.value"
                 >
-                    <span
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
-                    >
-                        <component
-                            :is="categoryIcon(plan.classification.categoryIcon)"
-                            class="size-4"
-                            aria-hidden="true"
-                        />
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 font-medium">
-                            <span class="truncate">{{ plan.name }}</span>
-                            <Badge
-                                :variant="
-                                    plan.origin === 'manual'
-                                        ? 'outline'
-                                        : 'secondary'
-                                "
-                                >{{ originLabel[plan.origin] }}</Badge
-                            >
-                        </div>
-                        <div class="text-sm text-muted-foreground">
-                            {{ plan.classification.categoryName }} ·
-                            {{ plan.classification.subcategoryName }} ·
-                            {{ plan.classification.paymentSourceName
-                            }}<template v-if="plan.classification.personName">
-                                · para
-                                {{ plan.classification.personName }}</template
-                            >
-                        </div>
+                    {{ option.label }}
+                </button>
+            </div>
+        </CardHeader>
+        <ul class="border-t border-border">
+            <li
+                v-for="plan in visible"
+                :key="plan.id"
+                :class="[
+                    'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 last:border-b-0',
+                    isEditing(plan.id) ? 'bg-accent' : 'hover:bg-muted',
+                ]"
+            >
+                <span
+                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
+                >
+                    <component
+                        :is="categoryIcon(plan.classification.categoryIcon)"
+                        class="size-4"
+                        aria-hidden="true"
+                    />
+                </span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 font-medium">
+                        <span class="truncate">{{ plan.name }}</span>
+                        <Badge
+                            :variant="
+                                plan.origin === 'manual'
+                                    ? 'outline'
+                                    : 'secondary'
+                            "
+                            >{{ originLabel[plan.origin] }}</Badge
+                        >
                     </div>
-                    <div class="flex w-48 items-center gap-2">
+                    <div class="text-sm text-muted-foreground">
+                        {{ plan.classification.categoryName }} ·
+                        {{ plan.classification.subcategoryName }} ·
+                        {{ plan.classification.paymentSourceName
+                        }}<template v-if="plan.classification.personName">
+                            · para
+                            {{ plan.classification.personName }}</template
+                        >
+                    </div>
+                </div>
+                <div class="flex w-48 items-center gap-2">
+                    <div
+                        class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                        role="progressbar"
+                        :aria-valuenow="plan.dueCount"
+                        aria-valuemin="0"
+                        :aria-valuemax="plan.installmentsCount"
+                        :aria-label="`${plan.dueCount} de ${plan.installmentsCount} parcelas`"
+                    >
                         <div
-                            class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-                            role="progressbar"
-                            :aria-valuenow="plan.dueCount"
-                            aria-valuemin="0"
-                            :aria-valuemax="plan.installmentsCount"
-                            :aria-label="`${plan.dueCount} de ${plan.installmentsCount} parcelas`"
-                        >
-                            <div
-                                class="h-full rounded-full bg-foreground"
-                                :style="{ width: `${progress(plan)}%` }"
-                            ></div>
-                        </div>
-                        <span
-                            class="w-14 text-right text-sm text-muted-foreground tabular-nums"
-                            >{{ plan.dueCount || '—' }}/{{
-                                plan.installmentsCount
-                            }}</span
-                        >
+                            class="h-full rounded-full bg-foreground"
+                            :style="{ width: `${progress(plan)}%` }"
+                        ></div>
                     </div>
-                    <div class="w-32 text-right">
-                        <div class="font-medium tabular-nums">
-                            {{ formatMoney(plan.installmentCents) }}
-                        </div>
-                        <div class="text-xs text-muted-foreground">
-                            até {{ formatMonth(plan.lastMonth) }}
-                        </div>
-                    </div>
-                    <Button
-                        v-if="plan.origin === 'manual'"
-                        variant="ghost"
-                        size="icon-sm"
-                        :aria-label="`Editar ${plan.name}`"
-                        @click="openEditor(plan.id)"
+                    <span
+                        class="w-14 text-right text-sm text-muted-foreground tabular-nums"
+                        >{{ plan.dueCount || '—' }}/{{
+                            plan.installmentsCount
+                        }}</span
                     >
-                        <Pencil />
-                    </Button>
-                    <span v-else class="size-8" aria-hidden="true"></span>
-                </li>
-                <li
-                    v-if="visible.length === 0"
-                    class="px-6 py-10 text-center text-muted-foreground"
+                </div>
+                <div class="w-32 text-right">
+                    <div class="font-medium tabular-nums">
+                        {{ formatMoney(plan.installmentCents) }}
+                    </div>
+                    <div class="text-xs text-muted-foreground">
+                        até {{ formatMonth(plan.lastMonth) }}
+                    </div>
+                </div>
+                <Button
+                    v-if="plan.origin === 'manual'"
+                    variant="ghost"
+                    size="icon-sm"
+                    :aria-label="`Editar ${plan.name}`"
+                    @click="openEdit(plan.id)"
                 >
-                    Nenhum parcelamento aqui.
-                </li>
-            </ul>
-        </Card>
+                    <Pencil />
+                </Button>
+                <span v-else class="size-8" aria-hidden="true"></span>
+            </li>
+            <li
+                v-if="visible.length === 0"
+                class="px-6 py-10 text-center text-muted-foreground"
+            >
+                Nenhum parcelamento aqui.
+            </li>
+        </ul>
+    </Card>
 
-        <template #editor>
-            <InstallmentPlanEditor
-                :plan="editing"
-                :categories="categories"
-                :people="people"
-                :payment-sources="paymentSources"
-                @deleted="editingId = null"
-            />
-        </template>
-    </RegistrySplit>
+    <EditorDialog v-model:open="isOpen">
+        <InstallmentPlanEditor
+            :plan="editing"
+            :categories="categories"
+            :people="people"
+            :payment-sources="paymentSources"
+            @done="close"
+        />
+    </EditorDialog>
 </template>

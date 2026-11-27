@@ -15,6 +15,7 @@ export function useRegistryForm<
     record: () => TRecord | null,
     toForm: (record: TRecord | null) => TForm,
     urls: { store: () => string; update: (id: number) => string },
+    onSaved: () => void = () => {},
 ) {
     const form = useForm<TForm>(toForm(null));
 
@@ -32,14 +33,20 @@ export function useRegistryForm<
         const current = record();
 
         if (current) {
-            form.patch(urls.update(current.id), { preserveScroll: true });
+            form.patch(urls.update(current.id), {
+                preserveScroll: true,
+                onSuccess: onSaved,
+            });
 
             return;
         }
 
         form.post(urls.store(), {
             preserveScroll: true,
-            onSuccess: () => form.reset(),
+            onSuccess: () => {
+                form.reset();
+                onSaved();
+            },
         });
     };
 

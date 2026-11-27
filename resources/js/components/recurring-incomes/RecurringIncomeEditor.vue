@@ -3,7 +3,7 @@ import RecurringIncomeController from '@/actions/App/Http/Controllers/RecurringI
 import MoneyInput from '@/components/forms/MoneyInput.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
-import EditorCard from '@/components/registry/EditorCard.vue';
+import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
@@ -12,7 +12,7 @@ import { currentMonthInput, monthToInput } from '@/lib/months';
 import type { RecurringIncomeData } from '@/types/generated';
 
 const props = defineProps<{ income: RecurringIncomeData | null }>();
-defineEmits<{ deleted: [] }>();
+const emit = defineEmits<{ done: [] }>();
 
 const { form, submit } = useRegistryForm(
     () => props.income,
@@ -29,11 +29,12 @@ const { form, submit } = useRegistryForm(
         store: () => RecurringIncomeController.store.url(),
         update: (id) => RecurringIncomeController.update.url(id),
     },
+    () => emit('done'),
 );
 </script>
 
 <template>
-    <EditorCard
+    <EditorForm
         :title="income ? 'Editar receita' : 'Nova receita recorrente'"
         :description="
             income?.name ??
@@ -106,8 +107,8 @@ const { form, submit } = useRegistryForm(
                 :url="RecurringIncomeController.destroy.url(income!.id)"
                 title="Excluir receita recorrente?"
                 description="Ela deixa de entrar nos próximos meses. Meses já abertos não mudam."
-                @deleted="$emit('deleted')"
+                @deleted="emit('done')"
             />
         </template>
-    </EditorCard>
+    </EditorForm>
 </template>

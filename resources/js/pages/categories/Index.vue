@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { GripVertical, Plus } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import CategoryEditor from '@/components/categories/CategoryEditor.vue';
 import CategoryRow from '@/components/categories/CategoryRow.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
-import RegistrySplit from '@/components/registry/RegistrySplit.vue';
+import EditorDialog from '@/components/registry/EditorDialog.vue';
 import ShowArchivedSwitch from '@/components/registry/ShowArchivedSwitch.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +15,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { useEditorFocus } from '@/composables/useEditorFocus';
+import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { useReorderable } from '@/composables/useReorderable';
 import type { CategoryData } from '@/types/generated';
 
@@ -31,11 +31,8 @@ watch(
     { immediate: true },
 );
 
-const editingId = ref<number | null>(null);
-const editing = computed(
-    () => props.categories.find((c) => c.id === editingId.value) ?? null,
-);
-const openEditor = useEditorFocus(editingId);
+const { isOpen, editing, isEditing, openNew, openEdit, close } =
+    useRegistryEditor(() => props.categories);
 
 const order = useReorderable(items, (ids) =>
     router.put(
@@ -54,67 +51,63 @@ const order = useReorderable(items, (ids) =>
         description="Arraste para mudar a ordem. Arquivar esconde das listas e mantém o histórico."
     >
         <template #actions>
-            <Button @click="openEditor(null)">
+            <Button @click="openNew()">
                 <Plus />
                 Nova categoria
             </Button>
         </template>
     </RegistryHeader>
 
-    <RegistrySplit>
-        <Card class="gap-0 py-0">
-            <CardHeader
-                class="flex flex-row items-center justify-between gap-4 py-5"
-            >
-                <div>
-                    <CardTitle>Categorias e subcategorias</CardTitle>
-                    <CardDescription class="mt-1"
-                        >{{ items.length }}
-                        {{
-                            items.length === 1 ? 'categoria' : 'categorias'
-                        }}</CardDescription
-                    >
-                </div>
-                <ShowArchivedSwitch :show-archived="showArchived" />
-            </CardHeader>
-
-            <div class="border-t border-border">
-                <CategoryRow
-                    v-for="category in items"
-                    :key="category.id"
-                    :category="category"
-                    :is-selected="category.id === editingId"
-                    :draggable="!category.archived"
-                    :class="
-                        order.draggingId.value === category.id && 'opacity-50'
-                    "
-                    @dragstart="order.onDragStart(category, $event)"
-                    @dragover.prevent="order.onDragOver(category)"
-                    @dragend="order.onDragEnd"
-                    @edit="openEditor(category.id)"
+    <Card class="gap-0 py-0">
+        <CardHeader
+            class="flex flex-row items-center justify-between gap-4 py-5"
+        >
+            <div>
+                <CardTitle>Categorias e subcategorias</CardTitle>
+                <CardDescription class="mt-1"
+                    >{{ items.length }}
+                    {{
+                        items.length === 1 ? 'categoria' : 'categorias'
+                    }}</CardDescription
                 >
-                    <template #handle>
-                        <button
-                            type="button"
-                            class="cursor-grab text-muted-foreground"
-                            :aria-label="`Reordenar ${category.name} (setas para cima e para baixo)`"
-                            @keydown="order.onHandleKey(category, $event)"
-                        >
-                            <GripVertical class="size-4" aria-hidden="true" />
-                        </button>
-                    </template>
-                </CategoryRow>
-                <p
-                    v-if="items.length === 0"
-                    class="px-6 py-10 text-center text-muted-foreground"
-                >
-                    Nenhuma categoria ainda. Crie a primeira ao lado.
-                </p>
             </div>
-        </Card>
+            <ShowArchivedSwitch :show-archived="showArchived" />
+        </CardHeader>
 
-        <template #editor>
-            <CategoryEditor :category="editing" @archived="editingId = null" />
-        </template>
-    </RegistrySplit>
+        <div class="border-t border-border">
+            <CategoryRow
+                v-for="category in items"
+                :key="category.id"
+                :category="category"
+                :is-selected="isEditing(category.id)"
+                :draggable="!category.archived"
+                :class="order.draggingId.value === category.id && 'opacity-50'"
+                @dragstart="order.onDragStart(category, $event)"
+                @dragover.prevent="order.onDragOver(category)"
+                @dragend="order.onDragEnd"
+                @edit="openEdit(category.id)"
+            >
+                <template #handle>
+                    <button
+                        type="button"
+                        class="cursor-grab text-muted-foreground"
+                        :aria-label="`Reordenar ${category.name} (setas para cima e para baixo)`"
+                        @keydown="order.onHandleKey(category, $event)"
+                    >
+                        <GripVertical class="size-4" aria-hidden="true" />
+                    </button>
+                </template>
+            </CategoryRow>
+            <p
+                v-if="items.length === 0"
+                class="px-6 py-10 text-center text-muted-foreground"
+            >
+                Nenhuma categoria ainda. Crie a primeira em “Nova categoria”.
+            </p>
+        </div>
+    </Card>
+
+    <EditorDialog v-model:open="isOpen">
+        <CategoryEditor :category="editing" @done="close" />
+    </EditorDialog>
 </template>

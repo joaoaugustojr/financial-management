@@ -4,7 +4,7 @@ import ClassificationFields from '@/components/forms/ClassificationFields.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
-import EditorCard from '@/components/registry/EditorCard.vue';
+import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
@@ -24,7 +24,7 @@ const props = defineProps<{
     people: PersonData[];
     paymentSources: PaymentSourceData[];
 }>();
-defineEmits<{ deleted: [] }>();
+const emit = defineEmits<{ done: [] }>();
 
 const { form, submit } = useRegistryForm(
     () => props.plan,
@@ -40,11 +40,12 @@ const { form, submit } = useRegistryForm(
         store: () => InstallmentPlanController.store.url(),
         update: (id) => InstallmentPlanController.update.url(id),
     },
+    () => emit('done'),
 );
 </script>
 
 <template>
-    <EditorCard
+    <EditorForm
         :title="plan ? 'Editar parcelamento' : 'Novo parcelamento'"
         :description="
             plan?.name ??
@@ -129,8 +130,8 @@ const { form, submit } = useRegistryForm(
                 :url="InstallmentPlanController.destroy.url(plan!.id)"
                 title="Excluir parcelamento?"
                 description="As parcelas futuras deixam de entrar nos meses. Meses já abertos não mudam."
-                @deleted="$emit('deleted')"
+                @deleted="emit('done')"
             />
         </template>
-    </EditorCard>
+    </EditorForm>
 </template>

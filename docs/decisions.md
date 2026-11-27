@@ -93,6 +93,10 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Saldo acumulado:** a projeção soma, mês a mês, o que sobra a partir do saldo previsto do mês atual. Responde se um mês no vermelho é coberto pelos anteriores.
 - **Média com menos de 3 meses** (começo em 2027) usa os meses que existirem. Sem nenhum mês, a subcategoria variável fica zerada e marcada como "sem histórico".
 
+### Formulários de cadastro em modal (2026-11-27)
+
+- **Substitui o painel lateral dos mockups.** Criar e editar (categorias, formas de pagamento, recorrentes, parcelamentos, receitas) abrem num **modal** (shadcn Dialog), e a lista ocupa a largura toda. Salvar, arquivar ou excluir fecham o modal. O formulário monta do zero a cada abertura. Pessoas e subcategorias continuam com edição na própria linha.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
