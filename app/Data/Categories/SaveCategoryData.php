@@ -4,8 +4,7 @@ namespace App\Data\Categories;
 
 use App\Enums\CategoryIcon;
 use App\Models\Category;
-use App\Support\Tenancy\CurrentAccount;
-use Illuminate\Validation\Rule;
+use App\Support\Tenancy\TenantRule;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
@@ -30,9 +29,7 @@ class SaveCategoryData extends Data
                 'required',
                 'string',
                 'max:60',
-                Rule::unique('categories', 'name')
-                    ->where('account_id', app(CurrentAccount::class)->id())
-                    ->ignore($category instanceof Category ? $category->id : null),
+                TenantRule::unique('categories', 'name', $category instanceof Category ? $category->id : null),
             ],
         ];
     }
