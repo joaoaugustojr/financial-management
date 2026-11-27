@@ -35,7 +35,12 @@ const navItems: (NavItem & { sections?: string[] })[] = [
         title: 'Cadastros',
         href: CategoryController.index(),
         icon: SlidersHorizontal,
-        sections: ['/categories', '/people', '/payment-sources'],
+        sections: [
+            '/categories',
+            '/people',
+            '/payment-sources',
+            '/recurring-bills',
+        ],
     },
 ];
 

@@ -44,6 +44,7 @@ return new class extends Migration
                 ->references(['id', 'account_id'])->on('categories')
                 ->restrictOnDelete();
             $table->unique(['category_id', 'name']);
+            $table->unique(['id', 'account_id']);
             $table->index(['category_id', 'position']);
         });
     }

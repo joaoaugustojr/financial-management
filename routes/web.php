@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\SubcategoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,14 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('payment-sources/{paymentSource}', 'update')->name('payment-sources.update');
         Route::patch('payment-sources/{paymentSource}/archive', 'archive')->name('payment-sources.archive');
         Route::patch('payment-sources/{paymentSource}/restore', 'restore')->name('payment-sources.restore');
+    });
+
+    Route::controller(RecurringBillController::class)->group(function () {
+        Route::get('recurring-bills', 'index')->name('recurring-bills.index');
+        Route::post('recurring-bills', 'store')->name('recurring-bills.store');
+        Route::patch('recurring-bills/{recurringBill}', 'update')->name('recurring-bills.update');
+        Route::patch('recurring-bills/{recurringBill}/active', 'toggle')->name('recurring-bills.toggle');
+        Route::delete('recurring-bills/{recurringBill}', 'destroy')->name('recurring-bills.destroy');
     });
 
     Route::controller(SubcategoryController::class)->group(function () {
