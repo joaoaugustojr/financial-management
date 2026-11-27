@@ -1,0 +1,157 @@
+export type CategoryData = {
+id: number,
+name: string,
+icon: CategoryIcon,
+archived: boolean,
+subcategories: SubcategoryData[],
+};
+export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift';
+export type ClassificationData = {
+subcategoryId: number,
+subcategoryName: string,
+categoryName: string,
+categoryIcon: CategoryIcon,
+personId: number | null,
+personName: string | null,
+paymentSourceId: number,
+paymentSourceName: string,
+paymentKind: PaymentKind,
+};
+export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type CursorPaginator<TKey, TValue> = {
+data: TKey extends string ? Record<TKey, TValue> : TValue[],
+links: {
+url: string | null,
+label: string,
+active: boolean,
+}[],
+meta: {
+path: string,
+per_page: number,
+next_cursor: string | null,
+next_page_url: string | null,
+prev_cursor: string | null,
+prev_page_url: string | null,
+},
+};
+export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type InstallmentOrigin = 'manual' | 'card' | 'invoice_split';
+export type InstallmentPlanData = {
+id: number,
+origin: InstallmentOrigin,
+name: string,
+classification: ClassificationData,
+installmentCents: number,
+installmentsCount: number,
+dueCount: number,
+firstMonth: string,
+lastMonth: string,
+dueDay: number | null,
+};
+export type LengthAwarePaginator<TKey, TValue> = {
+data: TKey extends string ? Record<TKey, TValue> : TValue[],
+links: {
+url: string | null,
+label: string,
+active: boolean,
+}[],
+meta: {
+total: number,
+current_page: number,
+first_page_url: string,
+from: number | null,
+last_page: number,
+last_page_url: string,
+next_page_url: string | null,
+path: string,
+per_page: number,
+prev_page_url: string | null,
+to: number | null,
+},
+};
+export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PaymentKind = 'credit_card' | 'boleto' | 'pix' | 'auto_debit' | 'cash';
+export type PaymentSourceData = {
+id: number,
+name: string,
+kind: PaymentKind,
+closingDay: number | null,
+dueDay: number | null,
+archived: boolean,
+};
+export type PersonData = {
+id: number,
+name: string,
+archived: boolean,
+};
+export type RecurringBillData = {
+id: number,
+name: string,
+classification: ClassificationData,
+expectedCents: number,
+dueDay: number,
+startsMonth: string,
+endsMonth: string | null,
+isActive: boolean,
+};
+export type RecurringIncomeData = {
+id: number,
+name: string,
+expectedCents: number,
+dayOfMonth: number,
+startsMonth: string,
+endsMonth: string | null,
+isActive: boolean,
+};
+export type ReorderData = {
+ids: number[],
+};
+export type SaveCategoryData = {
+name: string,
+icon: CategoryIcon,
+};
+export type SaveInstallmentPlanData = {
+name: string,
+subcategory_id: number,
+person_id: number | null,
+payment_source_id: number,
+installment_cents: number,
+installments_count: number,
+first_month: string,
+due_day: number,
+};
+export type SavePaymentSourceData = {
+name: string,
+kind: PaymentKind,
+closing_day: number | null,
+due_day: number | null,
+};
+export type SavePersonData = {
+name: string,
+};
+export type SaveRecurringBillData = {
+name: string,
+subcategory_id: number,
+person_id: number | null,
+payment_source_id: number,
+expected_cents: number,
+due_day: number,
+starts_month: string,
+ends_month: string | null,
+};
+export type SaveRecurringIncomeData = {
+name: string,
+expected_cents: number,
+day_of_month: number,
+starts_month: string,
+ends_month: string | null,
+};
+export type SaveSubcategoryData = {
+name: string,
+};
+export type SubcategoryData = {
+id: number,
+name: string,
+archived: boolean,
+};

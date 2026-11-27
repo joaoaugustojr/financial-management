@@ -2,6 +2,7 @@
 
 namespace App\Data\Categories;
 
+use App\Enums\CategoryIcon;
 use App\Models\Category;
 use Spatie\LaravelData\Data;
 
@@ -13,7 +14,7 @@ class CategoryData extends Data
     public function __construct(
         public int $id,
         public string $name,
-        public string $icon,
+        public CategoryIcon $icon,
         public bool $archived,
         public array $subcategories,
     ) {}
@@ -23,8 +24,8 @@ class CategoryData extends Data
         return new self(
             id: $category->id,
             name: $category->name,
-            icon: $category->icon->value,
-            archived: $category->archived_at !== null,
+            icon: $category->icon,
+            archived: $category->isArchived(),
             subcategories: array_values($category->subcategories->map(SubcategoryData::fromModel(...))->all()),
         );
     }

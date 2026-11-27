@@ -5,13 +5,11 @@ namespace App\Actions\Categories;
 use App\Enums\CategoryIcon;
 use App\Models\Account;
 use App\Models\Category;
-use Illuminate\Support\Facades\DB;
+use App\Support\Tenancy\CurrentAccount;
 
 class CreateDefaultCategoriesAction
 {
     /**
-     * Generic starting list for a new account; every name can be edited later.
-     *
      * @var array<string, array{CategoryIcon, list<string>}>
      */
     private const DEFAULTS = [
@@ -24,20 +22,18 @@ class CreateDefaultCategoriesAction
         'Compras' => [CategoryIcon::Cart, ['Roupas', 'Casa e decoração']],
     ];
 
+    public function __construct(
+        private CurrentAccount $currentAccount,
+    ) {}
+
     public function handle(Account $account): void
     {
-        DB::transaction(function () use ($account): void {
-            $position = 0;
-
+        $this->currentAccount->runAs($account->id, function (): void {
             foreach (self::DEFAULTS as $name => [$icon, $subcategories]) {
-                $category = new Category(['name' => $name, 'icon' => $icon, 'position' => $position++]);
-                $category->account_id = $account->id;
-                $category->save();
+                $category = Category::create(['name' => $name, 'icon' => $icon]);
 
-                foreach ($subcategories as $index => $subcategory) {
-                    $category->subcategories()->make(['name' => $subcategory, 'position' => $index])
-                        ->forceFill(['account_id' => $account->id])
-                        ->save();
+                foreach ($subcategories as $subcategory) {
+                    $category->subcategories()->create(['name' => $subcategory]);
                 }
             }
         });

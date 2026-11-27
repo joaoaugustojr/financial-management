@@ -9,9 +9,4 @@ enum PaymentKind: string
     case Pix = 'pix';
     case AutoDebit = 'auto_debit';
     case Cash = 'cash';
-
-    public function isCard(): bool
-    {
-        return $this === self::CreditCard;
-    }
 }

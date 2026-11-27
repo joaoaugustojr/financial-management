@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { Archive, ArchiveRestore, Pencil, Plus } from '@lucide/vue';
 import { ref } from 'vue';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import InlineNameForm from '@/components/InlineNameForm.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
+import ShowArchivedSwitch from '@/components/registry/ShowArchivedSwitch.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,31 +14,14 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { getInitials } from '@/composables/useInitials';
-import type { Person } from '@/types/people';
+import { setArchived } from '@/lib/registry';
+import type { PersonData } from '@/types/generated';
 
-defineProps<{ people: Person[]; showArchived: boolean }>();
+defineProps<{ people: PersonData[]; showArchived: boolean }>();
 
 const isAdding = ref(false);
 const renamingId = ref<number | null>(null);
-
-const setArchived = (person: Person, archived: boolean) =>
-    router.patch(
-        (archived ? PersonController.archive : PersonController.restore).url(
-            person.id,
-        ),
-        {},
-        { preserveScroll: true },
-    );
-
-const toggleArchived = (value: boolean) =>
-    router.get(PersonController.index.url(), value ? { archived: 1 } : {}, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
 </script>
 
 <template>
@@ -66,14 +50,7 @@ const toggleArchived = (value: boolean) =>
                     {{ people.length === 1 ? 'pessoa' : 'pessoas' }}
                 </CardDescription>
             </div>
-            <div class="flex items-center gap-2">
-                <Switch
-                    id="show-archived"
-                    :model-value="showArchived"
-                    @update:model-value="toggleArchived"
-                />
-                <Label for="show-archived">Mostrar arquivadas</Label>
-            </div>
+            <ShowArchivedSwitch :show-archived="showArchived" />
         </CardHeader>
 
         <ul class="border-t border-border">
@@ -132,7 +109,12 @@ const toggleArchived = (value: boolean) =>
                                 : `Arquivar ${person.name}`
                         "
                         :title="person.archived ? 'Restaurar' : 'Arquivar'"
-                        @click="setArchived(person, !person.archived)"
+                        @click="
+                            setArchived(
+                                PersonController.archived.url(person.id),
+                                !person.archived,
+                            )
+                        "
                     >
                         <component
                             :is="person.archived ? ArchiveRestore : Archive"

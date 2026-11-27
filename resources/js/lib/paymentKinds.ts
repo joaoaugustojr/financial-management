@@ -1,6 +1,6 @@
 import { Banknote, Barcode, CreditCard, QrCode, Repeat } from '@lucide/vue';
 import type { Component } from 'vue';
-import type { PaymentKind } from '@/types/paymentSources';
+import type { PaymentKind } from '@/types/generated';
 
 export const paymentKinds: Record<
     PaymentKind,

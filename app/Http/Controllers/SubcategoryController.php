@@ -2,42 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Categories\CreateSubcategoryAction;
 use App\Actions\Categories\ReorderAction;
-use App\Actions\Categories\SetSubcategoryArchivedAction;
-use App\Actions\Categories\UpdateSubcategoryAction;
 use App\Data\Categories\ReorderData;
 use App\Data\Categories\SaveSubcategoryData;
 use App\Models\Category;
 use App\Models\Subcategory;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class SubcategoryController extends Controller
 {
-    public function store(Category $category, SaveSubcategoryData $data, CreateSubcategoryAction $action): RedirectResponse
+    public function store(Category $category, SaveSubcategoryData $data): RedirectResponse
     {
-        $action->handle($category, $data);
+        $category->subcategories()->create($data->toArray());
 
         return back();
     }
 
-    public function update(Subcategory $subcategory, SaveSubcategoryData $data, UpdateSubcategoryAction $action): RedirectResponse
+    public function update(Subcategory $subcategory, SaveSubcategoryData $data): RedirectResponse
     {
-        $action->handle($subcategory, $data);
+        $subcategory->update($data->toArray());
 
         return back();
     }
 
-    public function archive(Subcategory $subcategory, SetSubcategoryArchivedAction $action): RedirectResponse
+    public function archived(Request $request, Subcategory $subcategory): RedirectResponse
     {
-        $action->handle($subcategory, true);
-
-        return back();
-    }
-
-    public function restore(Subcategory $subcategory, SetSubcategoryArchivedAction $action): RedirectResponse
-    {
-        $action->handle($subcategory, false);
+        $subcategory->setArchived($request->boolean('archived'));
 
         return back();
     }

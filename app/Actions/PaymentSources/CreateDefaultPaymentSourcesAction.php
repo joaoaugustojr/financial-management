@@ -5,6 +5,7 @@ namespace App\Actions\PaymentSources;
 use App\Enums\PaymentKind;
 use App\Models\Account;
 use App\Models\PaymentSource;
+use App\Support\Tenancy\CurrentAccount;
 
 class CreateDefaultPaymentSourcesAction
 {
@@ -15,12 +16,16 @@ class CreateDefaultPaymentSourcesAction
         'Dinheiro' => PaymentKind::Cash,
     ];
 
+    public function __construct(
+        private CurrentAccount $currentAccount,
+    ) {}
+
     public function handle(Account $account): void
     {
-        foreach (self::DEFAULTS as $name => $kind) {
-            $source = new PaymentSource(['name' => $name, 'kind' => $kind]);
-            $source->account_id = $account->id;
-            $source->save();
-        }
+        $this->currentAccount->runAs($account->id, function (): void {
+            foreach (self::DEFAULTS as $name => $kind) {
+                PaymentSource::create(['name' => $name, 'kind' => $kind]);
+            }
+        });
     }
 }

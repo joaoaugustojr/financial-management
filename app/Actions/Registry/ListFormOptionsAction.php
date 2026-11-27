@@ -9,10 +9,6 @@ use App\Data\Categories\CategoryData;
 use App\Data\PaymentSources\PaymentSourceData;
 use App\Data\People\PersonData;
 
-/**
- * Active subcategories (grouped by category), people and payment sources for the
- * pickers of every form that classifies money.
- */
 class ListFormOptionsAction
 {
     public function __construct(

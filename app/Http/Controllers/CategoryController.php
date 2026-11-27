@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Categories\CreateCategoryAction;
 use App\Actions\Categories\ListCategoriesAction;
 use App\Actions\Categories\ReorderAction;
-use App\Actions\Categories\SetCategoryArchivedAction;
-use App\Actions\Categories\UpdateCategoryAction;
 use App\Data\Categories\CategoryData;
 use App\Data\Categories\ReorderData;
 use App\Data\Categories\SaveCategoryData;
@@ -28,30 +25,23 @@ class CategoryController extends Controller
         ]);
     }
 
-    public function store(SaveCategoryData $data, CreateCategoryAction $action): RedirectResponse
+    public function store(SaveCategoryData $data): RedirectResponse
     {
-        $action->handle($data);
+        Category::create($data->toArray());
 
         return back();
     }
 
-    public function update(Category $category, SaveCategoryData $data, UpdateCategoryAction $action): RedirectResponse
+    public function update(Category $category, SaveCategoryData $data): RedirectResponse
     {
-        $action->handle($category, $data);
+        $category->update($data->toArray());
 
         return back();
     }
 
-    public function archive(Category $category, SetCategoryArchivedAction $action): RedirectResponse
+    public function archived(Request $request, Category $category): RedirectResponse
     {
-        $action->handle($category, true);
-
-        return back();
-    }
-
-    public function restore(Category $category, SetCategoryArchivedAction $action): RedirectResponse
-    {
-        $action->handle($category, false);
+        $category->setArchived($request->boolean('archived'));
 
         return back();
     }

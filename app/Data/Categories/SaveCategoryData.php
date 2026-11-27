@@ -3,10 +3,8 @@
 namespace App\Data\Categories;
 
 use App\Enums\CategoryIcon;
-use App\Models\Category;
 use App\Support\Tenancy\TenantRule;
 use Spatie\LaravelData\Data;
-use Spatie\LaravelData\Support\Validation\ValidationContext;
 
 class SaveCategoryData extends Data
 {
@@ -18,28 +16,9 @@ class SaveCategoryData extends Data
     /**
      * @return array<string, mixed>
      */
-    public static function rules(ValidationContext $context): array
+    public static function rules(): array
     {
-        $category = request()->route('category');
-
-        return [
-            // Overrides the inferred rules for `name`, so length is checked here, before the unique query.
-            'name' => [
-                'bail',
-                'required',
-                'string',
-                'max:60',
-                TenantRule::unique('categories', 'name', $category instanceof Category ? $category->id : null),
-            ],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public static function attributes(): array
-    {
-        return ['name' => 'nome', 'icon' => 'ícone'];
+        return ['name' => TenantRule::uniqueName('categories', 'category')];
     }
 
     /**

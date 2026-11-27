@@ -145,7 +145,10 @@ O que hoje está escrito dentro do texto da linha vira campo.
     - **Referências** (subcategoria, pessoa, forma de pagamento) sempre validadas com `TenantRule::exists` e protegidas no banco por chave composta com `account_id`.
     - **Pessoas e formas de pagamento** são arquivadas, não apagadas. **Recorrentes, parcelamentos manuais e receitas** podem ser excluídos (com confirmação): meses já abertos guardam a própria cópia.
     - **Conta nova** começa também com as formas de pagamento Boleto, PIX, Débito automático e Dinheiro. Cartões são cadastrados pelo usuário, com o dia de fechamento e o de vencimento (o banco exige os dois para cartão).
-    - Parcelamentos de cartão e de fatura aparecem na lista, mas só os manuais são editados na tela.
+    - Parcelamentos de cartão e de fatura aparecem na lista, mas só os manuais são editados na tela (rota ligada só a manuais).
+    - **Arquivar e ativar** usam um único endpoint por recurso: `PATCH …/archived {archived}` e `PATCH …/active {active}`.
+    - **Tipos do front gerados** a partir dos Data e enums PHP (`spatie/laravel-typescript-transformer`), para o front quebrar no `types:check` quando um Data muda.
+    - **Conta nova** é criada por um caso de uso só (`CreateAccountAction`): conta, primeiro usuário, categorias e formas de pagamento padrão.
 - **Repositório público:** nenhum dado pessoal real no repositório. Seeders, factories, testes e arquivos de exemplo de CSV usam dados fictícios. `.env` nunca vai para o git.
 
 ### Stack

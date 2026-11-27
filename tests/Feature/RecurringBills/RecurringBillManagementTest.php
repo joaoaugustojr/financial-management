@@ -56,8 +56,8 @@ test('the page lists bills with their classification and the form options', func
         ->assertInertia(fn (Assert $page) => $page
             ->component('recurring-bills/Index')
             ->has('bills', 1)
-            ->where('bills.0.categoryName', 'Casa')
-            ->where('bills.0.personName', 'Filho')
+            ->where('bills.0.classification.categoryName', 'Casa')
+            ->where('bills.0.classification.personName', 'Filho')
             ->has('categories', 1)
             ->has('people', 1)
             ->has('paymentSources', 1));
@@ -105,7 +105,7 @@ test('a bill is updated, paused and deleted, never across accounts', function ()
     expect($bill->refresh()->person_id)->toBe($this->person->id);
     expect($bill->ends_month->toDateString())->toBe('2027-12-01');
 
-    $this->patch(route('recurring-bills.toggle', $bill), ['active' => false]);
+    $this->patch(route('recurring-bills.active', $bill), ['active' => false]);
     expect($bill->refresh()->is_active)->toBeFalse();
 
     $this->patch(route('recurring-bills.update', $foreign), $this->payload)->assertNotFound();

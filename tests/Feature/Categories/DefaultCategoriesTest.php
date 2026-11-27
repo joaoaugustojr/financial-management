@@ -10,9 +10,13 @@ test('a new account gets the generic category list', function () {
     $account = Account::factory()->create();
 
     app(CreateDefaultCategoriesAction::class)->handle($account);
-    app(CurrentAccount::class)->set($account->id);
+    [$first, $categories, $subcategories] = app(CurrentAccount::class)->runAs($account->id, fn () => [
+        Category::orderBy('position')->value('name'),
+        Category::count(),
+        Subcategory::count(),
+    ]);
 
-    expect(Category::orderBy('position')->pluck('name')->first())->toBe('Casa');
-    expect(Category::count())->toBe(7);
-    expect(Subcategory::where('account_id', $account->id)->count())->toBeGreaterThan(10);
+    expect($first)->toBe('Casa');
+    expect($categories)->toBe(7);
+    expect($subcategories)->toBeGreaterThan(10);
 });

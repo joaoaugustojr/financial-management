@@ -75,10 +75,10 @@ test('a category can be renamed and keep its own name', function () {
 });
 
 test('a category can be archived and restored', function () {
-    $this->actingAs($this->user)->patch(route('categories.archive', $this->category));
+    $this->actingAs($this->user)->patch(route('categories.archived', $this->category), ['archived' => true]);
     expect($this->category->refresh()->archived_at)->not->toBeNull();
 
-    $this->actingAs($this->user)->patch(route('categories.restore', $this->category));
+    $this->actingAs($this->user)->patch(route('categories.archived', $this->category), ['archived' => false]);
     expect($this->category->refresh()->archived_at)->toBeNull();
 });
 
@@ -97,7 +97,7 @@ test('another account category cannot be touched', function () {
     $this->actingAs($this->user);
 
     $this->patch(route('categories.update', $this->foreign), ['name' => 'X', 'icon' => 'house'])->assertNotFound();
-    $this->patch(route('categories.archive', $this->foreign))->assertNotFound();
+    $this->patch(route('categories.archived', $this->foreign), ['archived' => true])->assertNotFound();
     $this->post(route('subcategories.store', $this->foreign), ['name' => 'X'])->assertNotFound();
     $this->put(route('categories.reorder'), ['ids' => [$this->foreign->id, $this->category->id]])->assertSessionHasErrors('ids');
 
@@ -113,7 +113,7 @@ test('subcategories are created, renamed, archived and reordered inside their ca
     [$energy, $water] = $this->category->subcategories()->orderBy('position')->get();
 
     $this->patch(route('subcategories.update', $energy), ['name' => 'Luz'])->assertSessionHasNoErrors();
-    $this->patch(route('subcategories.archive', $water));
+    $this->patch(route('subcategories.archived', $water), ['archived' => true]);
     $this->put(route('subcategories.reorder', $this->category), ['ids' => [$water->id, $energy->id]])->assertSessionHasNoErrors();
 
     expect($energy->refresh()->name)->toBe('Luz');

@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\RecurringIncomes\DeleteRecurringIncomeAction;
 use App\Actions\RecurringIncomes\ListRecurringIncomesAction;
-use App\Actions\RecurringIncomes\SaveRecurringIncomeAction;
-use App\Actions\RecurringIncomes\SetRecurringIncomeActiveAction;
 use App\Data\RecurringIncomes\RecurringIncomeData;
 use App\Data\RecurringIncomes\SaveRecurringIncomeData;
 use App\Models\RecurringIncome;
@@ -23,30 +20,30 @@ class RecurringIncomeController extends Controller
         ]);
     }
 
-    public function store(SaveRecurringIncomeData $data, SaveRecurringIncomeAction $action): RedirectResponse
+    public function store(SaveRecurringIncomeData $data): RedirectResponse
     {
-        $action->handle($data);
+        RecurringIncome::create($data->toArray());
 
         return back();
     }
 
-    public function update(RecurringIncome $recurringIncome, SaveRecurringIncomeData $data, SaveRecurringIncomeAction $action): RedirectResponse
+    public function update(RecurringIncome $recurringIncome, SaveRecurringIncomeData $data): RedirectResponse
     {
-        $action->handle($data, $recurringIncome);
+        $recurringIncome->update($data->toArray());
 
         return back();
     }
 
-    public function toggle(Request $request, RecurringIncome $recurringIncome, SetRecurringIncomeActiveAction $action): RedirectResponse
+    public function active(Request $request, RecurringIncome $recurringIncome): RedirectResponse
     {
-        $action->handle($recurringIncome, $request->boolean('active'));
+        $recurringIncome->update(['is_active' => $request->boolean('active')]);
 
         return back();
     }
 
-    public function destroy(RecurringIncome $recurringIncome, DeleteRecurringIncomeAction $action): RedirectResponse
+    public function destroy(RecurringIncome $recurringIncome): RedirectResponse
     {
-        $action->handle($recurringIncome);
+        $recurringIncome->delete();
 
         return back();
     }

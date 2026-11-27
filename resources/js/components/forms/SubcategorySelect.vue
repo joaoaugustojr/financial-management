@@ -9,9 +9,9 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { categoryIcon } from '@/lib/categoryIcons';
-import type { Category } from '@/types/categories';
+import type { CategoryData } from '@/types/generated';
 
-defineProps<{ id: string; categories: Category[]; invalid?: boolean }>();
+defineProps<{ id: string; categories: CategoryData[]; invalid?: boolean }>();
 const model = defineModel<string>({ required: true });
 </script>
 

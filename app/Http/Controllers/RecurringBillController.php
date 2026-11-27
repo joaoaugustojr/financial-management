@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\RecurringBills\DeleteRecurringBillAction;
 use App\Actions\RecurringBills\ListRecurringBillsAction;
-use App\Actions\RecurringBills\SaveRecurringBillAction;
-use App\Actions\RecurringBills\SetRecurringBillActiveAction;
 use App\Actions\Registry\ListFormOptionsAction;
 use App\Data\RecurringBills\RecurringBillData;
 use App\Data\RecurringBills\SaveRecurringBillData;
@@ -25,30 +22,33 @@ class RecurringBillController extends Controller
         ]);
     }
 
-    public function store(SaveRecurringBillData $data, SaveRecurringBillAction $action): RedirectResponse
+    public function store(SaveRecurringBillData $data): RedirectResponse
     {
-        $action->handle($data);
+        RecurringBill::create($data->toArray());
 
         return back();
     }
 
-    public function update(RecurringBill $recurringBill, SaveRecurringBillData $data, SaveRecurringBillAction $action): RedirectResponse
+    public function update(RecurringBill $recurringBill, SaveRecurringBillData $data): RedirectResponse
     {
-        $action->handle($data, $recurringBill);
+        $recurringBill->update($data->toArray());
 
         return back();
     }
 
-    public function toggle(Request $request, RecurringBill $recurringBill, SetRecurringBillActiveAction $action): RedirectResponse
+    public function active(Request $request, RecurringBill $recurringBill): RedirectResponse
     {
-        $action->handle($recurringBill, $request->boolean('active'));
+        $recurringBill->update(['is_active' => $request->boolean('active')]);
 
         return back();
     }
 
-    public function destroy(RecurringBill $recurringBill, DeleteRecurringBillAction $action): RedirectResponse
+    /**
+     * Months already opened keep their own copy of the bill, so history is untouched.
+     */
+    public function destroy(RecurringBill $recurringBill): RedirectResponse
     {
-        $action->handle($recurringBill);
+        $recurringBill->delete();
 
         return back();
     }

@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import RecurringBillController from '@/actions/App/Http/Controllers/RecurringBillController';
 import RecurringBillEditor from '@/components/recurring-bills/RecurringBillEditor.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
+import RegistrySplit from '@/components/registry/RegistrySplit.vue';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -16,25 +17,27 @@ import { Switch } from '@/components/ui/switch';
 import { useEditorFocus } from '@/composables/useEditorFocus';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatMoney } from '@/lib/money';
-import { formatMonth } from '@/lib/months';
+import { formatPeriod } from '@/lib/months';
 import { paymentKinds } from '@/lib/paymentKinds';
-import type { Category } from '@/types/categories';
-import type { PaymentSource } from '@/types/paymentSources';
-import type { Person } from '@/types/people';
-import type { RecurringBill } from '@/types/recurringBills';
+import type {
+    CategoryData,
+    PaymentSourceData,
+    PersonData,
+    RecurringBillData,
+} from '@/types/generated';
 
 const props = defineProps<{
-    bills: RecurringBill[];
-    categories: Category[];
-    people: Person[];
-    paymentSources: PaymentSource[];
+    bills: RecurringBillData[];
+    categories: CategoryData[];
+    people: PersonData[];
+    paymentSources: PaymentSourceData[];
 }>();
 
 const editingId = ref<number | null>(null);
 const editing = computed(
     () => props.bills.find((b) => b.id === editingId.value) ?? null,
 );
-const openEditor = useEditorFocus(editingId, 'bill-editor');
+const openEditor = useEditorFocus(editingId);
 
 const activeCount = computed(
     () => props.bills.filter((b) => b.isActive).length,
@@ -46,14 +49,9 @@ const activeTotal = computed(() =>
         .reduce((sum, b) => sum + b.expectedCents, 0),
 );
 
-const period = (bill: RecurringBill) =>
-    bill.endsMonth
-        ? `${formatMonth(bill.startsMonth)} a ${formatMonth(bill.endsMonth)}`
-        : `desde ${formatMonth(bill.startsMonth)}`;
-
-const toggle = (bill: RecurringBill, active: boolean) =>
+const toggle = (bill: RecurringBillData, active: boolean) =>
     router.patch(
-        RecurringBillController.toggle.url(bill.id),
+        RecurringBillController.active.url(bill.id),
         { active },
         { preserveScroll: true },
     );
@@ -74,8 +72,8 @@ const toggle = (bill: RecurringBill, active: boolean) =>
         </template>
     </RegistryHeader>
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <Card class="min-w-0 gap-0 py-0 lg:flex-1">
+    <RegistrySplit>
+        <Card class="gap-0 py-0">
             <CardHeader class="py-5">
                 <CardTitle>Contas recorrentes</CardTitle>
                 <CardDescription class="mt-1">
@@ -98,7 +96,7 @@ const toggle = (bill: RecurringBill, active: boolean) =>
                         class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
                     >
                         <component
-                            :is="categoryIcon(bill.categoryIcon)"
+                            :is="categoryIcon(bill.classification.categoryIcon)"
                             class="size-4"
                             aria-hidden="true"
                         />
@@ -107,30 +105,37 @@ const toggle = (bill: RecurringBill, active: boolean) =>
                         <div class="truncate font-medium">
                             {{ bill.name }}
                             <span
-                                v-if="bill.personName"
+                                v-if="bill.classification.personName"
                                 class="font-normal text-muted-foreground"
-                                >· para {{ bill.personName }}</span
+                                >· para
+                                {{ bill.classification.personName }}</span
                             >
                         </div>
                         <div
                             class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
                         >
                             <span
-                                >{{ bill.categoryName }} ·
-                                {{ bill.subcategoryName }}</span
+                                >{{ bill.classification.categoryName }} ·
+                                {{ bill.classification.subcategoryName }}</span
                             >
                             <span aria-hidden="true">·</span>
                             <span class="inline-flex items-center gap-1">
                                 <component
-                                    :is="paymentKinds[bill.paymentKind].icon"
+                                    :is="
+                                        paymentKinds[
+                                            bill.classification.paymentKind
+                                        ].icon
+                                    "
                                     class="size-3.5"
                                     aria-hidden="true"
                                 />
-                                {{ bill.paymentSourceName }}, dia
+                                {{ bill.classification.paymentSourceName }}, dia
                                 {{ bill.dueDay }}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span>{{ period(bill) }}</span>
+                            <span>{{
+                                formatPeriod(bill.startsMonth, bill.endsMonth)
+                            }}</span>
                         </div>
                     </div>
                     <span class="font-medium tabular-nums">{{
@@ -161,10 +166,7 @@ const toggle = (bill: RecurringBill, active: boolean) =>
             </ul>
         </Card>
 
-        <aside
-            id="bill-editor"
-            class="scroll-mt-20 lg:sticky lg:top-24 lg:w-96"
-        >
+        <template #editor>
             <RecurringBillEditor
                 :bill="editing"
                 :categories="categories"
@@ -172,6 +174,6 @@ const toggle = (bill: RecurringBill, active: boolean) =>
                 :payment-sources="paymentSources"
                 @deleted="editingId = null"
             />
-        </aside>
-    </div>
+        </template>
+    </RegistrySplit>
 </template>

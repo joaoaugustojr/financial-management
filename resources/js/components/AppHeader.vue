@@ -21,7 +21,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
-import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import { isRegistryUrl, registrySections } from '@/lib/registry';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -29,28 +29,18 @@ const page = usePage();
 const auth = computed(() => page.props.auth);
 const { currentUrl, isCurrentUrl } = useCurrentUrl();
 
-const navItems: (NavItem & { sections?: string[] })[] = [
+const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
     { title: 'Mês', href: dashboard(), icon: CalendarDays },
     {
         title: 'Cadastros',
-        href: CategoryController.index(),
+        href: registrySections[0].href,
         icon: SlidersHorizontal,
-        sections: [
-            '/categories',
-            '/people',
-            '/payment-sources',
-            '/recurring-bills',
-            '/installment-plans',
-            '/recurring-incomes',
-        ],
+        matches: isRegistryUrl,
     },
 ];
 
 const isActive = (item: (typeof navItems)[number]) =>
-    isCurrentUrl(item.href) ||
-    (item.sections ?? []).some((section) =>
-        currentUrl.value.startsWith(section),
-    );
+    isCurrentUrl(item.href) || (item.matches?.(currentUrl.value) ?? false);
 
 const linkClass = (item: (typeof navItems)[number]) => [
     'flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors',

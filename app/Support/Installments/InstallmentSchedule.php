@@ -25,23 +25,21 @@ final readonly class InstallmentSchedule
      */
     public function numberIn(CarbonImmutable $month): ?int
     {
-        $number = $this->monthsBetween($this->firstMonth, $month->startOfMonth()) + 1;
+        $number = $this->ordinal($month);
 
         return $number >= 1 && $number <= $this->count ? $number : null;
     }
 
-    /**
-     * How many installments are due up to and including the given month.
-     */
     public function dueUpTo(CarbonImmutable $month): int
     {
-        $number = $this->monthsBetween($this->firstMonth, $month->startOfMonth()) + 1;
-
-        return max(0, min($this->count, $number));
+        return max(0, min($this->count, $this->ordinal($month)));
     }
 
-    private function monthsBetween(CarbonImmutable $from, CarbonImmutable $to): int
+    /**
+     * Position of the month relative to the first one (1 = first month; can fall outside 1..count).
+     */
+    private function ordinal(CarbonImmutable $month): int
     {
-        return ($to->year - $from->year) * 12 + ($to->month - $from->month);
+        return ($month->year - $this->firstMonth->year) * 12 + ($month->month - $this->firstMonth->month) + 1;
     }
 }

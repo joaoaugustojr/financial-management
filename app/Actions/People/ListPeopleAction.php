@@ -13,7 +13,7 @@ class ListPeopleAction
     public function handle(bool $withArchived = false): Collection
     {
         return Person::query()
-            ->when(! $withArchived, fn ($query) => $query->whereNull('archived_at'))
+            ->when(! $withArchived, fn ($query) => $query->withoutArchived())
             ->orderBy('name')
             ->get();
     }

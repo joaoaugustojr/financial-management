@@ -13,7 +13,7 @@ class ListInstallmentPlansAction
     public function handle(): Collection
     {
         return InstallmentPlan::query()
-            ->with(['subcategory.category', 'person', 'paymentSource'])
+            ->withClassification()
             ->orderBy('first_month')
             ->orderBy('name')
             ->get();

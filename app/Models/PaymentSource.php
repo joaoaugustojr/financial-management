@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentKind;
+use App\Models\Concerns\Archivable;
 use App\Models\Concerns\BelongsToAccount;
 use Database\Factories\PaymentSourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,13 +18,13 @@ use Illuminate\Support\Carbon;
  * @property PaymentKind $kind
  * @property int|null $closing_day
  * @property int|null $due_day
- * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'kind', 'closing_day', 'due_day', 'archived_at'])]
+#[Fillable(['name', 'kind', 'closing_day', 'due_day'])]
 class PaymentSource extends Model
 {
+    use Archivable;
     use BelongsToAccount;
 
     /** @use HasFactory<PaymentSourceFactory> */
@@ -36,7 +37,6 @@ class PaymentSource extends Model
     {
         return [
             'kind' => PaymentKind::class,
-            'archived_at' => 'datetime',
         ];
     }
 }

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\People\ListPeopleAction;
-use App\Actions\People\SavePersonAction;
-use App\Actions\People\SetPersonArchivedAction;
 use App\Data\People\PersonData;
 use App\Data\People\SavePersonData;
 use App\Models\Person;
@@ -25,30 +23,23 @@ class PersonController extends Controller
         ]);
     }
 
-    public function store(SavePersonData $data, SavePersonAction $action): RedirectResponse
+    public function store(SavePersonData $data): RedirectResponse
     {
-        $action->handle($data);
+        Person::create($data->toArray());
 
         return back();
     }
 
-    public function update(Person $person, SavePersonData $data, SavePersonAction $action): RedirectResponse
+    public function update(Person $person, SavePersonData $data): RedirectResponse
     {
-        $action->handle($data, $person);
+        $person->update($data->toArray());
 
         return back();
     }
 
-    public function archive(Person $person, SetPersonArchivedAction $action): RedirectResponse
+    public function archived(Request $request, Person $person): RedirectResponse
     {
-        $action->handle($person, true);
-
-        return back();
-    }
-
-    public function restore(Person $person, SetPersonArchivedAction $action): RedirectResponse
-    {
-        $action->handle($person, false);
+        $person->setArchived($request->boolean('archived'));
 
         return back();
     }

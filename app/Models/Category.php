@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CategoryIcon;
+use App\Models\Concerns\Archivable;
 use App\Models\Concerns\BelongsToAccount;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,17 +18,24 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property CategoryIcon $icon
  * @property int $position
- * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'icon', 'position', 'archived_at'])]
+#[Fillable(['name', 'icon', 'position'])]
 class Category extends Model
 {
+    use Archivable;
     use BelongsToAccount;
 
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Category $category): void {
+            $category->position ??= (static::max('position') ?? -1) + 1;
+        });
+    }
 
     /**
      * @return HasMany<Subcategory, $this>
@@ -44,7 +52,6 @@ class Category extends Model
     {
         return [
             'icon' => CategoryIcon::class,
-            'archived_at' => 'datetime',
         ];
     }
 }

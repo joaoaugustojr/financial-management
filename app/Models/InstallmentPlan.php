@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Enums\InstallmentOrigin;
 use App\Models\Concerns\BelongsToAccount;
+use App\Models\Concerns\HasClassification;
 use App\Support\Installments\InstallmentSchedule;
 use Carbon\CarbonImmutable;
 use Database\Factories\InstallmentPlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -18,9 +18,6 @@ use Illuminate\Support\Carbon;
  * @property int $account_id
  * @property InstallmentOrigin $origin
  * @property string $name
- * @property int $subcategory_id
- * @property int|null $person_id
- * @property int $payment_source_id
  * @property int $installment_cents
  * @property int $installments_count
  * @property CarbonImmutable $first_month
@@ -32,6 +29,7 @@ use Illuminate\Support\Carbon;
 class InstallmentPlan extends Model
 {
     use BelongsToAccount;
+    use HasClassification;
 
     /** @use HasFactory<InstallmentPlanFactory> */
     use HasFactory;
@@ -39,30 +37,6 @@ class InstallmentPlan extends Model
     public function schedule(): InstallmentSchedule
     {
         return new InstallmentSchedule($this->first_month, $this->installments_count);
-    }
-
-    /**
-     * @return BelongsTo<Subcategory, $this>
-     */
-    public function subcategory(): BelongsTo
-    {
-        return $this->belongsTo(Subcategory::class);
-    }
-
-    /**
-     * @return BelongsTo<Person, $this>
-     */
-    public function person(): BelongsTo
-    {
-        return $this->belongsTo(Person::class);
-    }
-
-    /**
-     * @return BelongsTo<PaymentSource, $this>
-     */
-    public function paymentSource(): BelongsTo
-    {
-        return $this->belongsTo(PaymentSource::class);
     }
 
     /**

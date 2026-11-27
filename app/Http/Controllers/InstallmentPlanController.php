@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\InstallmentPlans\DeleteInstallmentPlanAction;
 use App\Actions\InstallmentPlans\ListInstallmentPlansAction;
-use App\Actions\InstallmentPlans\SaveInstallmentPlanAction;
 use App\Actions\Registry\ListFormOptionsAction;
 use App\Data\InstallmentPlans\InstallmentPlanData;
 use App\Data\InstallmentPlans\SaveInstallmentPlanData;
-use App\Enums\InstallmentOrigin;
 use App\Models\InstallmentPlan;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -27,27 +24,23 @@ class InstallmentPlanController extends Controller
         ]);
     }
 
-    public function store(SaveInstallmentPlanData $data, SaveInstallmentPlanAction $action): RedirectResponse
+    public function store(SaveInstallmentPlanData $data): RedirectResponse
     {
-        $action->handle($data);
+        InstallmentPlan::create($data->toArray());
 
         return back();
     }
 
-    public function update(InstallmentPlan $installmentPlan, SaveInstallmentPlanData $data, SaveInstallmentPlanAction $action): RedirectResponse
+    public function update(InstallmentPlan $manualInstallmentPlan, SaveInstallmentPlanData $data): RedirectResponse
     {
-        abort_unless($installmentPlan->origin === InstallmentOrigin::Manual, 404);
-
-        $action->handle($data, $installmentPlan);
+        $manualInstallmentPlan->update($data->toArray());
 
         return back();
     }
 
-    public function destroy(InstallmentPlan $installmentPlan, DeleteInstallmentPlanAction $action): RedirectResponse
+    public function destroy(InstallmentPlan $manualInstallmentPlan): RedirectResponse
     {
-        abort_unless($installmentPlan->origin === InstallmentOrigin::Manual, 404);
-
-        $action->handle($installmentPlan);
+        $manualInstallmentPlan->delete();
 
         return back();
     }

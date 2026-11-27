@@ -27,12 +27,12 @@ test('people are created, renamed, archived and restored', function () {
         ->assertSessionHasNoErrors();
 
     $this->patch(route('people.update', $this->person), ['name' => 'Pessoa Z'])->assertSessionHasNoErrors();
-    $this->patch(route('people.archive', $this->person));
+    $this->patch(route('people.archived', $this->person), ['archived' => true]);
 
     expect($this->person->refresh()->name)->toBe('Pessoa Z');
     expect($this->person->archived_at)->not->toBeNull();
 
-    $this->patch(route('people.restore', $this->person));
+    $this->patch(route('people.archived', $this->person), ['archived' => false]);
     expect($this->person->refresh()->archived_at)->toBeNull();
     expect(Person::withoutGlobalScopes()->where('account_id', $this->user->account_id)->count())->toBe(2);
 });
@@ -50,5 +50,5 @@ test('another account person cannot be touched', function () {
     $this->actingAs($this->user);
 
     $this->patch(route('people.update', $this->foreign), ['name' => 'X'])->assertNotFound();
-    $this->patch(route('people.archive', $this->foreign))->assertNotFound();
+    $this->patch(route('people.archived', $this->foreign), ['archived' => true])->assertNotFound();
 });

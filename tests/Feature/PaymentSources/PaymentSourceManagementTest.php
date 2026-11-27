@@ -60,7 +60,7 @@ test('payment sources are edited, archived and restored, never across accounts',
     $this->actingAs($this->user)
         ->patch(route('payment-sources.update', $source), ['name' => 'PIX', 'kind' => 'pix'])
         ->assertSessionHasNoErrors();
-    $this->patch(route('payment-sources.archive', $source));
+    $this->patch(route('payment-sources.archived', $source), ['archived' => true]);
     expect($source->refresh()->name)->toBe('PIX');
     expect($source->archived_at)->not->toBeNull();
 

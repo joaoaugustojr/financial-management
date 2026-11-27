@@ -4,6 +4,7 @@ import { Pencil, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import InstallmentPlanEditor from '@/components/installment-plans/InstallmentPlanEditor.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
+import RegistrySplit from '@/components/registry/RegistrySplit.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,19 +17,19 @@ import { useEditorFocus } from '@/composables/useEditorFocus';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatMoney } from '@/lib/money';
 import { formatMonth } from '@/lib/months';
-import type { Category } from '@/types/categories';
 import type {
+    CategoryData,
     InstallmentOrigin,
-    InstallmentPlan,
-} from '@/types/installmentPlans';
-import type { PaymentSource } from '@/types/paymentSources';
-import type { Person } from '@/types/people';
+    InstallmentPlanData,
+    PaymentSourceData,
+    PersonData,
+} from '@/types/generated';
 
 const props = defineProps<{
-    plans: InstallmentPlan[];
-    categories: Category[];
-    people: Person[];
-    paymentSources: PaymentSource[];
+    plans: InstallmentPlanData[];
+    categories: CategoryData[];
+    people: PersonData[];
+    paymentSources: PaymentSourceData[];
 }>();
 
 type Filter = 'all' | 'manual' | 'card';
@@ -51,7 +52,7 @@ const editingId = ref<number | null>(null);
 const editing = computed(
     () => props.plans.find((p) => p.id === editingId.value) ?? null,
 );
-const openEditor = useEditorFocus(editingId, 'plan-editor');
+const openEditor = useEditorFocus(editingId);
 
 const originLabel: Record<InstallmentOrigin, string> = {
     manual: 'Manual',
@@ -59,7 +60,7 @@ const originLabel: Record<InstallmentOrigin, string> = {
     invoice_split: 'Parcelamento de fatura',
 };
 
-const progress = (plan: InstallmentPlan) =>
+const progress = (plan: InstallmentPlanData) =>
     Math.round((plan.dueCount / plan.installmentsCount) * 100);
 </script>
 
@@ -78,8 +79,8 @@ const progress = (plan: InstallmentPlan) =>
         </template>
     </RegistryHeader>
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <Card class="min-w-0 gap-0 py-0 lg:flex-1">
+    <RegistrySplit>
+        <Card class="gap-0 py-0">
             <CardHeader
                 class="flex flex-row flex-wrap items-center justify-between gap-4 py-5"
             >
@@ -125,7 +126,7 @@ const progress = (plan: InstallmentPlan) =>
                         class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
                     >
                         <component
-                            :is="categoryIcon(plan.categoryIcon)"
+                            :is="categoryIcon(plan.classification.categoryIcon)"
                             class="size-4"
                             aria-hidden="true"
                         />
@@ -143,11 +144,12 @@ const progress = (plan: InstallmentPlan) =>
                             >
                         </div>
                         <div class="text-sm text-muted-foreground">
-                            {{ plan.categoryName }} ·
-                            {{ plan.subcategoryName }} ·
-                            {{ plan.paymentSourceName
-                            }}<template v-if="plan.personName">
-                                · para {{ plan.personName }}</template
+                            {{ plan.classification.categoryName }} ·
+                            {{ plan.classification.subcategoryName }} ·
+                            {{ plan.classification.paymentSourceName
+                            }}<template v-if="plan.classification.personName">
+                                · para
+                                {{ plan.classification.personName }}</template
                             >
                         </div>
                     </div>
@@ -200,10 +202,7 @@ const progress = (plan: InstallmentPlan) =>
             </ul>
         </Card>
 
-        <aside
-            id="plan-editor"
-            class="scroll-mt-20 lg:sticky lg:top-24 lg:w-96"
-        >
+        <template #editor>
             <InstallmentPlanEditor
                 :plan="editing"
                 :categories="categories"
@@ -211,6 +210,6 @@ const progress = (plan: InstallmentPlan) =>
                 :payment-sources="paymentSources"
                 @deleted="editingId = null"
             />
-        </aside>
-    </div>
+        </template>
+    </RegistrySplit>
 </template>

@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
+use App\Models\Concerns\HasClassification;
 use Carbon\CarbonImmutable;
 use Database\Factories\RecurringBillFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,9 +17,6 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $account_id
  * @property string $name
- * @property int $subcategory_id
- * @property int|null $person_id
- * @property int $payment_source_id
  * @property int $expected_cents
  * @property int $due_day
  * @property CarbonImmutable $starts_month
@@ -32,33 +29,10 @@ use Illuminate\Support\Carbon;
 class RecurringBill extends Model
 {
     use BelongsToAccount;
+    use HasClassification;
 
     /** @use HasFactory<RecurringBillFactory> */
     use HasFactory;
-
-    /**
-     * @return BelongsTo<Subcategory, $this>
-     */
-    public function subcategory(): BelongsTo
-    {
-        return $this->belongsTo(Subcategory::class);
-    }
-
-    /**
-     * @return BelongsTo<Person, $this>
-     */
-    public function person(): BelongsTo
-    {
-        return $this->belongsTo(Person::class);
-    }
-
-    /**
-     * @return BelongsTo<PaymentSource, $this>
-     */
-    public function paymentSource(): BelongsTo
-    {
-        return $this->belongsTo(PaymentSource::class);
-    }
 
     /**
      * @return array<string, string>

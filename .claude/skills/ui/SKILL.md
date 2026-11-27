@@ -15,7 +15,8 @@ description: Frontend standard for the Inertia + Vue 3 + shadcn-vue screens — 
 - `resources/js/pages/<domain>/<Page>.vue` (lowercase folder, as the starter kit does: `auth/`, `settings/`): one per `Inertia::render`. Pages compose; they don't hold big logic.
 - `resources/js/components/ui/`: shadcn-vue, **our code**. Edit to match the mockups; never re-add with `--overwrite`. Add new ones with the shadcn-vue CLI **inside the container**: `vendor/bin/sail pnpm dlx shadcn-vue@latest add <name>` (the `shadcn-vue` skill shows `npx`; in this project always use the Sail + pnpm form). When a component depends on ones we already edited, pipe `yes n |` so the CLI keeps ours (it asks before overwriting `button`, etc.). Restart `sail pnpm run dev` after adding.
 - `resources/js/components/<domain>/`: feature components. `resources/js/lib/`: pure helpers (`formatMoney`, `parseMoney`, `formatMonth`).
-- Page prop types live in `resources/js/types/` and mirror the Data class they come from.
+- **Page prop types are generated**: `resources/js/types/generated.ts` comes from the PHP Data classes and enums (`vendor/bin/sail artisan typescript:transform`, run after changing a Data or enum; commit the result). Never hand-write a type that mirrors a Data.
+- **Registry building blocks** (reuse, don't copy): `RegistryHeader` (tabs from `lib/registry.ts` → `registrySections`), `RegistrySplit` (list + sticky editor), `EditorCard` (create/edit shell), `useRegistryForm` (editor form; reloads only when the selected id changes), `ClassificationFields` + `lib/classification.ts`, `ShowArchivedSwitch`, `ArchiveRecordButton`, `DeleteRecordButton` (with confirmation), `OptionSelect` (`none-label` for nullable choices), `MoneyInput`, `lib/months.ts` (`currentMonthInput`, `formatPeriod`).
 
 ## Forms and navigation
 

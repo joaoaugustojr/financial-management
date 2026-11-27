@@ -47,6 +47,7 @@ export default defineConfig({
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            'resources/js/types/generated.ts',
         ],
         options: {
             denyWarnings: true,
@@ -63,11 +64,11 @@ export default defineConfig({
         ignorePatterns: [
             '.claude/**',
             '.github/**',
-            'AGENTS.md',
             'CLAUDE.md',
             'boost.json',
             'composer.json',
             'skills-lock.json',
+            'resources/js/types/generated.ts',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

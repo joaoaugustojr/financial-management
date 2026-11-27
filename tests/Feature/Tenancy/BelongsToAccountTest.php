@@ -63,9 +63,10 @@ test('without a current account nothing is visible and nothing can be created', 
 });
 
 test('console code can set the current account explicitly', function () {
-    app(CurrentAccount::class)->set($this->other->account_id);
+    $labels = app(CurrentAccount::class)->runAs($this->other->account_id, fn () => TenantProbe::pluck('label')->all());
 
-    expect(TenantProbe::pluck('label')->all())->toBe(['theirs']);
+    expect($labels)->toBe(['theirs']);
+    expect(TenantProbe::count())->toBe(0);
 });
 
 test('deleting an account removes its users', function () {

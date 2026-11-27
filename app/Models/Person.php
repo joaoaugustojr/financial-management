@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use App\Models\Concerns\BelongsToAccount;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,25 +16,17 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $account_id
  * @property string $name
- * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'archived_at'])]
+#[Fillable(['name'])]
 class Person extends Model
 {
+    use Archivable;
     use BelongsToAccount;
 
     /** @use HasFactory<PersonFactory> */
     use HasFactory;
 
     protected $table = 'people';
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return ['archived_at' => 'datetime'];
-    }
 }

@@ -13,7 +13,7 @@ class ListRecurringBillsAction
     public function handle(): Collection
     {
         return RecurringBill::query()
-            ->with(['subcategory.category', 'person', 'paymentSource'])
+            ->withClassification()
             ->orderByDesc('is_active')
             ->orderBy('due_day')
             ->orderBy('name')

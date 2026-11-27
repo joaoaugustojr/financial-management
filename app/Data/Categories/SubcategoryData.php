@@ -18,7 +18,7 @@ class SubcategoryData extends Data
         return new self(
             id: $subcategory->id,
             name: $subcategory->name,
-            archived: $subcategory->archived_at !== null,
+            archived: $subcategory->isArchived(),
         );
     }
 }

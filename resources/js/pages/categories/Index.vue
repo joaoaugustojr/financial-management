@@ -6,6 +6,8 @@ import CategoryController from '@/actions/App/Http/Controllers/CategoryControlle
 import CategoryEditor from '@/components/categories/CategoryEditor.vue';
 import CategoryRow from '@/components/categories/CategoryRow.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
+import RegistrySplit from '@/components/registry/RegistrySplit.vue';
+import ShowArchivedSwitch from '@/components/registry/ShowArchivedSwitch.vue';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -13,18 +15,16 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { useEditorFocus } from '@/composables/useEditorFocus';
 import { useReorderable } from '@/composables/useReorderable';
-import type { Category } from '@/types/categories';
+import type { CategoryData } from '@/types/generated';
 
 const props = defineProps<{
-    categories: Category[];
+    categories: CategoryData[];
     showArchived: boolean;
 }>();
 
-const items = ref<Category[]>([]);
+const items = ref<CategoryData[]>([]);
 watch(
     () => props.categories,
     (value) => (items.value = [...value]),
@@ -35,8 +35,7 @@ const editingId = ref<number | null>(null);
 const editing = computed(
     () => props.categories.find((c) => c.id === editingId.value) ?? null,
 );
-
-const openEditor = useEditorFocus(editingId, 'category-editor');
+const openEditor = useEditorFocus(editingId);
 
 const order = useReorderable(items, (ids) =>
     router.put(
@@ -45,13 +44,6 @@ const order = useReorderable(items, (ids) =>
         { preserveScroll: true },
     ),
 );
-
-const toggleArchived = (value: boolean) =>
-    router.get(CategoryController.index.url(), value ? { archived: 1 } : {}, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
 </script>
 
 <template>
@@ -69,8 +61,8 @@ const toggleArchived = (value: boolean) =>
         </template>
     </RegistryHeader>
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <Card class="min-w-0 gap-0 py-0 lg:flex-1">
+    <RegistrySplit>
+        <Card class="gap-0 py-0">
             <CardHeader
                 class="flex flex-row items-center justify-between gap-4 py-5"
             >
@@ -83,14 +75,7 @@ const toggleArchived = (value: boolean) =>
                         }}</CardDescription
                     >
                 </div>
-                <div class="flex items-center gap-2">
-                    <Switch
-                        id="show-archived"
-                        :model-value="showArchived"
-                        @update:model-value="toggleArchived"
-                    />
-                    <Label for="show-archived">Mostrar arquivadas</Label>
-                </div>
+                <ShowArchivedSwitch :show-archived="showArchived" />
             </CardHeader>
 
             <div class="border-t border-border">
@@ -128,11 +113,8 @@ const toggleArchived = (value: boolean) =>
             </div>
         </Card>
 
-        <aside
-            id="category-editor"
-            class="scroll-mt-20 lg:sticky lg:top-24 lg:w-96"
-        >
+        <template #editor>
             <CategoryEditor :category="editing" @archived="editingId = null" />
-        </aside>
-    </div>
+        </template>
+    </RegistrySplit>
 </template>

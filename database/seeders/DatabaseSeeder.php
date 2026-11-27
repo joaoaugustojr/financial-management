@@ -2,21 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Actions\Categories\CreateDefaultCategoriesAction;
-use App\Actions\PaymentSources\CreateDefaultPaymentSourcesAction;
-use App\Models\Account;
+use App\Actions\Accounts\CreateAccountAction;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
-    public function run(): void
+    public function run(CreateAccountAction $createAccount): void
     {
         $initialUser = config('app.initial_user');
 
@@ -26,23 +21,10 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $email = strtolower($initialUser['email']);
-
-        if (User::where('email', $email)->exists()) {
+        if (User::where('email', strtolower($initialUser['email']))->exists()) {
             return;
         }
 
-        $name = $initialUser['name'] ?: 'Owner';
-        $account = Account::create(['name' => $name]);
-
-        $account->users()->forceCreate([
-            'name' => $name,
-            'email' => $email,
-            'password' => $initialUser['password'],
-            'email_verified_at' => now(),
-        ]);
-
-        app(CreateDefaultCategoriesAction::class)->handle($account);
-        app(CreateDefaultPaymentSourcesAction::class)->handle($account);
+        $createAccount->handle($initialUser['name'] ?: 'Owner', $initialUser['email'], $initialUser['password']);
     }
 }

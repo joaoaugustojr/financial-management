@@ -52,7 +52,7 @@ test('incomes are updated, paused and deleted, never across accounts', function 
         ->assertSessionHasNoErrors();
     expect($income->refresh()->expected_cents)->toBe(1350000);
 
-    $this->patch(route('recurring-incomes.toggle', $income), ['active' => false]);
+    $this->patch(route('recurring-incomes.active', $income), ['active' => false]);
     expect($income->refresh()->is_active)->toBeFalse();
 
     $this->patch(route('recurring-incomes.update', $foreign), $this->payload)->assertNotFound();

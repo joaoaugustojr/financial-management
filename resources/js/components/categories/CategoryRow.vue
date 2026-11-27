@@ -15,12 +15,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReorderable } from '@/composables/useReorderable';
 import { categoryIcon } from '@/lib/categoryIcons';
-import type { Category, Subcategory } from '@/types/categories';
+import { setArchived } from '@/lib/registry';
+import type { CategoryData, SubcategoryData } from '@/types/generated';
 
-const props = defineProps<{ category: Category; isSelected: boolean }>();
+const props = defineProps<{ category: CategoryData; isSelected: boolean }>();
 defineEmits<{ edit: [] }>();
 
-const subcategories = ref<Subcategory[]>([]);
+const subcategories = ref<SubcategoryData[]>([]);
 watch(
     () => props.category.subcategories,
     (value) => (subcategories.value = [...value]),
@@ -37,20 +38,6 @@ const subOrder = useReorderable(subcategories, (ids) =>
         { preserveScroll: true },
     ),
 );
-
-const setArchived = (subcategory: Subcategory, archived: boolean) => {
-    const action = archived
-        ? SubcategoryController.archive
-        : SubcategoryController.restore;
-    router.patch(action.url(subcategory.id), {}, { preserveScroll: true });
-};
-
-const restoreCategory = () =>
-    router.patch(
-        CategoryController.restore.url(props.category.id),
-        {},
-        { preserveScroll: true },
-    );
 
 const activeCount = () =>
     props.category.subcategories.filter((sub) => !sub.archived).length;
@@ -93,7 +80,12 @@ const activeCount = () =>
                     variant="ghost"
                     size="sm"
                     :aria-label="`Restaurar ${category.name}`"
-                    @click="restoreCategory"
+                    @click="
+                        setArchived(
+                            CategoryController.archived.url(category.id),
+                            false,
+                        )
+                    "
                 >
                     <ArchiveRestore />
                     <span class="hidden sm:inline">Restaurar</span>
@@ -179,7 +171,12 @@ const activeCount = () =>
                                 : `Arquivar ${sub.name}`
                         "
                         :title="sub.archived ? 'Restaurar' : 'Arquivar'"
-                        @click="setArchived(sub, !sub.archived)"
+                        @click="
+                            setArchived(
+                                SubcategoryController.archived.url(sub.id),
+                                !sub.archived,
+                            )
+                        "
                     >
                         <component
                             :is="sub.archived ? ArchiveRestore : Archive"

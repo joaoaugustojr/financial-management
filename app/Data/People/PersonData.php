@@ -15,6 +15,6 @@ class PersonData extends Data
 
     public static function fromModel(Person $person): self
     {
-        return new self($person->id, $person->name, $person->archived_at !== null);
+        return new self($person->id, $person->name, $person->isArchived());
     }
 }

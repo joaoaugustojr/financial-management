@@ -2,9 +2,9 @@
 
 namespace App\Support\Tenancy;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * Validation rules that hit the database, always scoped to the current account.
@@ -12,15 +12,32 @@ use Illuminate\Validation\Rules\Unique;
  */
 final class TenantRule
 {
-    public static function exists(string $table, string $column = 'id'): Exists
+    public static function exists(string $table): Exists
     {
-        return Rule::exists($table, $column)->where('account_id', app(CurrentAccount::class)->id());
+        return Rule::exists($table, 'id')->where('account_id', app(CurrentAccount::class)->id());
     }
 
-    public static function unique(string $table, string $column, mixed $ignoreId = null): Unique
+    /**
+     * Full rule list for a record name that is unique in the account. A Data
+     * `rules()` entry replaces the inferred rules, so length lives here too. The
+     * row being edited is the route-bound model named `$routeParameter`; `$within`
+     * narrows uniqueness further (e.g. to one parent).
+     *
+     * @param  array<string, mixed>  $within
+     * @return list<mixed>
+     */
+    public static function uniqueName(string $table, string $routeParameter, array $within = [], int $max = 60): array
     {
-        return Rule::unique($table, $column)
+        $current = request()->route($routeParameter);
+
+        $unique = Rule::unique($table, 'name')
             ->where('account_id', app(CurrentAccount::class)->id())
-            ->ignore($ignoreId);
+            ->ignore($current instanceof Model ? $current->getKey() : null);
+
+        foreach ($within as $column => $value) {
+            $unique->where($column, $value);
+        }
+
+        return ['bail', 'required', 'string', "max:{$max}", $unique];
     }
 }

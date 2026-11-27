@@ -157,6 +157,9 @@ return [
     'ulid' => 'O campo :attribute deve ser um ULID válido.',
     'uuid' => 'O campo :attribute deve ser um UUID válido.',
 
+    'money_format' => 'O campo :attribute deve estar no formato 1.234,56.',
+    'money_positive' => 'O campo :attribute precisa ser maior que zero.',
+
     'custom' => [],
 
     'attributes' => [
@@ -167,5 +170,20 @@ return [
         'current_password' => 'senha atual',
         'code' => 'código',
         'recovery_code' => 'código de recuperação',
+        'icon' => 'ícone',
+        'kind' => 'tipo',
+        'ids' => 'ordem',
+        'closing_day' => 'dia de fechamento',
+        'due_day' => 'dia de vencimento',
+        'day_of_month' => 'dia',
+        'subcategory_id' => 'subcategoria',
+        'person_id' => 'para quem',
+        'payment_source_id' => 'forma de pagamento',
+        'expected' => 'valor previsto',
+        'installment' => 'valor da parcela',
+        'installments_count' => 'número de parcelas',
+        'first_month' => 'primeira parcela',
+        'starts_month' => 'início',
+        'ends_month' => 'fim',
     ],
 ];

@@ -13,30 +13,26 @@ import {
     Utensils,
 } from '@lucide/vue';
 import type { Component } from 'vue';
-import type { CategoryIconName } from '@/types/categories';
+import type { CategoryIcon } from '@/types/generated';
 
-export const categoryIcons: {
-    value: CategoryIconName;
-    label: string;
-    icon: Component;
-}[] = [
-    { value: 'house', label: 'Casa', icon: House },
-    { value: 'car', label: 'Carro', icon: Car },
-    { value: 'gamepad-2', label: 'Lazer', icon: Gamepad2 },
-    { value: 'briefcase', label: 'Trabalho', icon: Briefcase },
-    { value: 'heart', label: 'Família', icon: Heart },
-    { value: 'shopping-cart', label: 'Compras', icon: ShoppingCart },
-    { value: 'utensils', label: 'Alimentação', icon: Utensils },
-    { value: 'pill', label: 'Saúde', icon: Pill },
-    { value: 'book-open', label: 'Estudos', icon: BookOpen },
-    { value: 'plane', label: 'Viagem', icon: Plane },
-    { value: 'paw-print', label: 'Pets', icon: PawPrint },
-    { value: 'gift', label: 'Presentes', icon: Gift },
-];
+export const categoryIcons: Record<
+    CategoryIcon,
+    { label: string; icon: Component }
+> = {
+    house: { label: 'Casa', icon: House },
+    car: { label: 'Carro', icon: Car },
+    'gamepad-2': { label: 'Lazer', icon: Gamepad2 },
+    briefcase: { label: 'Trabalho', icon: Briefcase },
+    heart: { label: 'Família', icon: Heart },
+    'shopping-cart': { label: 'Compras', icon: ShoppingCart },
+    utensils: { label: 'Alimentação', icon: Utensils },
+    pill: { label: 'Saúde', icon: Pill },
+    'book-open': { label: 'Estudos', icon: BookOpen },
+    plane: { label: 'Viagem', icon: Plane },
+    'paw-print': { label: 'Pets', icon: PawPrint },
+    gift: { label: 'Presentes', icon: Gift },
+};
 
-export function categoryIcon(name: CategoryIconName): Component {
-    return (
-        categoryIcons.find((option) => option.value === name) ??
-        categoryIcons[0]
-    ).icon;
+export function categoryIcon(name: CategoryIcon): Component {
+    return categoryIcons[name].icon;
 }

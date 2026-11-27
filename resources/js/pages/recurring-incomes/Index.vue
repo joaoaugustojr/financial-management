@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import RecurringIncomeController from '@/actions/App/Http/Controllers/RecurringIncomeController';
 import RecurringIncomeEditor from '@/components/recurring-incomes/RecurringIncomeEditor.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
+import RegistrySplit from '@/components/registry/RegistrySplit.vue';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -15,16 +16,16 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useEditorFocus } from '@/composables/useEditorFocus';
 import { formatMoney } from '@/lib/money';
-import { formatMonth } from '@/lib/months';
-import type { RecurringIncome } from '@/types/recurringIncomes';
+import { formatPeriod } from '@/lib/months';
+import type { RecurringIncomeData } from '@/types/generated';
 
-const props = defineProps<{ incomes: RecurringIncome[] }>();
+const props = defineProps<{ incomes: RecurringIncomeData[] }>();
 
 const editingId = ref<number | null>(null);
 const editing = computed(
     () => props.incomes.find((i) => i.id === editingId.value) ?? null,
 );
-const openEditor = useEditorFocus(editingId, 'income-editor');
+const openEditor = useEditorFocus(editingId);
 
 const activeTotal = computed(() =>
     props.incomes
@@ -32,14 +33,9 @@ const activeTotal = computed(() =>
         .reduce((sum, i) => sum + i.expectedCents, 0),
 );
 
-const period = (income: RecurringIncome) =>
-    income.endsMonth
-        ? `${formatMonth(income.startsMonth)} a ${formatMonth(income.endsMonth)}`
-        : `desde ${formatMonth(income.startsMonth)}`;
-
-const toggle = (income: RecurringIncome, active: boolean) =>
+const toggle = (income: RecurringIncomeData, active: boolean) =>
     router.patch(
-        RecurringIncomeController.toggle.url(income.id),
+        RecurringIncomeController.active.url(income.id),
         { active },
         { preserveScroll: true },
     );
@@ -60,8 +56,8 @@ const toggle = (income: RecurringIncome, active: boolean) =>
         </template>
     </RegistryHeader>
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
-        <Card class="min-w-0 gap-0 py-0 lg:flex-1">
+    <RegistrySplit>
+        <Card class="gap-0 py-0">
             <CardHeader class="py-5">
                 <CardTitle>Receitas recorrentes</CardTitle>
                 <CardDescription class="mt-1">
@@ -91,7 +87,12 @@ const toggle = (income: RecurringIncome, active: boolean) =>
                         </div>
                         <div class="text-sm text-muted-foreground">
                             Todo dia {{ income.dayOfMonth }} ·
-                            {{ period(income) }}
+                            {{
+                                formatPeriod(
+                                    income.startsMonth,
+                                    income.endsMonth,
+                                )
+                            }}
                         </div>
                     </div>
                     <span class="font-medium tabular-nums">{{
@@ -122,14 +123,11 @@ const toggle = (income: RecurringIncome, active: boolean) =>
             </ul>
         </Card>
 
-        <aside
-            id="income-editor"
-            class="scroll-mt-20 lg:sticky lg:top-24 lg:w-96"
-        >
+        <template #editor>
             <RecurringIncomeEditor
                 :income="editing"
                 @deleted="editingId = null"
             />
-        </aside>
-    </div>
+        </template>
+    </RegistrySplit>
 </template>

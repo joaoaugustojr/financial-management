@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\PaymentSources\ListPaymentSourcesAction;
-use App\Actions\PaymentSources\SavePaymentSourceAction;
-use App\Actions\PaymentSources\SetPaymentSourceArchivedAction;
 use App\Data\PaymentSources\PaymentSourceData;
 use App\Data\PaymentSources\SavePaymentSourceData;
 use App\Models\PaymentSource;
@@ -25,30 +23,23 @@ class PaymentSourceController extends Controller
         ]);
     }
 
-    public function store(SavePaymentSourceData $data, SavePaymentSourceAction $action): RedirectResponse
+    public function store(SavePaymentSourceData $data): RedirectResponse
     {
-        $action->handle($data);
+        PaymentSource::create($data->toArray());
 
         return back();
     }
 
-    public function update(PaymentSource $paymentSource, SavePaymentSourceData $data, SavePaymentSourceAction $action): RedirectResponse
+    public function update(PaymentSource $paymentSource, SavePaymentSourceData $data): RedirectResponse
     {
-        $action->handle($data, $paymentSource);
+        $paymentSource->update($data->toArray());
 
         return back();
     }
 
-    public function archive(PaymentSource $paymentSource, SetPaymentSourceArchivedAction $action): RedirectResponse
+    public function archived(Request $request, PaymentSource $paymentSource): RedirectResponse
     {
-        $action->handle($paymentSource, true);
-
-        return back();
-    }
-
-    public function restore(PaymentSource $paymentSource, SetPaymentSourceArchivedAction $action): RedirectResponse
-    {
-        $action->handle($paymentSource, false);
+        $paymentSource->setArchived($request->boolean('archived'));
 
         return back();
     }

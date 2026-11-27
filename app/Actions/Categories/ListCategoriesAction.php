@@ -15,10 +15,10 @@ class ListCategoriesAction
     public function handle(bool $withArchived = false): Collection
     {
         return Category::query()
-            ->when(! $withArchived, fn ($query) => $query->whereNull('archived_at'))
+            ->when(! $withArchived, fn ($query) => $query->withoutArchived())
             ->with(['subcategories' => function (HasMany $query) use ($withArchived): void {
                 /** @var HasMany<Subcategory, Category> $query */
-                $query->when(! $withArchived, fn ($query) => $query->whereNull('archived_at'))
+                $query->when(! $withArchived, fn ($query) => $query->withoutArchived())
                     ->orderBy('position')
                     ->orderBy('id');
             }])
