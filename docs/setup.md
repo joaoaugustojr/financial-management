@@ -132,7 +132,7 @@ Feito em par com o agente (está no plan.md):
 - [x] Boost com Sail (`boost.json`: `sail: true`, `cloud: false`), sem a skill de Laravel Cloud. MCP (`.mcp.json`) rodando por `vendor/bin/sail artisan boost:mcp`.
 - `.claude/settings.json` (permissões + hook do Pint).
 - Instalar a skill do shadcn-vue.
-- Remover o cadastro público (registration) do Fortify e criar o usuário inicial pelo `.env`.
+- [x] Remover cadastro público, verificação de e-mail e passkeys do Fortify, e criar o usuário inicial pelo `.env` (`INITIAL_USER_*` + `sail artisan db:seed`).
 - Mensagens de validação em pt-BR (`lang/pt_BR`).
 
 ## Observações

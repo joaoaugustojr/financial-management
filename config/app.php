@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Initial User
+    |--------------------------------------------------------------------------
+    |
+    | Public registration is disabled, so the first user is created by the
+    | database seeder from these values.
+    |
+    */
+
+    'initial_user' => [
+        'name' => env('INITIAL_USER_NAME'),
+        'email' => env('INITIAL_USER_EMAIL'),
+        'password' => env('INITIAL_USER_PASSWORD'),
+    ],
+
 ];

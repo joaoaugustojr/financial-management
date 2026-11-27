@@ -149,6 +149,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Testes:** Pest. **Formatação:** Pint. **Commits:** Conventional Commits.
 - **Gerenciador do front: pnpm**, travado pelo `packageManager` do `package.json` (corepack), o mesmo no container e no CI. Node 24. Ferramentas do front (vite-plus, lint, build) rodam só no container, porque o WSL tem glibc 2.31.
 
+### Autenticação (Fortify)
+
+- **Ativos:** login, recuperação de senha (o e-mail vai para o log por enquanto), **autenticação em dois fatores** (cada usuário liga nas configurações) e **confirmação de senha** antes de ações sensíveis.
+- **Removidos do starter kit:** cadastro público, verificação de e-mail e passkeys, com telas, rotas e testes. Há um teste garantindo que `/register`, `/email/verify` e as rotas de passkey respondem 404. A coluna `email_verified_at` continua na tabela, porque é padrão do Laravel e serve se a verificação voltar com a venda.
+- **Usuário inicial:** criado pelo `DatabaseSeeder` a partir de `INITIAL_USER_NAME`, `INITIAL_USER_EMAIL` e `INITIAL_USER_PASSWORD` (lidos em `config('app.initial_user')`). Ele não duplica se rodar de novo e não cria nada se as variáveis estiverem vazias. A conta (tenant) entra junto com a tabela `accounts`, na fase 1.
+- **`/` redireciona para `/dashboard`**, e quem não está logado cai no login. A página de boas-vindas do kit foi removida.
+
 ### Skills do agente
 
 - **Skills próprias em `.claude/skills/`** (em inglês, como o código), escritas para um monolito Inertia multi-tenant:

@@ -15,11 +15,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $initialUser = config('app.initial_user');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (blank($initialUser['email']) || blank($initialUser['password'])) {
+            $this->command?->warn('INITIAL_USER_EMAIL / INITIAL_USER_PASSWORD not set: no user created.');
+
+            return;
+        }
+
+        User::firstOrCreate(
+            ['email' => strtolower($initialUser['email'])],
+            [
+                'name' => $initialUser['name'] ?: 'Owner',
+                'password' => $initialUser['password'],
+                'email_verified_at' => now(),
+            ],
+        );
     }
 }
