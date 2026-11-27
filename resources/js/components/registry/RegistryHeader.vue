@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import InstallmentPlanController from '@/actions/App/Http/Controllers/InstallmentPlanController';
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import RecurringBillController from '@/actions/App/Http/Controllers/RecurringBillController';
@@ -15,6 +16,7 @@ const tabs = [
     { label: 'Pessoas', href: PersonController.index() },
     { label: 'Formas de pagamento', href: PaymentSourceController.index() },
     { label: 'Recorrentes', href: RecurringBillController.index() },
+    { label: 'Parcelamentos', href: InstallmentPlanController.index() },
 ];
 </script>
 

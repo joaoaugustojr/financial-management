@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecurringBillController;
@@ -43,6 +44,13 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('recurring-bills/{recurringBill}', 'update')->name('recurring-bills.update');
         Route::patch('recurring-bills/{recurringBill}/active', 'toggle')->name('recurring-bills.toggle');
         Route::delete('recurring-bills/{recurringBill}', 'destroy')->name('recurring-bills.destroy');
+    });
+
+    Route::controller(InstallmentPlanController::class)->group(function () {
+        Route::get('installment-plans', 'index')->name('installment-plans.index');
+        Route::post('installment-plans', 'store')->name('installment-plans.store');
+        Route::patch('installment-plans/{installmentPlan}', 'update')->name('installment-plans.update');
+        Route::delete('installment-plans/{installmentPlan}', 'destroy')->name('installment-plans.destroy');
     });
 
     Route::controller(SubcategoryController::class)->group(function () {
