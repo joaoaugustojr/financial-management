@@ -32,7 +32,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Dados de categorias e subcategorias: migrations, models, factories, FK composta por conta e `CHECK` do ícone.
 - [ ] Migrations, models e factories do resto do domínio (pessoas, formas de pagamento, recorrentes, parcelamentos, contas a pagar, receitas), cada um com a sua feature, sempre com `account_id` e teste de isolamento.
 - [x] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
-- [ ] Categorias e subcategorias: criar, renomear, ordenar, arquivar; lista padrão para conta nova (seeder com nomes genéricos).
+- [x] Categorias e subcategorias (tela "Cadastros → Categorias"): criar, renomear, trocar ícone, ordenar (arrastar ou setas do teclado), arquivar e restaurar ("Mostrar arquivadas"); lista padrão de 7 categorias para conta nova.
 - [ ] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.
 - [ ] Receitas do mês: lançar várias (descrição, previsto, recebido), recorrentes ou avulsas; marcar como recebida.
 - [ ] Parcelas com `k/n` calculado + testes (primeira e última parcela, virada de ano).

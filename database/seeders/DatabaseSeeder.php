@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Categories\CreateDefaultCategoriesAction;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -39,5 +40,7 @@ class DatabaseSeeder extends Seeder
             'password' => $initialUser['password'],
             'email_verified_at' => now(),
         ]);
+
+        app(CreateDefaultCategoriesAction::class)->handle($account);
     }
 }

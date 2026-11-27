@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarDays, Menu } from '@lucide/vue';
+import { CalendarDays, Menu, SlidersHorizontal } from '@lucide/vue';
 import { computed } from 'vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -21,6 +21,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
+import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -30,6 +31,11 @@ const { isCurrentUrl } = useCurrentUrl();
 
 const navItems: NavItem[] = [
     { title: 'Mês', href: dashboard(), icon: CalendarDays },
+    {
+        title: 'Cadastros',
+        href: CategoryController.index(),
+        icon: SlidersHorizontal,
+    },
 ];
 
 const linkClass = (item: NavItem) => [

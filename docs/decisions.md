@@ -131,6 +131,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
     - O trait `BelongsToAccount` filtra toda consulta pela conta atual e preenche `account_id` ao criar. **Sem conta atual, a consulta não traz nada e criar lança erro** (falha fechada). `account_id` nunca é `fillable`.
     - **Filho aponta para o pai pela dupla `(id, account_id)`:** a chave estrangeira composta faz o próprio banco impedir uma subcategoria de outra conta. Esse padrão vale para toda tabela filha do domínio.
 - **Categorias e subcategorias (dados):** nome único por conta (categoria) e por categoria (subcategoria); `position` para ordenar; `archived_at` para arquivar; categoria com subcategorias não pode ser apagada (só arquivada). O ícone é um enum (`CategoryIcon`, 12 ícones Lucide) com `CHECK` no banco.
+- **Tela de categorias (implementada):**
+    - Rota `/categories`, no item **Cadastros** do menu. As abas dos outros cadastros entram quando cada um existir.
+    - **Ordenar:** arrastando ou com **setas ↑/↓ na alça** (acessível pelo teclado). A ordem é salva logo ao soltar.
+    - **Arquivar é reversível**, por isso não pede confirmação. Arquivadas ficam escondidas, e o interruptor **"Mostrar arquivadas"** traz de volta, com o botão Restaurar.
+    - Subcategoria é criada e renomeada **na própria linha** (Enter salva, Esc cancela).
+    - **Lista padrão para conta nova:** Casa, Transporte, Alimentação, Saúde, Lazer, Educação e Compras, com subcategorias genéricas (`CreateDefaultCategoriesAction`).
+    - Nome único: por conta (categoria) e por categoria (subcategoria), validado antes de chegar ao banco.
 - **Repositório público:** nenhum dado pessoal real no repositório. Seeders, factories, testes e arquivos de exemplo de CSV usam dados fictícios. `.env` nunca vai para o git.
 
 ### Stack
