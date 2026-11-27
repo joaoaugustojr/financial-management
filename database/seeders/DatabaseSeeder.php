@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Account;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -23,13 +24,20 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        User::firstOrCreate(
-            ['email' => strtolower($initialUser['email'])],
-            [
-                'name' => $initialUser['name'] ?: 'Owner',
-                'password' => $initialUser['password'],
-                'email_verified_at' => now(),
-            ],
-        );
+        $email = strtolower($initialUser['email']);
+
+        if (User::where('email', $email)->exists()) {
+            return;
+        }
+
+        $name = $initialUser['name'] ?: 'Owner';
+        $account = Account::create(['name' => $name]);
+
+        $account->users()->forceCreate([
+            'name' => $name,
+            'email' => $email,
+            'password' => $initialUser['password'],
+            'email_verified_at' => now(),
+        ]);
     }
 }

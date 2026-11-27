@@ -18,18 +18,20 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
     - [x] Parcelar fatura (botão e diálogo na fatura do mês, com o custo dos juros)
     - [x] Navegação geral com ícones e seletor de tema Sistema/Claro/Escuro (padrão Sistema) — definida junto com a tela do mês
     - [ ] Conferir cada tela no celular (390×844), feito na implementação de cada tela
-- [ ] **(você)** Setup inicial seguindo [setup.md](setup.md), passo a passo: pré-requisitos, repositório, app com o starter kit de Vue, `.env`/fuso/locale, Sail com PostgreSQL e portas próprias, testes passando, primeiro commit.
-- [ ] Ferramentas: Pest, Pint (+ hook), Conventional Commits, ESLint/Prettier do starter kit, CI no GitHub Actions (testes + Pint + lint).
+- [x] **(você)** Setup inicial seguindo [setup.md](setup.md), passo a passo: pré-requisitos, repositório, app com o starter kit de Vue, `.env`/fuso/locale, Sail com PostgreSQL e portas próprias, testes passando, primeiro commit.
+- [x] Ferramentas: Pest, Pint (+ hook), PHPStan, vite-plus (lint + formatação do front), CI do kit no GitHub Actions com pnpm.
 - [x] Skills próprias em `.claude/skills/`: `architecture`, `security`, `ui`, `conventional-commit`.
-- [ ] Instalar Laravel Boost (diretrizes + MCP) e a skill oficial do shadcn-vue. Revisar se alguma diretriz do Boost conflita com as skills próprias; as próprias vencem.
-- [ ] Revisar as skills próprias contra a estrutura real gerada pelo starter kit (pastas, Wayfinder, appearance, nomes de pacotes).
-- [ ] `CLAUDE.md` (o que é o projeto, comandos, tabela "skill → quando carregar", regras inegociáveis) e `.claude/settings.json` (permissões + hook do Pint).
-- [ ] `.gitignore` cobrindo `.env`.
+- [x] Instalar Laravel Boost (diretrizes + MCP) e a skill oficial do shadcn-vue. Revisar se alguma diretriz do Boost conflita com as skills próprias; as próprias vencem.
+- [x] Revisar as skills próprias contra a estrutura real gerada pelo starter kit (pastas, Wayfinder, appearance, nomes de pacotes).
+- [x] `CLAUDE.md` (o que é o projeto, comandos, tabela "skill → quando carregar", regras inegociáveis) e `.claude/settings.json` (permissões + hook do Pint).
+- [x] `.gitignore` cobrindo `.env` e `.mcp.json`; `.claude/`, `AGENTS.md`, `CLAUDE.md` e `boost.json` versionados.
 
 ## Fase 1 — Base e mês de pagamento (MVP)
 
-- [ ] Migrations, models e factories (dados fictícios): accounts, users, categories, people, payment sources, recurring bills, installment plans, payables, incomes. `account_id` em todas as tabelas do domínio, com escopo global por conta + teste garantindo que uma conta não vê dados de outra.
-- [ ] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
+- [x] Base do multi-tenant: `accounts`, `users.account_id`, `CurrentAccount`, trait `BelongsToAccount` (falha fechada) e testes de isolamento.
+- [x] Dados de categorias e subcategorias: migrations, models, factories, FK composta por conta e `CHECK` do ícone.
+- [ ] Migrations, models e factories do resto do domínio (pessoas, formas de pagamento, recorrentes, parcelamentos, contas a pagar, receitas), cada um com a sua feature, sempre com `account_id` e teste de isolamento.
+- [x] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
 - [ ] Categorias e subcategorias: criar, renomear, ordenar, arquivar; lista padrão para conta nova (seeder com nomes genéricos).
 - [ ] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.
 - [ ] Receitas do mês: lançar várias (descrição, previsto, recebido), recorrentes ou avulsas; marcar como recebida.

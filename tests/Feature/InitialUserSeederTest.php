@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Account;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,7 @@ test('the seeder creates the initial user from config', function () {
     $user = User::sole();
 
     expect($user->email)->toBe('owner@example.com');
+    expect($user->account->name)->toBe('Owner');
     expect(Hash::check('secret-password', $user->password))->toBeTrue();
 });
 
@@ -30,6 +32,7 @@ test('running the seeder twice does not duplicate the user', function () {
     $this->seed(DatabaseSeeder::class);
 
     expect(User::count())->toBe(1);
+    expect(Account::count())->toBe(1);
 });
 
 test('no user is created when the initial user is not configured', function () {
