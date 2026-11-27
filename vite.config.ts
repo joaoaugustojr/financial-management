@@ -73,6 +73,7 @@ export default defineConfig({
             'CLAUDE.md',
             'boost.json',
             'composer.json',
+            'skills-lock.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

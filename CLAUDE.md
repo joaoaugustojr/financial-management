@@ -18,7 +18,7 @@ Read before designing anything:
 | `ui` | anything under `resources/js/` or `resources/css/`, any Tailwind class |
 | `conventional-commit` | writing or suggesting a commit message |
 
-The Boost skills (`laravel-best-practices`, `inertia-vue-development`, `wayfinder-development`, `fortify-development`, `tailwindcss-development`, `testing-best-practices`) give framework guidance. When they conflict with a project skill, the project skill wins.
+The `shadcn-vue` skill (pinned in `skills-lock.json`, update with `npx skills update`) and the Boost skills (`laravel-best-practices`, `inertia-vue-development`, `wayfinder-development`, `fortify-development`, `tailwindcss-development`, `testing-best-practices`) give framework guidance. When they conflict with a project skill, the project skill wins.
 
 ## Non-negotiables
 
