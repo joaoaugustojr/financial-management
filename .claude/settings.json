@@ -1,0 +1,43 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(vendor/bin/sail ps:*)",
+            "Bash(vendor/bin/sail up -d:*)",
+            "Bash(vendor/bin/sail test:*)",
+            "Bash(vendor/bin/sail pint:*)",
+            "Bash(vendor/bin/sail composer types:check:*)",
+            "Bash(vendor/bin/sail pnpm run check:*)",
+            "Bash(vendor/bin/sail pnpm run types:check:*)",
+            "Bash(vendor/bin/sail artisan make:*)",
+            "Bash(vendor/bin/sail artisan route:list:*)",
+            "Bash(vendor/bin/sail artisan config:show:*)",
+            "Bash(vendor/bin/sail artisan wayfinder:generate:*)",
+            "Bash(vendor/bin/sail artisan migrate:status:*)",
+            "Bash(./vendor/bin/pint:*)",
+            "Bash(git status:*)",
+            "Bash(git diff:*)",
+            "Bash(git log:*)",
+            "Bash(git show:*)"
+        ],
+        "ask": [
+            "Bash(vendor/bin/sail artisan migrate:fresh:*)",
+            "Bash(vendor/bin/sail artisan db:wipe:*)",
+            "Bash(vendor/bin/sail down -v:*)",
+            "Bash(git push:*)",
+            "Bash(git commit:*)"
+        ]
+    },
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "./vendor/bin/pint --dirty --quiet"
+                    }
+                ]
+            }
+        ]
+    }
+}
