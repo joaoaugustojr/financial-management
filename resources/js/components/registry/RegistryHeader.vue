@@ -5,6 +5,7 @@ import InstallmentPlanController from '@/actions/App/Http/Controllers/Installmen
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import RecurringBillController from '@/actions/App/Http/Controllers/RecurringBillController';
+import RecurringIncomeController from '@/actions/App/Http/Controllers/RecurringIncomeController';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 
 defineProps<{ title: string; description: string }>();
@@ -17,6 +18,7 @@ const tabs = [
     { label: 'Formas de pagamento', href: PaymentSourceController.index() },
     { label: 'Recorrentes', href: RecurringBillController.index() },
     { label: 'Parcelamentos', href: InstallmentPlanController.index() },
+    { label: 'Receitas', href: RecurringIncomeController.index() },
 ];
 </script>
 

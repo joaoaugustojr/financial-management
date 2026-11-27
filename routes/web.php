@@ -5,6 +5,7 @@ use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecurringBillController;
+use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\SubcategoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('installment-plans', 'store')->name('installment-plans.store');
         Route::patch('installment-plans/{installmentPlan}', 'update')->name('installment-plans.update');
         Route::delete('installment-plans/{installmentPlan}', 'destroy')->name('installment-plans.destroy');
+    });
+
+    Route::controller(RecurringIncomeController::class)->group(function () {
+        Route::get('recurring-incomes', 'index')->name('recurring-incomes.index');
+        Route::post('recurring-incomes', 'store')->name('recurring-incomes.store');
+        Route::patch('recurring-incomes/{recurringIncome}', 'update')->name('recurring-incomes.update');
+        Route::patch('recurring-incomes/{recurringIncome}/active', 'toggle')->name('recurring-incomes.toggle');
+        Route::delete('recurring-incomes/{recurringIncome}', 'destroy')->name('recurring-incomes.destroy');
     });
 
     Route::controller(SubcategoryController::class)->group(function () {

@@ -41,6 +41,7 @@ const navItems: (NavItem & { sections?: string[] })[] = [
             '/payment-sources',
             '/recurring-bills',
             '/installment-plans',
+            '/recurring-incomes',
         ],
     },
 ];
