@@ -1,0 +1,184 @@
+# Decisões de produto e arquitetura
+
+Registro contínuo das decisões que o código não mostra. Quando duas discordarem, vale a mais nova. Cada nova decisão ganha uma seção com data; nunca reescreva o histórico, substitua.
+
+## 2026-11-26 — Decisões iniciais
+
+### Produto
+
+- **O que é:** controle de contas a pagar e orçamento mensal, substituindo a planilha anual (uma aba por mês + uma aba de fatura do cartão por mês).
+- **Primeiro usuário: só o dono.** Roda no computador dele no começo.
+- **Venda futura como serviço:** o sistema será vendido com servidor e manutenção cuidados por nós (modelo SaaS). Nada pessoal fica fixo no código: categorias, pessoas, cartões e contas são dados.
+- **Idioma:** código, comentários e mensagens de commit sempre em **inglês**. Documentação do projeto (`docs/`) em **português**. Interface em **pt-BR**, com os textos escritos direto nos componentes. Biblioteca de tradução só quando surgir um segundo idioma. As mensagens de validação do Laravel ficam em `lang/pt_BR`.
+- **Começa do zero em janeiro de 2027.** Sem importar planilhas antigas.
+- **Fora do escopo:** o bloco "Casa mês" (outra casa) continua no Excel.
+
+### Dores que o sistema precisa eliminar
+
+1. **Copiar a aba do mês** e editar à mão (parcela `35/48` → `36/48`, contas recorrentes redigitadas).
+2. **Somar a fatura do cartão à mão** (supermercado, combustível, alimentação… em fórmulas `=a+b+c+…`).
+3. **Separar gastos por pessoa** (compras de outras pessoas nos meus cartões, que depois me reembolsam) e acompanhar o que ainda devem.
+
+### Mês de pagamento
+
+- **O mês do sistema é o mês em que eu pago.** Compras feitas em novembro (fatura que fecha em novembro) são pagas em dezembro e entram no **mês de dezembro**.
+- **"Abrir mês"** substitui copiar a aba: cria o mês e já traz todas as contas recorrentes e parcelas daquele mês.
+
+### Modelo de domínio
+
+O que hoje está escrito dentro do texto da linha vira campo.
+
+- **Categoria e subcategoria:** são **dois níveis fixos**, não uma árvore livre. Ambos são cadastrados pelo usuário (criar, renomear, ordenar, arquivar).
+    - **Categoria** é o bloco da planilha: Casa, Transporte, Lazer, Empresa, Estudos…
+    - **Subcategoria** é a linha dentro do bloco. Ex.: Casa → Supermercado geral, Supermercado limpeza, Energia, Água, Gás, Internet, Financiamento.
+    - **Toda despesa aponta para uma subcategoria:** conta recorrente, parcela, conta avulsa ou lançamento do cartão. A categoria vem da subcategoria.
+    - **A linha "Supermercado geral" do mês = soma de todos os lançamentos do cartão nessa subcategoria.** A linha "Energia" = a conta de energia do mês. **Subtotal da categoria** = soma das suas subcategorias.
+    - **Subcategoria com uso é arquivada, não apagada:** some das listas de escolha, mas o histórico e os gráficos continuam certos.
+    - **Cada categoria tem um ícone,** escolhido numa lista curada de ícones Lucide no cadastro. A conta nova já vem com ícones na lista padrão. Subcategorias não têm ícone.
+    - **Conta nova** (SaaS) começa com uma lista padrão genérica de categorias e subcategorias, que o cliente edita à vontade.
+- **Pessoa:** familiares e terceiros. Aparece em dois papéis diferentes num lançamento:
+    - **"para quem"**: o gasto é meu, mas é para aquela pessoa (ex.: brinquedo de um filho). **Conta** nas minhas despesas. É um eixo separado da categoria: "gastos do fulano" é um filtro, não uma categoria.
+    - **"reembolsado por"**: a pessoa usou meu cartão e me paga de volta. **Não conta** nas minhas despesas (veja _Gastos de terceiros no meu cartão_).
+    - A mesma pessoa pode estar nos dois papéis em lançamentos diferentes, então a regra é **por lançamento**, não por pessoa.
+- **Forma de pagamento:** cartões de crédito (dia de fechamento e de vencimento) e outros meios (boleto, PIX, débito automático, dinheiro).
+- **Conta recorrente:** nome, subcategoria, pessoa, valor previsto, dia de vencimento, forma de pagamento, ativa de/até. Aparece sozinha em todo mês aberto.
+- **Parcelamento:** valor da parcela, número de parcelas, primeiro mês, forma de pagamento. A posição `k/n` é **calculada, nunca digitada**, e acaba sozinha na última parcela.
+- **Dois tipos de parcelamento:**
+    - **Manual** (financiamento, boleto, carnê): cadastrado na tela de Cadastros. Todo mês aberto gera uma conta a pagar própria, com `k/n` calculado.
+    - **De cartão:** criado sozinho na importação, quando a descrição traz `k/n` (ex.: "LOJA X 1/3"). Se o primeiro lançamento visto já for o 2/3, o início é recuado para o mês certo. **Não gera conta a pagar própria**, porque a parcela já está na fatura e isso evita cobrar em dobro. Nas importações seguintes, o lançamento é ligado ao parcelamento existente (pela descrição normalizada + `k/n` + cartão). O parcelamento alimenta a projeção (parcelas futuras dentro da fatura) e mostra o andamento. Na tela só dá para ajustar (subcategoria, para quem, reembolsado por), não criar.
+- **Parcelamento de fatura** (quando o mês aperta): na fatura do mês, **"Parcelar fatura"** pede a entrada, o número de parcelas e o valor de cada parcela (com juros, como o banco oferece). Antes de confirmar, mostra o custo extra (total pago − valor da fatura).
+    - **No mês atual:** a conta a pagar da fatura passa a ser **só a entrada**. Os lançamentos continuam nas suas categorias, porque o consumo não muda. Uma linha **"Parcelado para os próximos meses"** tira o valor adiado das despesas do mês, e o saldo previsto reflete o que será pago de fato.
+    - **Nos meses seguintes:** vira um **terceiro tipo de parcelamento** (origem "Parcelamento de fatura"). As parcelas entram na fatura de cada mês, na categoria **"Encargos financeiros"**, criada sozinha. A projeção mostra as parcelas futuras.
+    - **Terceiros:** quem usou o cartão continua devendo o valor cheio da sua parte. O parcelamento é uma decisão minha e não muda o "a receber".
+    - **Na importação:** as linhas de parcelamento de fatura e os juros/IOF do CSV são ligados sozinhos a esse parcelamento.
+- **Débito automático:** a conta é marcada como **paga sozinha no dia do vencimento**. Se o débito não aconteceu, dá para desfazer à mão.
+- **Conta a pagar:** uma conta num mês, com valor previsto, valor real, vencimento, forma de pagamento, linha digitável do boleto (opcional) e data do pagamento.
+- **Fatura do cartão:** um cartão num mês. É uma conta a pagar cujo valor é a soma dos seus lançamentos.
+- **Lançamento do cartão:** data, descrição, valor, parcela `k/n` (quando o banco informa), **subcategoria**, **para quem** (opcional) e **reembolsado por** (opcional). Vem do CSV do banco.
+- **Vínculo (memória de categorização):** a descrição normalizada do lançamento fica ligada a uma **subcategoria** e, opcionalmente, a "para quem" e "reembolsado por". Sem parcela, maiúsculas, espaços nem números variáveis. **É criado sozinho quando eu categorizo um lançamento.** Na importação seguinte, lançamentos com vínculo já chegam categorizados e só os novos ficam para eu escolher. Sem tela de "regras" no começo.
+- **Receita (faturamento):** um mês tem **quantas receitas eu quiser**, cada uma com descrição, valor previsto e valor recebido (ex.: "Empresa A: 12.000", "Serviço extra: 1.500"). Pode ser **recorrente** (vem sozinha ao abrir o mês, como as contas) ou **avulsa** (lançada só naquele mês).
+- **A receber:** dinheiro que me devem. Vem da soma dos lançamentos "reembolsado por" de cada pessoa naquele mês ou de empréstimos manuais, com previsto e recebido.
+
+### Recebimentos
+
+- **Um pagamento abate primeiro a dívida mais antiga** daquela pessoa. O usuário informa só o valor e a data, e a tela mostra antes o que será quitado. Pagamento parcial deixa o item como **Parcial**, com "recebido X de Y".
+- **Empréstimo manual** tem valor, data e uma **data combinada opcional**. Passada essa data com saldo em aberto, o empréstimo aparece como **Vencido**.
+- **"Copiar resumo"** gera um texto com o que a pessoa deve, para mandar por mensagem.
+- Parcelas futuras de terceiros aparecem como **Previsto** e não entram no "em aberto".
+
+### Gastos de terceiros no meu cartão
+
+- Um lançamento com **"reembolsado por"** preenchido **não entra** nas despesas do mês, no saldo previsto nem nos gráficos de gastos.
+- **A fatura continua mostrando o valor cheio**, porque o banco cobra tudo de mim, dividida em **"minha parte"** e **"de terceiros"** (por pessoa).
+- O valor de terceiros vira **a receber** daquela pessoa no mesmo mês de pagamento.
+- **Saldo realizado** (dinheiro de verdade): conta a fatura cheia como saída e o reembolso como entrada quando ele chega. Assim fica visível se alguém ainda não pagou.
+- Parcelamentos de terceiros (ex.: conserto do carro de alguém, em 10x) seguem a mesma regra: cada parcela é "reembolsado por" e gera seu a receber.
+
+### Saldo do mês
+
+- **Saldo = receitas − despesas**, mostrado no topo da tela do mês e recalculado a cada lançamento: em **verde** se sobra e em **vermelho** se falta.
+- Dois saldos lado a lado:
+    - **previsto:** receitas previstas − **minhas** despesas previstas (sem gastos de terceiros). Responde "vou ficar no vermelho?";
+    - **realizado:** o que já entrou (incluindo reembolsos recebidos) − o que já foi pago (faturas cheias).
+
+### Projeção dos próximos meses
+
+- **Tela de projeção** com os **próximos 5 meses** após o mês atual: receitas, despesas por categoria → subcategoria, e saldo previsto de cada mês em verde/vermelho.
+- **Calculada na hora, não gravada.** Os meses futuros não são "abertos". Quando um mês é aberto de verdade, os valores reais tomam o lugar da projeção.
+- **De onde vem cada valor** (cada valor mostra se é **certo** ou **estimado**):
+    - **certo:** contas recorrentes ativas (valor previsto), receitas recorrentes, parcelas restantes dos parcelamentos (`k/n` até `n/n`), e **parcelas futuras do cartão** (uma compra em `2/5` na fatura importada gera `3/5`, `4/5` e `5/5` nos meses seguintes);
+    - **estimado:** gastos variáveis do cartão (supermercado, combustível…) pela **média dos últimos 3 meses** daquela subcategoria, sem contar as parcelas, que já entram como certas.
+- **Parcelas de terceiros** ("reembolsado por") ficam fora das despesas projetadas, como no mês atual.
+- **Parcela que termina** some sozinha do mês seguinte: a projeção mostra o alívio no saldo.
+- **Saldo acumulado:** a projeção soma, mês a mês, o que sobra a partir do saldo previsto do mês atual. Responde se um mês no vermelho é coberto pelos anteriores.
+- **Média com menos de 3 meses** (começo em 2027) usa os meses que existirem. Sem nenhum mês, a subcategoria variável fica zerada e marcada como "sem histórico".
+
+### Status e cores
+
+- Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
+
+### Importação do cartão
+
+- **Começa pelo CSV do Nubank** (cartão principal). Os outros bancos entram depois, um por vez, a partir de um arquivo real de cada um.
+- **Fluxo:** escolho o mês de pagamento e o cartão → envio o CSV → os lançamentos com vínculo chegam categorizados → os outros aparecem numa lista para eu categorizar.
+- **Categorizar tem que ser rápido:** lançamentos com a mesma descrição aparecem agrupados (categoriza uma vez, vale para todos). A categoria é escolhida pelo teclado (busca ao digitar), dá para selecionar várias linhas e aplicar de uma vez, e categorizar já avança para a próxima linha.
+- **Criar sem sair da tela:** se a busca não acha nada, aparece **"Criar subcategoria 'X'"**. Em seguida eu escolho a categoria dela, que pode ser uma existente ou **"Nova categoria…"** criada ali mesmo. A nova subcategoria já é aplicada ao lançamento (e ao grupo selecionado) e já vale como vínculo. O mesmo vale para **pessoa** nos campos "para quem" e "reembolsado por".
+- **Reimportar o mesmo arquivo não duplica** lançamentos.
+- **Dá para concluir a importação com lançamentos sem subcategoria.** O valor entra na fatura do mesmo jeito e aparece como **"Sem categoria"** no mês até ser categorizado. Também dá para salvar e continuar depois. A tela de importação mostra quantos faltam.
+- **Os lançamentos categorizados pelo vínculo** ficam recolhidos numa seção própria, para revisar ou corrigir quando quiser.
+- O arquivo enviado não fica guardado depois da importação (só os lançamentos).
+
+### Gráficos
+
+- **Página dedicada** com:
+    - curva de gastos mês a mês (total e por categoria);
+    - comparação com o mês anterior: o que subiu e o que caiu, por categoria e por conta;
+    - contas e lançamentos mais caros do mês;
+    - onde economizar: categorias acima da própria média dos últimos meses.
+
+- **Cores dos gráficos:** paleta categórica fixa (azul, laranja, verde-água, amarelo, magenta, nessa ordem), validada contra os fundos claro e escuro. Subiu = vermelho ▲ e caiu = azul ▼, sempre com seta e valor. Todo gráfico tem legenda, rótulos seletivos, tooltip ao passar o mouse e visão em tabela, porque no tema claro algumas cores têm pouco contraste. Nunca dois eixos Y no mesmo gráfico.
+
+### Regras de dados
+
+- **Dinheiro em centavos (inteiro).** Valores digitados no formato brasileiro ("1.234,56").
+- **Fuso `America/Sao_Paulo`**; vencimentos são datas simples.
+- **Restrições no banco** (chaves estrangeiras, checks, uniques), não só no código.
+- **Migrations e seeders:** até a primeira ida para produção, **sempre os mesmos arquivos**. Uma mudança de esquema edita a migration original (`create_*`), uma mudança de dados edita o seeder existente, e o banco de dev é recriado com `migrate:fresh --seed`. **A partir da primeira ida para produção** (a produção local com dados reais conta), cada mudança vira uma **nova** migration ou um **novo** seeder, e nunca se edita um que já rodou em produção.
+- **Multi-tenant desde a primeira migration:** toda tabela do domínio tem `account_id`, e toda consulta é filtrada pela conta do usuário logado (escopo global no model). Um usuário pertence a uma conta. **Tabela `accounts` própria, sem o `--teams` do starter kit:** troca de time e convites não são necessários agora. Se um dia uma conta tiver vários usuários, os convites entram sobre a nossa tabela.
+- **Repositório público:** nenhum dado pessoal real no repositório. Seeders, factories, testes e arquivos de exemplo de CSV usam dados fictícios. `.env` nunca vai para o git.
+
+### Stack
+
+- **Monolito Laravel 13** (PHP 8.3+). Um app e um deploy. Uma API (Sanctum) pode ser adicionada depois no mesmo app, se surgir um app de celular.
+- **Frontend: Inertia + Vue 3 + TypeScript + Tailwind + shadcn-vue**, pelo starter kit oficial de Vue do Laravel.
+- **Como o Inertia funciona aqui:** as rotas e os controllers são do Laravel, e cada controller devolve uma página Vue com os dados (`Inertia::render('Month/Show', [...])`). O primeiro acesso carrega a página inteira. Depois, a navegação troca só os dados, como uma SPA, **sem API separada e sem rotas no frontend**. **Sem SSR do Inertia:** o sistema fica atrás de login e não precisa de SEO, então o processo Node extra não se paga.
+- **UI definida antes do código:** mockups aprovados são a referência das telas.
+- **Identidade visual:**
+    - **Fonte única: Geist**, a mesma do shadcn. Valores em peso 600, com espaçamento apertado e números tabulares. A Geist Mono aparece só nos atalhos de teclado. Uma serifa de destaque (Instrument Serif) foi testada e rejeitada.
+    - **Paleta neutra quente** (tons "stone"). O primário é quase preto no tema claro e quase branco no escuro. Os ícones das categorias ficam num quadrado neutro. O dourado foi testado e retirado, porque no escuro parecia laranja. Positivo/negativo e paga/pendente/vencida têm sempre uma versão clara e uma escura.
+    - **Saldo previsto em destaque:** um card escuro nos dois temas, com borda neutra e sem detalhe colorido.
+    - **Tema claro:** fundo cinza-quente (`#F2F1EE`) com cards brancos, para os cards se destacarem do fundo.
+    - **Os componentes seguem as regras do shadcn** (Card, Button, Badge, Select, Command, Checkbox, Switch, Tabs, Collapsible), com tamanhos, raios e espaçamentos padrão: botão de 36px (32 no `sm`), raio de 8px nos controles e de 14px nos cards, padding de 24px nos cards e **um só espaçamento de 16px entre cards e seções** em todas as telas (12px no celular).
+- **Tailwind com classes padrão:** os mockups usam CSS com pixels. Na implementação, cada valor vira a classe padrão do Tailwind mais próxima (`gap-4`, `p-6`, `rounded-xl`, `text-sm`), mesmo que fique um ou dois pixels diferente do mockup. **Valores arbitrários são proibidos** (`p-[16px]`, `text-[13px]`, `bg-[#...]`). As cores vêm sempre dos tokens do tema.
+- **Tema: Sistema, Claro e Escuro**, com **Sistema como padrão** (segue o sistema operacional e muda sozinho quando ele muda). O seletor fica no topo de todas as telas, com ícone e texto. É a configuração de aparência do starter kit, movida para o cabeçalho. As cores são tokens semânticos com valor claro e escuro (fundo, superfície, texto, borda, destaque, positivo/negativo, paga/pendente/vencida, terceiros).
+- **Gráficos:** os componentes de chart do shadcn-vue, para manter um único sistema visual. A escolha é revista na fase de gráficos se faltar algo.
+- **Camadas:** Rota → Data (spatie/laravel-data) → Action → Model. Controllers só orquestram HTTP. Regras de negócio (abrir mês, parcelas, importação, vínculos) ficam em Actions, com testes.
+- **Login:** o starter kit já traz autenticação por sessão (Fortify), mantida desde o início com um usuário criado pelo `.env`. Tokens (Sanctum) só se um dia houver um cliente fora do navegador.
+- **Banco: PostgreSQL** via Sail.
+- **Sem Redis, filas ou Horizon.** A importação é síncrona.
+- **Testes:** Pest. **Formatação:** Pint. **Commits:** Conventional Commits.
+- **Gerenciador do front: pnpm**, travado pelo `packageManager` do `package.json` (corepack), o mesmo no container e no CI. Node 24. Ferramentas do front (vite-plus, lint, build) rodam só no container, porque o WSL tem glibc 2.31.
+
+### Skills do agente
+
+- **Skills próprias em `.claude/skills/`** (em inglês, como o código), escritas para um monolito Inertia multi-tenant:
+    - `architecture`: fluxo Route → Data → Action → Model → Inertia, regras de tenant (`BelongsToAccount`, `exists`/`unique` sempre filtrados pela conta, teste de isolamento em toda feature), dinheiro em centavos, mês como data do primeiro dia, testes e código limpo;
+    - `security`: login por sessão, isolamento entre contas, upload do CSV (validado, lido em memória, não guardado), nada de dados financeiros em log;
+    - `ui`: mockups como referência, `useForm`, `formatMoney`, cores de status semânticas, uso pelo teclado na categorização, tema claro/escuro;
+    - `conventional-commit`: escopos deste domínio; o agente nunca commita, só propõe a mensagem.
+- **Skills de terceiros instaladas depois do scaffold:**
+    - **Laravel Boost** (oficial): diretrizes de Laravel, Inertia/Vue, Pest e Tailwind, mais o MCP com esquema do banco, logs e busca na documentação da versão instalada. Substitui escrever à mão skills genéricas de Laravel;
+    - **shadcn-vue** (oficial, `unovue/shadcn-vue`).
+- **Skills do usuário usadas neste projeto** (instaladas no `~/.claude` do dono, não versionadas aqui):
+    - **ponytail** (plugin): a solução mais simples que funciona, sem abstração especulativa. **As regras das skills próprias vencem o ponytail quando conflitam:** as camadas Data → Action, o filtro por tenant e os testes de isolamento são obrigatórios, mesmo quando "um arquivo a menos" parecer mais simples;
+    - **agent-browser**: conferir cada tela contra o seu mockup (desktop e celular, claro e escuro) e testar os fluxos no navegador antes de dar a tela como pronta;
+    - **find-skills**: procurar uma skill pronta antes de escrever uma nova;
+    - **untangle-codebase**: refatoração do projeto inteiro. Só é chamada à mão (`/untangle-codebase`), **ao fim de cada fase**, com os testes passando antes e depois.
+- **`.claude/settings.json`** (permissões dos comandos do Docker + hook do Pint após editar) entra depois do scaffold, porque o hook precisa de `vendor/bin/pint`.
+
+### Infraestrutura
+
+- **Dois ambientes na mesma máquina, totalmente separados** (banco, volume, porta e `.env` próprios). Os dados reais nunca ficam no banco de desenvolvimento, porque lá rodam `migrate:fresh`, seeders e testes.
+    - **Dev:** Laravel Sail (Docker) nesta pasta, com código montado, Vite com hot reload e só dados fictícios dos seeders. Comandos sempre no container, pelo script do Sail (alias `sail`): `sail artisan …`, `sail composer …`, `sail pnpm …`, `sail test`. Ele já roda como o usuário `sail`, então os arquivos criados ficam no seu usuário.
+    - **Produção local:** a **imagem de produção** (Dockerfile com `serversideup/php`), com `APP_ENV=production`, `APP_DEBUG=false` e assets compilados. Roda pelo `deploy/compose.production.yaml` do repositório mais um override local que publica a porta, numa pasta **fora do repositório** com o `.env` real. Tem PostgreSQL próprio, com volume próprio.
+- **A produção local é a mesma imagem que irá para o servidor** quando o sistema for vendido. Sair da máquina vira só trocar onde ela roda.
+- **Migrations rodam na subida do container de produção** (`migrate --force`). **Atualizar:** gerar a imagem com uma tag nova → `docker compose up -d` na pasta de produção.
+- **Backup da produção local:** `pg_dump` diário para uma pasta fora do WSL (disco do Windows), mantendo os últimos 30. É dinheiro real: perder o banco não pode acontecer por causa de um `docker volume rm`.
+- **Repositório público no GitHub.** Nenhum segredo commitado. CI (testes + Pint + lint) em push e pull request.
+- Deploy, backup e domínio são decididos quando o sistema sair da máquina local.
+
+### Pendente
+
+- **Licença do repositório público:** adiada por decisão do dono. O modelo é vender o serviço hospedado, não o código.
+- **Orçamento por subcategoria** (ex.: limite de R$ 3.000 para supermercado, com alerta quando passar): fica para depois. Os gráficos de "onde economizar" usam a média dos últimos meses até lá.
+- **Formatos dos outros bancos** (Mercado Pago, Santander, Porto): decididos quando chegar um arquivo real de cada um.
