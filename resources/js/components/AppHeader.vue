@@ -27,20 +27,27 @@ import type { NavItem } from '@/types';
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
-const { isCurrentUrl } = useCurrentUrl();
+const { currentUrl, isCurrentUrl } = useCurrentUrl();
 
-const navItems: NavItem[] = [
+const navItems: (NavItem & { sections?: string[] })[] = [
     { title: 'Mês', href: dashboard(), icon: CalendarDays },
     {
         title: 'Cadastros',
         href: CategoryController.index(),
         icon: SlidersHorizontal,
+        sections: ['/categories', '/people'],
     },
 ];
 
-const linkClass = (item: NavItem) => [
+const isActive = (item: (typeof navItems)[number]) =>
+    isCurrentUrl(item.href) ||
+    (item.sections ?? []).some((section) =>
+        currentUrl.value.startsWith(section),
+    );
+
+const linkClass = (item: (typeof navItems)[number]) => [
     'flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors',
-    isCurrentUrl(item.href)
+    isActive(item)
         ? 'bg-secondary text-foreground ring-1 ring-border'
         : 'text-muted-foreground hover:bg-accent hover:text-foreground',
 ];
@@ -108,7 +115,7 @@ const linkClass = (item: NavItem) => [
                     :key="item.title"
                     :href="item.href"
                     :class="linkClass(item)"
-                    :aria-current="isCurrentUrl(item.href) ? 'page' : undefined"
+                    :aria-current="isActive(item) ? 'page' : undefined"
                 >
                     <component
                         :is="item.icon"

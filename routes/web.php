@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PersonController;
 use App\Http\Controllers\SubcategoryController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,14 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('categories/{category}', 'update')->name('categories.update');
         Route::patch('categories/{category}/archive', 'archive')->name('categories.archive');
         Route::patch('categories/{category}/restore', 'restore')->name('categories.restore');
+    });
+
+    Route::controller(PersonController::class)->group(function () {
+        Route::get('people', 'index')->name('people.index');
+        Route::post('people', 'store')->name('people.store');
+        Route::patch('people/{person}', 'update')->name('people.update');
+        Route::patch('people/{person}/archive', 'archive')->name('people.archive');
+        Route::patch('people/{person}/restore', 'restore')->name('people.restore');
     });
 
     Route::controller(SubcategoryController::class)->group(function () {

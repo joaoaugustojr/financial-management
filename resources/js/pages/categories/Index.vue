@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import CategoryEditor from '@/components/categories/CategoryEditor.vue';
 import CategoryRow from '@/components/categories/CategoryRow.vue';
+import RegistryHeader from '@/components/registry/RegistryHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -63,26 +64,17 @@ const toggleArchived = (value: boolean) =>
 <template>
     <Head title="Categorias" />
 
-    <div class="flex flex-wrap items-end justify-between gap-4 pb-2">
-        <div>
-            <p
-                class="text-xs font-medium tracking-wider text-muted-foreground uppercase"
-            >
-                Cadastros
-            </p>
-            <h1 class="mt-1 text-3xl font-semibold tracking-tight">
-                Categorias
-            </h1>
-            <p class="mt-2 text-muted-foreground">
-                Arraste para mudar a ordem. Arquivar esconde das listas e mantém
-                o histórico.
-            </p>
-        </div>
-        <Button @click="openEditor(null)">
-            <Plus />
-            Nova categoria
-        </Button>
-    </div>
+    <RegistryHeader
+        title="Categorias"
+        description="Arraste para mudar a ordem. Arquivar esconde das listas e mantém o histórico."
+    >
+        <template #actions>
+            <Button @click="openEditor(null)">
+                <Plus />
+                Nova categoria
+            </Button>
+        </template>
+    </RegistryHeader>
 
     <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
         <Card class="min-w-0 gap-0 py-0 lg:flex-1">

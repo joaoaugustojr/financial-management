@@ -10,7 +10,7 @@ import {
 import { ref, watch } from 'vue';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import SubcategoryController from '@/actions/App/Http/Controllers/SubcategoryController';
-import InlineNameForm from '@/components/categories/InlineNameForm.vue';
+import InlineNameForm from '@/components/InlineNameForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReorderable } from '@/composables/useReorderable';
