@@ -61,7 +61,12 @@ const billMeta = (bill: BillData) => {
         ? ` · para ${bill.classification.personName}`
         : '';
 
-    return `${bill.classification.paymentSourceName} · ${when}${person}`;
+    const expected =
+        bill.paidCents !== null && bill.paidCents !== bill.expectedCents
+            ? ` · previsto ${formatMoney(bill.expectedCents)}`
+            : '';
+
+    return `${bill.classification.paymentSourceName} · ${when}${expected}${person}`;
 };
 
 const copyBoleto = async (line: string) => {

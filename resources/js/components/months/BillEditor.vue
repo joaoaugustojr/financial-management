@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
 import { classificationForm } from '@/lib/classification';
-import { centsToInput } from '@/lib/money';
+import { centsToInput, formatMoney } from '@/lib/money';
 import type {
     BillData,
     CategoryData,
@@ -77,6 +77,13 @@ const { form, submit } = useRegistryForm(
                     :invalid="!!form.errors.expected"
                 />
                 <InputError :message="form.errors.expected" />
+                <p
+                    v-if="bill?.paidCents != null"
+                    class="text-xs text-muted-foreground"
+                >
+                    Já paga: o mês usa o valor pago,
+                    {{ formatMoney(bill.paidCents) }}.
+                </p>
             </div>
             <div class="grid content-start gap-2">
                 <Label for="bill-due">Vencimento</Label>
@@ -132,8 +139,9 @@ const { form, submit } = useRegistryForm(
             amount: 'Valor pago',
             date: 'Data do pagamento',
             settle: 'Marcar como paga',
+            save: 'Salvar pagamento',
             settled: 'Paga',
-            undo: 'Desfazer pagamento',
+            undo: 'Desfazer',
         }"
         :expected-cents="bill.expectedCents"
         :settled-cents="bill.paidCents"

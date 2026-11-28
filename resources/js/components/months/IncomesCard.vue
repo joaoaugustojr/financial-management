@@ -13,7 +13,12 @@ const meta = (income: IncomeData) => {
     const kind = income.isRecurring ? 'Recorrente' : 'Avulsa';
 
     if (income.receivedOn) {
-        return `${kind} · recebida em ${formatDay(income.receivedOn)}`;
+        const expected =
+            income.receivedCents !== income.expectedCents
+                ? ` · previsto ${formatMoney(income.expectedCents)}`
+                : '';
+
+        return `${kind} · recebida em ${formatDay(income.receivedOn)}${expected}`;
     }
 
     return income.expectedOn

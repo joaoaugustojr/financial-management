@@ -9,7 +9,7 @@ import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
-import { centsToInput } from '@/lib/money';
+import { centsToInput, formatMoney } from '@/lib/money';
 import type { IncomeData } from '@/types/generated';
 
 const props = defineProps<{ income: IncomeData | null; month: string }>();
@@ -62,6 +62,13 @@ const { form, submit } = useRegistryForm(
                     :invalid="!!form.errors.expected"
                 />
                 <InputError :message="form.errors.expected" />
+                <p
+                    v-if="income?.receivedCents != null"
+                    class="text-xs text-muted-foreground"
+                >
+                    Já recebida: o mês usa o valor recebido,
+                    {{ formatMoney(income.receivedCents) }}.
+                </p>
             </div>
             <div class="grid content-start gap-2">
                 <Label for="income-date">Data prevista (opcional)</Label>
@@ -97,8 +104,9 @@ const { form, submit } = useRegistryForm(
             amount: 'Valor recebido',
             date: 'Data do recebimento',
             settle: 'Marcar como recebida',
+            save: 'Salvar recebimento',
             settled: 'Recebida',
-            undo: 'Desfazer recebimento',
+            undo: 'Desfazer',
         }"
         :expected-cents="income.expectedCents"
         :settled-cents="income.receivedCents"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { Check, Undo2 } from '@lucide/vue';
+import { Check, Pencil, Undo2 } from '@lucide/vue';
+import { ref } from 'vue';
 import DatePicker from '@/components/forms/DatePicker.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
 import InputError from '@/components/InputError.vue';
@@ -18,6 +19,7 @@ const props = defineProps<{
         amount: string;
         date: string;
         settle: string;
+        save: string;
         settled: string;
         undo: string;
     };
@@ -27,9 +29,11 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ done: [] }>();
 
+const isChanging = ref(false);
+
 const form = useForm({
-    amount: centsToInput(props.expectedCents),
-    date: todayInput(),
+    amount: centsToInput(props.settledCents ?? props.expectedCents),
+    date: props.settledOn ?? todayInput(),
 });
 
 const settle = () =>
@@ -60,7 +64,7 @@ const errorFor = (field: string) =>
         :aria-label="labels.title"
     >
         <div
-            v-if="settledOn !== null && settledCents !== null"
+            v-if="settledOn !== null && settledCents !== null && !isChanging"
             class="flex flex-wrap items-center justify-between gap-3"
         >
             <p class="text-sm">
@@ -73,10 +77,21 @@ const errorFor = (field: string) =>
                     formatMoney(settledCents)
                 }}</span>
             </p>
-            <Button type="button" variant="outline" size="sm" @click="undo">
-                <Undo2 />
-                {{ labels.undo }}
-            </Button>
+            <div class="flex flex-wrap gap-2">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    @click="isChanging = true"
+                >
+                    <Pencil />
+                    Alterar
+                </Button>
+                <Button type="button" variant="outline" size="sm" @click="undo">
+                    <Undo2 />
+                    {{ labels.undo }}
+                </Button>
+            </div>
         </div>
         <template v-else>
             <h3 class="text-sm font-semibold">{{ labels.title }}</h3>
@@ -108,7 +123,7 @@ const errorFor = (field: string) =>
             >
                 <Spinner v-if="form.processing" />
                 <Check v-else />
-                {{ labels.settle }}
+                {{ isChanging ? labels.save : labels.settle }}
             </Button>
         </template>
     </section>
