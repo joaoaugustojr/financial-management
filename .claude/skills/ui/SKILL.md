@@ -36,7 +36,8 @@ description: Frontend standard for the Inertia + Vue 3 + shadcn-vue screens — 
 
 ## Keyboard-first (categorization and fast entry)
 
-- Category/subcategory/person pickers are shadcn **Combobox/Command**: type to filter, Enter to pick, and "Criar 'X'" when nothing matches.
+- Long pickers (subcategory, and later person/category in the import) are **Popover + Command** with search on top, groups by category and a check on the chosen item: see `forms/SubcategorySelect.vue`. Short fixed lists (payment kind, payment source, "para quem") may stay a plain `Select` (`OptionSelect`). "Criar 'X'" when nothing matches comes with the import screen.
+- shadcn components import `cn` from `@/lib/utils`; if the CLI adds `import { cn } from "cn"` (and the `cn` package), switch it back.
 - In the categorization list: arrow keys move between rows, Space selects, the picker applies to every selected row, then focus moves to the next uncategorized row.
 - Every action reachable by mouse is reachable by keyboard; focus is always visible.
 
