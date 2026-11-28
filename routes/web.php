@@ -3,6 +3,7 @@
 use App\Enums\InstallmentOrigin;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\InstallmentPlanController;
+use App\Http\Controllers\MonthController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecurringBillController;
@@ -18,6 +19,8 @@ Route::bind('manualInstallmentPlan', fn (string $id) => InstallmentPlan::where('
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+
+    Route::post('months', [MonthController::class, 'store'])->name('months.store');
 
     Route::controller(CategoryController::class)->group(function () {
         Route::get('categories', 'index')->name('categories.index');

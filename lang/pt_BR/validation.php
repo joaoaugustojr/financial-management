@@ -183,6 +183,7 @@ return [
         'installment' => 'valor da parcela',
         'installments_count' => 'número de parcelas',
         'first_month' => 'primeira parcela',
+        'month' => 'mês',
         'starts_month' => 'início',
         'ends_month' => 'fim',
     ],

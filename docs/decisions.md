@@ -108,6 +108,15 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Linha digitável** guardada só com dígitos (47 ou 48), formatada na tela.
 - **`k/n` da conta de um parcelamento** é calculado pelo parcelamento ligado. Se o parcelamento for excluído, a conta do mês fica sem `k/n`.
 
+### Abrir mês (2026-11-27)
+
+- **`POST /months {month: "2027-01"}`** (`OpenMonthAction`). O botão entra com a tela do mês.
+- **Traz para o mês:** contas recorrentes ativas no período (início ≤ mês ≤ fim), a parcela do mês de cada **parcelamento manual** e as receitas recorrentes ativas. Parcelamentos de cartão e de fatura não viram conta, porque já estão na fatura.
+- **Abrir de novo não duplica e completa o que falta:** só copia origens que ainda não estão no mês. Uma recorrente cadastrada depois entra na próxima vez que o mês for aberto. O que já foi lançado (pagamento, valor alterado) não é tocado.
+- **Dia que não existe no mês** (31 em abril, 29–31 em fevereiro) cai no último dia do mês, tanto no vencimento quanto na data prevista da receita.
+- **Em aberto para a tela do mês:** se ela permitir excluir uma conta copiada, abrir o mês de novo traz a conta de volta. A tela precisa decidir: esconder "Abrir mês" quando o mês já existe, ou lembrar o que foi excluído.
+- **Em aberto para a fase 2:** uma recorrente paga no cartão (ex.: assinatura) vira conta própria e, depois da importação, também aparece dentro da fatura, contando duas vezes.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
