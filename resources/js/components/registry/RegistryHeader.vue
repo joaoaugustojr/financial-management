@@ -37,7 +37,7 @@ const { isCurrentUrl } = useCurrentUrl();
                 :class="[
                     'flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium transition-colors',
                     isCurrentUrl(section.href)
-                        ? 'bg-card text-foreground shadow-sm'
+                        ? 'bg-card text-foreground shadow-sm dark:bg-input'
                         : 'text-muted-foreground hover:text-foreground',
                 ]"
             >
