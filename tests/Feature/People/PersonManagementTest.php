@@ -21,6 +21,20 @@ test('the page lists only the account people', function () {
             ->where('people.0.name', 'Pessoa A'));
 });
 
+test('people are listed in the order they were added', function () {
+    Person::factory()->create(['account_id' => $this->user->account_id, 'name' => 'Ana']);
+    Person::factory()->create(['account_id' => $this->user->account_id, 'name' => 'Zé']);
+    Person::factory()->create(['account_id' => $this->user->account_id, 'name' => 'Bruno']);
+
+    $this->actingAs($this->user)
+        ->get(route('people.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('people.0.name', 'Pessoa A')
+            ->where('people.1.name', 'Ana')
+            ->where('people.2.name', 'Zé')
+            ->where('people.3.name', 'Bruno'));
+});
+
 test('people are created, renamed, archived and restored', function () {
     $this->actingAs($this->user)
         ->post(route('people.store'), ['name' => 'Pessoa B'])

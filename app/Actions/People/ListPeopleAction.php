@@ -14,7 +14,7 @@ class ListPeopleAction
     {
         return Person::query()
             ->when(! $withArchived, fn ($query) => $query->withoutArchived())
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
     }
 }

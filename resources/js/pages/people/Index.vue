@@ -54,19 +54,11 @@ const renamingId = ref<number | null>(null);
         </CardHeader>
 
         <ul class="border-t border-border">
-            <li v-if="isAdding" class="border-b border-border px-6 py-3">
-                <InlineNameForm
-                    :url="PersonController.store.url()"
-                    method="post"
-                    label="Nome da nova pessoa"
-                    @done="isAdding = false"
-                />
-            </li>
             <li
                 v-for="person in people"
                 :key="person.id"
                 :class="[
-                    'flex items-center gap-3 border-b border-border px-6 py-3 last:border-b-0 hover:bg-muted',
+                    'flex items-center gap-3 border-t border-border px-6 py-3 first:border-t-0 hover:bg-muted',
                     person.archived && 'opacity-60',
                 ]"
             >
@@ -121,6 +113,14 @@ const renamingId = ref<number | null>(null);
                         />
                     </Button>
                 </template>
+            </li>
+            <li v-if="isAdding" class="border-t border-border px-6 py-3">
+                <InlineNameForm
+                    :url="PersonController.store.url()"
+                    method="post"
+                    label="Nome da nova pessoa"
+                    @done="isAdding = false"
+                />
             </li>
             <li
                 v-if="people.length === 0 && !isAdding"
