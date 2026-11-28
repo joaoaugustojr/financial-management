@@ -19,6 +19,7 @@ import IncomeEditor from '@/components/months/IncomeEditor.vue';
 import IncomesCard from '@/components/months/IncomesCard.vue';
 import MonthOverview from '@/components/months/MonthOverview.vue';
 import PeopleCard from '@/components/months/PeopleCard.vue';
+import UndoMonthOpeningButton from '@/components/months/UndoMonthOpeningButton.vue';
 import EditorDialog from '@/components/registry/EditorDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -175,10 +176,18 @@ const openMonth = () =>
                     </div>
                 </div>
             </div>
-            <Button v-if="isOpen" @click="billEditor.openNew()">
-                <Plus />
-                Nova conta
-            </Button>
+            <div v-if="isOpen" class="flex flex-wrap gap-2">
+                <UndoMonthOpeningButton
+                    :month="month"
+                    :title="title"
+                    :bills="bills"
+                    :incomes="incomes"
+                />
+                <Button @click="billEditor.openNew()">
+                    <Plus />
+                    Nova conta
+                </Button>
+            </div>
         </div>
 
         <section

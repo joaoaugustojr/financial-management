@@ -144,6 +144,11 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Seletor de data próprio** (`DatePicker`), no mesmo estilo do seletor de mês, para não depender de um componente de calendário novo.
 - **Ficam para as próximas fases:** fatura do cartão, importação, parcelar fatura e "a receber".
 
+### Desfazer a abertura do mês (2026-11-28)
+
+- **"Desfazer abertura"** (`DELETE /months/{2027-01}`) apaga o mês com todas as contas e receitas dele, inclusive pagamentos e recebimentos marcados, e o mês volta a "ainda não foi aberto". Os cadastros não mudam. Pede confirmação, dizendo quantas linhas e quantos pagamentos saem.
+- **Serve para** um mês aberto sem querer ou antes da hora: ajusta-se o que faltou nos cadastros e abre-se de novo. Substitui o "entra à mão com Nova conta" como caminho para trazer uma recorrente cadastrada depois.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

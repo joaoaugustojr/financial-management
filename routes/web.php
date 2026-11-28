@@ -31,6 +31,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('dashboard', 'current')->name('dashboard');
         Route::get('months/{period}', 'show')->name('months.show');
         Route::post('months', 'store')->name('months.store');
+        Route::delete('months/{month}', 'destroy')->name('months.destroy');
     });
 
     Route::controller(BillController::class)->group(function () {
