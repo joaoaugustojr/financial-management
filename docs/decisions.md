@@ -149,6 +149,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Desfazer abertura"** (`DELETE /months/{2027-01}`) apaga o mês com todas as contas e receitas dele, inclusive pagamentos e recebimentos marcados, e o mês volta a "ainda não foi aberto". Os cadastros não mudam. Pede confirmação, dizendo quantas linhas e quantos pagamentos saem.
 - **Serve para** um mês aberto sem querer ou antes da hora: ajusta-se o que faltou nos cadastros e abre-se de novo. Substitui o "entra à mão com Nova conta" como caminho para trazer uma recorrente cadastrada depois.
 
+### Produção local só no fim (2026-11-28)
+
+- **A produção local** (imagem, compose com o agendador, backup e a conferência com a planilha) **sai da fase 1 e vira a fase 6**, depois de todas as outras. O sistema só passa a guardar dados reais quando estiver completo (cartão, projeção, gráficos, a receber e outros bancos).
+- **Substitui "começa do zero em janeiro de 2027":** o começo passa a ser o mês corrente quando a fase 6 terminar. Até lá, a planilha continua sendo usada.
+- **Consequência:** migrations e seeders continuam editados no lugar (`migrate:fresh --seed`) até a primeira subida da produção.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

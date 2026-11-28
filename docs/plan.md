@@ -40,9 +40,6 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] **Abrir mês:** cria o mês de pagamento e traz as contas recorrentes ativas, as parcelas do mês e as receitas recorrentes. Rodar duas vezes não duplica nada. Com testes.
 - [x] Débito automático marcado como pago no dia do vencimento (tarefa agendada diária, com possibilidade de desfazer) + teste.
 - [x] Tela do mês: card de receitas (adicionar, editar, marcar como recebida, excluir); saldo previsto e realizado no topo (verde/vermelho, atualiza a cada lançamento); receitas e despesas em blocos por categoria → subcategoria com subtotal (como a planilha); totais por pessoa; lista de contas com status colorido (paga / pendente / vencida); marcar como paga (valor real e data); linha digitável do boleto com botão de copiar; adicionar uma conta avulsa.
-- [ ] **Produção local:** Dockerfile (`serversideup/php`), `deploy/compose.production.yaml` (com o agendador `schedule:work` rodando, para o débito automático), migrations na subida e script de backup (`pg_dump` diário, mantém 30).
-- [ ] **(você)** Criar a pasta de produção local fora do repositório (`.env` real, override com a porta), subir e agendar o backup (cron no WSL ou Agendador do Windows). Restaurar um backup uma vez para provar que funciona.
-- [ ] **(você) Conferência:** lançar janeiro de 2027 **na produção local** e confirmar que receitas, despesas e saldo batem com o que a planilha daria.
 
 ## Fase 2 — Importar fatura do cartão (Nubank)
 
@@ -74,6 +71,14 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 
 - [ ] **(você)** Um arquivo real de cada: Mercado Pago, Santander, Porto.
 - [ ] Um leitor por banco, com o mesmo fluxo de importação e categorização.
+
+## Fase 6 — Produção local
+
+Só quando as fases anteriores estiverem prontas. Até lá, a planilha continua sendo a fonte, e migrations e seeders seguem editados no lugar.
+
+- [ ] **Produção local:** Dockerfile (`serversideup/php`), `deploy/compose.production.yaml` (com o agendador `schedule:work` rodando, para o débito automático), migrations na subida e script de backup (`pg_dump` diário, mantém 30).
+- [ ] **(você)** Criar a pasta de produção local fora do repositório (`.env` real, override com a porta), subir e agendar o backup (cron no WSL ou Agendador do Windows). Restaurar um backup uma vez para provar que funciona.
+- [ ] **(você) Conferência:** lançar o mês corrente **na produção local** e confirmar que receitas, despesas, fatura e saldo batem com o que a planilha daria.
 
 ## Depois (sem data)
 
