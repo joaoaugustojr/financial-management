@@ -31,6 +31,7 @@ return new class extends Migration
             $table->foreign(['person_id', 'account_id'])->references(['id', 'account_id'])->on('people')->restrictOnDelete();
             $table->foreign(['payment_source_id', 'account_id'])->references(['id', 'account_id'])->on('payment_sources')->restrictOnDelete();
             $table->index(['account_id', 'first_month']);
+            $table->unique(['id', 'account_id']);
         });
 
         $origins = collect(InstallmentOrigin::cases())->map(fn (InstallmentOrigin $origin) => "'{$origin->value}'")->implode(', ');

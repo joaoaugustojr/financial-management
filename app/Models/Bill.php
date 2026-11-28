@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BillStatus;
+use App\Models\Concerns\BelongsToAccount;
+use App\Models\Concerns\HasClassification;
+use Carbon\CarbonImmutable;
+use Database\Factories\BillFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * A bill to pay in one payment month: copied from a recurring bill or a manual
+ * installment plan when the month opens, or added by hand.
+ *
+ * @property int $id
+ * @property int $account_id
+ * @property CarbonImmutable $payment_month
+ * @property string $name
+ * @property int $expected_cents
+ * @property int|null $paid_cents
+ * @property CarbonImmutable $due_date
+ * @property CarbonImmutable|null $paid_on
+ * @property string|null $boleto_line
+ * @property int|null $recurring_bill_id
+ * @property int|null $installment_plan_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['payment_month', 'name', 'subcategory_id', 'person_id', 'payment_source_id', 'expected_cents', 'paid_cents', 'due_date', 'paid_on', 'boleto_line', 'recurring_bill_id', 'installment_plan_id'])]
+class Bill extends Model
+{
+    use BelongsToAccount;
+    use HasClassification;
+
+    /** @use HasFactory<BillFactory> */
+    use HasFactory;
+
+    public function status(CarbonImmutable $today): BillStatus
+    {
+        return match (true) {
+            $this->paid_on !== null => BillStatus::Paid,
+            $this->due_date->lt($today) => BillStatus::Overdue,
+            default => BillStatus::Pending,
+        };
+    }
+
+    /**
+     * @return BelongsTo<RecurringBill, $this>
+     */
+    public function recurringBill(): BelongsTo
+    {
+        return $this->belongsTo(RecurringBill::class);
+    }
+
+    /**
+     * @return BelongsTo<InstallmentPlan, $this>
+     */
+    public function installmentPlan(): BelongsTo
+    {
+        return $this->belongsTo(InstallmentPlan::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'payment_month' => 'immutable_date',
+            'due_date' => 'immutable_date',
+            'paid_on' => 'immutable_date',
+        ];
+    }
+}

@@ -24,6 +24,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['account_id', 'is_active']);
+            $table->unique(['id', 'account_id']);
         });
 
         DB::statement('ALTER TABLE recurring_incomes ADD CONSTRAINT recurring_incomes_amount_check CHECK (expected_cents > 0)');

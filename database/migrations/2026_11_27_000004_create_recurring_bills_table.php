@@ -30,6 +30,7 @@ return new class extends Migration
             $table->foreign(['person_id', 'account_id'])->references(['id', 'account_id'])->on('people')->restrictOnDelete();
             $table->foreign(['payment_source_id', 'account_id'])->references(['id', 'account_id'])->on('payment_sources')->restrictOnDelete();
             $table->index(['account_id', 'is_active']);
+            $table->unique(['id', 'account_id']);
         });
 
         DB::statement('ALTER TABLE recurring_bills ADD CONSTRAINT recurring_bills_amount_check CHECK (expected_cents >= 0)');

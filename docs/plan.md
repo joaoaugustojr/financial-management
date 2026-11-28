@@ -31,7 +31,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Base do multi-tenant: `accounts`, `users.account_id`, `CurrentAccount`, trait `BelongsToAccount` (falha fechada) e testes de isolamento.
 - [x] Dados de categorias e subcategorias: migrations, models, factories, FK composta por conta e `CHECK` do ícone.
 - [x] Pessoas, formas de pagamento, contas recorrentes, parcelamentos manuais e receitas recorrentes: dados, telas (abas de Cadastros) e testes de isolamento.
-- [ ] Contas a pagar e receitas do mês (entram com "Abrir mês").
+- [x] Contas a pagar e receitas do mês (entram com "Abrir mês").
 - [x] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
 - [x] Categorias e subcategorias (tela "Cadastros → Categorias"): criar, renomear, trocar ícone, ordenar (arrastar ou setas do teclado), arquivar e restaurar ("Mostrar arquivadas"); lista padrão de 7 categorias para conta nova.
 - [x] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.

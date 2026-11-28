@@ -97,6 +97,17 @@ O que hoje está escrito dentro do texto da linha vira campo.
 
 - **Substitui o painel lateral dos mockups.** Criar e editar (categorias, formas de pagamento, recorrentes, parcelamentos, receitas) abrem num **modal** (shadcn Dialog), e a lista ocupa a largura toda. Salvar, arquivar ou excluir fecham o modal. O formulário monta do zero a cada abertura. Pessoas e subcategorias continuam com edição na própria linha.
 
+### Mês de pagamento, contas e receitas do mês (dados, 2026-11-27)
+
+- **Mês aberto é uma linha própria** (`payment_months`: conta + primeiro dia do mês, único por conta). "Abrir mês" cria essa linha, e a projeção sabe quais meses já são reais.
+- **Contas (`bills`) e receitas (`incomes`) do mês apontam para o mês pela dupla `(account_id, payment_month)`**, não pelo `id` do mês. É uma exceção consciente ao padrão `(id, account_id)`: o banco continua impedindo uma linha num mês de outra conta, e somar por mês não precisa de join.
+- **Cada linha guarda a própria cópia** (nome, subcategoria, pessoa, forma de pagamento, valores, datas). A origem (`recurring_bill_id`, `installment_plan_id`, `recurring_income_id`) é só um vínculo: excluir a recorrente, o parcelamento ou a receita recorrente apaga o vínculo (`ON DELETE SET NULL` só da coluna de origem) e mantém a linha do mês.
+- **Sem duplicar ao abrir de novo:** a mesma origem entra no máximo uma vez por mês (únicos por conta + mês + origem). Uma linha tem no máximo uma origem; a avulsa não tem nenhuma.
+- **Pago e recebido:** valor real e data andam juntos (os dois preenchidos ou os dois vazios), garantido no banco.
+- **Status não é gravado:** paga (tem data de pagamento), vencida (sem pagamento e com vencimento antes de hoje) ou pendente.
+- **Linha digitável** guardada só com dígitos (47 ou 48), formatada na tela.
+- **`k/n` da conta de um parcelamento** é calculado pelo parcelamento ligado. Se o parcelamento for excluído, a conta do mês fica sem `k/n`.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
