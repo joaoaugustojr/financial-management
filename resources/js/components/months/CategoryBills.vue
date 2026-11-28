@@ -103,7 +103,7 @@ const copyBoleto = async (line: string) => {
                         />
                     </span>
                     <span class="flex min-w-0 flex-col">
-                        <span class="font-semibold tracking-tight">{{
+                        <span class="text-base font-semibold tracking-tight">{{
                             name
                         }}</span>
                         <span class="text-sm text-muted-foreground">{{
@@ -111,9 +111,10 @@ const copyBoleto = async (line: string) => {
                         }}</span>
                     </span>
                 </span>
-                <span class="font-semibold tracking-tight tabular-nums">{{
-                    formatMoney(total)
-                }}</span>
+                <span
+                    class="text-base font-semibold tracking-tight tabular-nums"
+                    >{{ formatMoney(total) }}</span
+                >
             </CollapsibleTrigger>
         </h3>
         <CollapsibleContent>
@@ -154,7 +155,7 @@ const copyBoleto = async (line: string) => {
                         <Copy />
                     </Button>
                     <span
-                        class="shrink-0 text-right font-semibold tabular-nums sm:w-28"
+                        class="shrink-0 text-right font-medium tabular-nums sm:w-28"
                         >{{ formatMoney(amountOf(bill)) }}</span
                     >
                     <span class="hidden w-24 shrink-0 justify-end sm:flex">

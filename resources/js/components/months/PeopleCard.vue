@@ -32,7 +32,7 @@ const people = computed(() => {
         class="rounded-xl border border-border bg-card shadow-sm"
     >
         <h2
-            class="flex items-center gap-2 px-6 py-4 font-semibold tracking-tight"
+            class="flex items-center gap-2 px-6 py-4 text-base font-semibold tracking-tight"
         >
             <span
                 class="flex size-8 items-center justify-center rounded-lg bg-secondary"
@@ -56,7 +56,7 @@ const people = computed(() => {
                         {{ person.count === 1 ? 'conta' : 'contas' }}</span
                     >
                 </span>
-                <span class="font-semibold tabular-nums">{{
+                <span class="font-medium tabular-nums">{{
                     formatMoney(person.cents)
                 }}</span>
             </li>

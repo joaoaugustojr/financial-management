@@ -20,7 +20,9 @@ const { isCurrentUrl } = useCurrentUrl();
                 <h1 class="mt-1 text-3xl font-semibold tracking-tight">
                     {{ title }}
                 </h1>
-                <p class="mt-2 text-muted-foreground">{{ description }}</p>
+                <p class="mt-2 text-base text-muted-foreground">
+                    {{ description }}
+                </p>
             </div>
             <slot name="actions" />
         </div>

@@ -25,7 +25,9 @@ const meta = (income: IncomeData) => {
 <template>
     <section class="rounded-xl border border-border bg-card shadow-sm">
         <div class="flex items-center justify-between gap-4 px-6 py-4">
-            <h2 class="flex items-center gap-2 font-semibold tracking-tight">
+            <h2
+                class="flex items-center gap-2 text-base font-semibold tracking-tight"
+            >
                 <span
                     class="flex size-8 items-center justify-center rounded-lg bg-positive-soft text-positive"
                 >
@@ -59,7 +61,7 @@ const meta = (income: IncomeData) => {
                         }}</span>
                     </span>
                     <span class="flex shrink-0 flex-col items-end gap-1">
-                        <span class="font-semibold tabular-nums">{{
+                        <span class="font-medium tabular-nums">{{
                             formatMoney(
                                 income.receivedCents ?? income.expectedCents,
                             )

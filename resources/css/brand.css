@@ -88,3 +88,10 @@
     --hero-positive: #6ee7b7;
     --hero-negative: #fda4af;
 }
+
+/* The mockups set 14px as the app's base size; text without a size class follows it. */
+@layer base {
+    body {
+        @apply text-sm;
+    }
+}
