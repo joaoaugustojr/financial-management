@@ -5,10 +5,12 @@ import { centsToInput } from '@/lib/money';
 defineProps<{ id: string; invalid?: boolean }>();
 const model = defineModel<string>({ required: true });
 
-const formatAsCents = (value: string | number) => {
-    const digits = String(value).replace(/\D/g, '').slice(0, 13);
+const formatAsCents = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 13);
 
     model.value = digits === '' ? '' : centsToInput(Number(digits));
+    input.value = model.value;
 };
 </script>
 
@@ -27,7 +29,7 @@ const formatAsCents = (value: string | number) => {
             placeholder="0,00"
             class="pl-9 tabular-nums"
             :aria-invalid="invalid"
-            @update:model-value="formatAsCents"
+            @input="formatAsCents"
         />
     </div>
 </template>
