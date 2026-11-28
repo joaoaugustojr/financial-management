@@ -114,8 +114,16 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Traz para o mês:** contas recorrentes ativas no período (início ≤ mês ≤ fim), a parcela do mês de cada **parcelamento manual** e as receitas recorrentes ativas. Parcelamentos de cartão e de fatura não viram conta, porque já estão na fatura.
 - **Abrir de novo não duplica e completa o que falta:** só copia origens que ainda não estão no mês. Uma recorrente cadastrada depois entra na próxima vez que o mês for aberto. O que já foi lançado (pagamento, valor alterado) não é tocado.
 - **Dia que não existe no mês** (31 em abril, 29–31 em fevereiro) cai no último dia do mês, tanto no vencimento quanto na data prevista da receita.
-- **Em aberto para a tela do mês:** se ela permitir excluir uma conta copiada, abrir o mês de novo traz a conta de volta. A tela precisa decidir: esconder "Abrir mês" quando o mês já existe, ou lembrar o que foi excluído.
+- **Em aberto para a tela do mês:** excluir uma conta ou receita copiada e abrir o mês de novo traz a linha de volta (as receitas já podem ser excluídas). A tela precisa decidir: esconder "Abrir mês" quando o mês já existe, ou lembrar o que foi excluído.
 - **Em aberto para a fase 2:** uma recorrente paga no cartão (ex.: assinatura) vira conta própria e, depois da importação, também aparece dentro da fatura, contando duas vezes.
+
+### Receitas do mês (2026-11-28)
+
+- **Rotas:** `POST /months/{2027-01}/incomes` (avulsa), `PATCH /incomes/{id}`, `PATCH /incomes/{id}/received` e `DELETE /incomes/{id}`. O mês vai na URL como `YYYY-MM` e precisa estar aberto pela conta; senão a resposta é 404.
+- **Avulsa ou recorrente** é só a origem: a recorrente tem `recurring_income_id`, a avulsa não. As duas são editadas e excluídas do mesmo jeito, e editar a cópia do mês não muda o cadastro.
+- **Marcar como recebida** grava o valor recebido e a data juntos (a tela sugere o valor previsto e hoje). Mandar os dois vazios volta a receita para prevista.
+- **Data prevista é opcional** na avulsa.
+- **A interface** (card "Receitas" do mockup) entra com a tela do mês.
 
 ### Status e cores
 

@@ -2,6 +2,7 @@
 
 use App\Enums\InstallmentOrigin;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\MonthController;
 use App\Http\Controllers\PaymentSourceController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\SubcategoryController;
 use App\Models\InstallmentPlan;
+use App\Models\PaymentMonth;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -17,10 +20,21 @@ Route::redirect('/', '/dashboard')->name('home');
 // Card and invoice-split plans come from imports and are not edited here.
 Route::bind('manualInstallmentPlan', fn (string $id) => InstallmentPlan::where('origin', InstallmentOrigin::Manual)->findOrFail($id));
 
+// Months travel in URLs as YYYY-MM and resolve to an opened month of the current account.
+Route::pattern('month', '[0-9]{4}-(0[1-9]|1[0-2])');
+Route::bind('month', fn (string $month) => PaymentMonth::where('payment_month', CarbonImmutable::createFromFormat('!Y-m', $month))->firstOrFail());
+
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
     Route::post('months', [MonthController::class, 'store'])->name('months.store');
+
+    Route::controller(IncomeController::class)->group(function () {
+        Route::post('months/{month}/incomes', 'store')->name('incomes.store');
+        Route::patch('incomes/{income}', 'update')->name('incomes.update');
+        Route::patch('incomes/{income}/received', 'received')->name('incomes.received');
+        Route::delete('incomes/{income}', 'destroy')->name('incomes.destroy');
+    });
 
     Route::controller(CategoryController::class)->group(function () {
         Route::get('categories', 'index')->name('categories.index');

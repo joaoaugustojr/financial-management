@@ -35,11 +35,11 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Usuário e conta iniciais criados pelo `.env`; painel atrás do login.
 - [x] Categorias e subcategorias (tela "Cadastros → Categorias"): criar, renomear, trocar ícone, ordenar (arrastar ou setas do teclado), arquivar e restaurar ("Mostrar arquivadas"); lista padrão de 7 categorias para conta nova.
 - [x] Cadastros: pessoas, formas de pagamento, contas recorrentes, parcelamentos, receitas recorrentes.
-- [ ] Receitas do mês: lançar várias (descrição, previsto, recebido), recorrentes ou avulsas; marcar como recebida.
+- [x] Receitas do mês: lançar várias (descrição, previsto, recebido), recorrentes ou avulsas; marcar como recebida. (Rotas e regras; o card entra com a tela do mês.)
 - [x] Parcelas com `k/n` calculado + testes (primeira e última parcela, virada de ano): `InstallmentSchedule`.
 - [x] **Abrir mês:** cria o mês de pagamento e traz as contas recorrentes ativas, as parcelas do mês e as receitas recorrentes. Rodar duas vezes não duplica nada. Com testes.
 - [ ] Débito automático marcado como pago no dia do vencimento (tarefa agendada diária, com possibilidade de desfazer) + teste.
-- [ ] Tela do mês: saldo previsto e realizado no topo (verde/vermelho, atualiza a cada lançamento); receitas e despesas em blocos por categoria → subcategoria com subtotal (como a planilha); totais por pessoa; lista de contas com status colorido (paga / pendente / vencida); marcar como paga (valor real e data); linha digitável do boleto com botão de copiar; adicionar uma conta avulsa.
+- [ ] Tela do mês: card de receitas (adicionar, editar, marcar como recebida, excluir); saldo previsto e realizado no topo (verde/vermelho, atualiza a cada lançamento); receitas e despesas em blocos por categoria → subcategoria com subtotal (como a planilha); totais por pessoa; lista de contas com status colorido (paga / pendente / vencida); marcar como paga (valor real e data); linha digitável do boleto com botão de copiar; adicionar uma conta avulsa.
 - [ ] **Produção local:** Dockerfile (`serversideup/php`), `deploy/compose.production.yaml`, migrations na subida e script de backup (`pg_dump` diário, mantém 30).
 - [ ] **(você)** Criar a pasta de produção local fora do repositório (`.env` real, override com a porta), subir e agendar o backup (cron no WSL ou Agendador do Windows). Restaurar um backup uma vez para provar que funciona.
 - [ ] **(você) Conferência:** lançar janeiro de 2027 **na produção local** e confirmar que receitas, despesas e saldo batem com o que a planilha daria.

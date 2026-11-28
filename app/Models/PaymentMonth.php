@@ -29,6 +29,14 @@ class PaymentMonth extends Model
     use HasFactory;
 
     /**
+     * URLs carry the month as YYYY-MM (bound in routes/web.php).
+     */
+    public function getRouteKey(): string
+    {
+        return $this->payment_month->format('Y-m');
+    }
+
+    /**
      * Matches on payment_month only; the account scope keeps it per tenant, so never load it unscoped.
      *
      * @return HasMany<Bill, $this>
