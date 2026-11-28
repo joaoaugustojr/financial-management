@@ -20,6 +20,7 @@
     --color-hero-foreground: var(--hero-foreground);
     --color-hero-muted: var(--hero-muted);
     --color-hero-positive: var(--hero-positive);
+    --color-hero-negative: var(--hero-negative);
 }
 
 :root {
@@ -52,6 +53,7 @@
     --hero-foreground: #fafaf9;
     --hero-muted: #a8a29e;
     --hero-positive: #6ee7b7;
+    --hero-negative: #fda4af;
 }
 
 .dark {
@@ -84,4 +86,5 @@
     --hero-foreground: #f5f5f4;
     --hero-muted: #a8a29e;
     --hero-positive: #6ee7b7;
+    --hero-negative: #fda4af;
 }

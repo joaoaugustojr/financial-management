@@ -114,7 +114,7 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Traz para o mês:** contas recorrentes ativas no período (início ≤ mês ≤ fim), a parcela do mês de cada **parcelamento manual** e as receitas recorrentes ativas. Parcelamentos de cartão e de fatura não viram conta, porque já estão na fatura.
 - **Abrir de novo não duplica e completa o que falta:** só copia origens que ainda não estão no mês. Uma recorrente cadastrada depois entra na próxima vez que o mês for aberto. O que já foi lançado (pagamento, valor alterado) não é tocado.
 - **Dia que não existe no mês** (31 em abril, 29–31 em fevereiro) cai no último dia do mês, tanto no vencimento quanto na data prevista da receita.
-- **Em aberto para a tela do mês:** excluir uma conta ou receita copiada e abrir o mês de novo traz a linha de volta (as receitas já podem ser excluídas). A tela precisa decidir: esconder "Abrir mês" quando o mês já existe, ou lembrar o que foi excluído.
+- **Resolvido na tela do mês (2026-11-28):** o botão "Abrir mês" só aparece enquanto o mês não existe, então uma conta ou receita excluída não volta. Em troca, uma recorrente cadastrada depois de o mês ser aberto entra à mão, com "Nova conta". A tela precisa decidir: esconder "Abrir mês" quando o mês já existe, ou lembrar o que foi excluído.
 - **Em aberto para a fase 2:** uma recorrente paga no cartão (ex.: assinatura) vira conta própria e, depois da importação, também aparece dentro da fatura, contando duas vezes.
 
 ### Receitas do mês (2026-11-28)
@@ -131,6 +131,18 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Dias perdidos são recuperados:** com a máquina desligada, a próxima execução paga o que venceu nesse meio-tempo.
 - **Desfazer** é o mesmo "marcar como paga" com valor e data vazios (`PATCH /bills/{id}/paid`). A conta guarda `auto_debited_at` quando o débito é aplicado, então a tarefa não paga de novo uma conta desfeita. Uma conta paga à mão antes do vencimento não é tocada.
 - **A produção local precisa do agendador rodando** (`schedule:work`), senão a tarefa nunca roda.
+
+### Tela do mês (2026-11-28)
+
+- **Rota `/months/2027-01`.** `/dashboard` (destino depois do login e do item "Mês" do menu) leva ao mês atual. Setas passam para o mês anterior e o seguinte; um mês ainda não aberto mostra só o convite "Abrir mês".
+- **Saldo previsto = receitas − despesas, usando o valor real quando ele existe:** conta paga entra pelo valor pago, receita recebida pelo valor recebido; o resto entra pelo previsto. Assim o previsto fica mais certo conforme o mês anda.
+- **Saldo realizado = recebido − pago.** Pendentes e vencidas são contadas no topo.
+- **Despesas em blocos por categoria** (na ordem das categorias), cada conta em ordem de vencimento, com `k/n` dos parcelamentos, status por cor e texto ("vence", "venceu", "paga em") e botão de copiar a linha digitável. Expandir e recolher todas.
+- **Clicar numa conta ou receita** abre o modal de edição com a seção de pagamento/recebimento: valor e data já sugeridos (previsto e hoje) e "Desfazer" quando já está paga. É o mesmo desfazer do débito automático.
+- **Conta avulsa** ("Nova conta"): nome, valor, vencimento, subcategoria, forma de pagamento, para quem e linha digitável. A linha é colada com pontos e espaços e guardada só com os dígitos.
+- **Totais por pessoa** ("para quem") num card ao lado, só quando há conta com pessoa.
+- **Seletor de data próprio** (`DatePicker`), no mesmo estilo do seletor de mês, para não depender de um componente de calendário novo.
+- **Ficam para as próximas fases:** fatura do cartão, importação, parcelar fatura e "a receber".
 
 ### Status e cores
 

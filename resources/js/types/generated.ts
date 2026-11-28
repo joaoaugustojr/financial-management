@@ -1,3 +1,17 @@
+export type BillData = {
+id: number,
+name: string,
+classification: ClassificationData,
+expectedCents: number,
+paidCents: number | null,
+dueDate: string,
+paidOn: string | null,
+boletoLine: string | null,
+status: BillStatus,
+installment: string | null,
+isRecurring: boolean,
+};
+export type BillStatus = 'paid' | 'pending' | 'overdue';
 export type CategoryData = {
 id: number,
 name: string,
@@ -35,6 +49,15 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type IncomeData = {
+id: number,
+name: string,
+expectedCents: number,
+receivedCents: number | null,
+expectedOn: string | null,
+receivedOn: string | null,
+isRecurring: boolean,
+};
 export type InstallmentOrigin = 'manual' | 'card' | 'invoice_split';
 export type InstallmentPlanData = {
 id: number,
@@ -70,7 +93,22 @@ to: number | null,
 },
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type MonthSummaryData = {
+incomeCents: number,
+receivedCents: number,
+expensesCents: number,
+paidCents: number,
+pendingCount: number,
+overdueCount: number,
+};
+export type OpenMonthData = {
+month: string,
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type PayBillData = {
+paid_cents: number | null,
+paid_on: string | null,
+};
 export type PaymentKind = 'credit_card' | 'boleto' | 'pix' | 'auto_debit' | 'cash';
 export type PaymentSourceData = {
 id: number,
@@ -84,6 +122,10 @@ export type PersonData = {
 id: number,
 name: string,
 archived: boolean,
+};
+export type ReceiveIncomeData = {
+received_cents: number | null,
+received_on: string | null,
 };
 export type RecurringBillData = {
 id: number,
@@ -107,9 +149,23 @@ isActive: boolean,
 export type ReorderData = {
 ids: number[],
 };
+export type SaveBillData = {
+name: string,
+subcategory_id: number,
+person_id: number | null,
+payment_source_id: number,
+expected_cents: number,
+due_date: string,
+boleto_line: string | null,
+};
 export type SaveCategoryData = {
 name: string,
 icon: CategoryIcon,
+};
+export type SaveIncomeData = {
+name: string,
+expected_cents: number,
+expected_on: string | null,
 };
 export type SaveInstallmentPlanData = {
 name: string,

@@ -29,8 +29,13 @@ class PaymentMonth extends Model
     use HasFactory;
 
     /**
-     * URLs carry the month as YYYY-MM (bound in routes/web.php).
+     * URLs carry the month as YYYY-MM (resolved in routes/web.php), not the id.
      */
+    public function getRouteKeyName(): string
+    {
+        return 'payment_month';
+    }
+
     public function getRouteKey(): string
     {
         return $this->payment_month->format('Y-m');

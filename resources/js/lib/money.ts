@@ -17,3 +17,8 @@ export function formatMoney(cents: number): string {
 export function centsToInput(cents: number): string {
     return plain.format(cents / 100);
 }
+
+/** 123456 → "+ R$ 1.234,56", -500 → "− R$ 5,00" */
+export function formatSignedMoney(cents: number): string {
+    return `${cents < 0 ? '−' : '+'} ${formatMoney(Math.abs(cents))}`;
+}

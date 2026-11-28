@@ -66,16 +66,18 @@ const choose = (value: string) => {
 <template>
     <Popover v-model:open="isOpen">
         <PopoverTrigger as-child>
-            <PickerButton
-                :id="props.id"
-                :aria-invalid="props.invalid"
-                :is-empty="!label"
-                :icon="CalendarDays"
-            >
-                <span class="first-letter:uppercase">{{
-                    label || (props.placeholder ?? 'Escolher mês')
-                }}</span>
-            </PickerButton>
+            <slot name="trigger" :label="label">
+                <PickerButton
+                    :id="props.id"
+                    :aria-invalid="props.invalid"
+                    :is-empty="!label"
+                    :icon="CalendarDays"
+                >
+                    <span class="first-letter:uppercase">{{
+                        label || (props.placeholder ?? 'Escolher mês')
+                    }}</span>
+                </PickerButton>
+            </slot>
         </PopoverTrigger>
         <PopoverContent class="w-72 p-3" align="start">
             <div class="flex items-center justify-between">

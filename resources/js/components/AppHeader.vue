@@ -30,7 +30,12 @@ const auth = computed(() => page.props.auth);
 const { currentUrl, isCurrentUrl } = useCurrentUrl();
 
 const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
-    { title: 'Mês', href: dashboard(), icon: CalendarDays },
+    {
+        title: 'Mês',
+        href: dashboard(),
+        icon: CalendarDays,
+        matches: (path) => path.startsWith('/months'),
+    },
     {
         title: 'Cadastros',
         href: registrySections[0].href,

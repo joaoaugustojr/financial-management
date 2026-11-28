@@ -1,0 +1,292 @@
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import {
+    ArrowUpCircle,
+    CalendarPlus,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronsDownUp,
+    ChevronsUpDown,
+    Plus,
+} from '@lucide/vue';
+import { computed, ref } from 'vue';
+import MonthController from '@/actions/App/Http/Controllers/MonthController';
+import MonthPicker from '@/components/forms/MonthPicker.vue';
+import BillEditor from '@/components/months/BillEditor.vue';
+import CategoryBills from '@/components/months/CategoryBills.vue';
+import IncomeEditor from '@/components/months/IncomeEditor.vue';
+import IncomesCard from '@/components/months/IncomesCard.vue';
+import MonthOverview from '@/components/months/MonthOverview.vue';
+import PeopleCard from '@/components/months/PeopleCard.vue';
+import EditorDialog from '@/components/registry/EditorDialog.vue';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { useRegistryEditor } from '@/composables/useRegistryEditor';
+import { monthName, parseMonth } from '@/lib/dates';
+import type {
+    BillData,
+    CategoryData,
+    IncomeData,
+    MonthSummaryData,
+    PaymentSourceData,
+    PersonData,
+} from '@/types/generated';
+
+const props = defineProps<{
+    month: string;
+    previousMonth: string;
+    nextMonth: string;
+    isOpen: boolean;
+    bills: BillData[];
+    incomes: IncomeData[];
+    summary: MonthSummaryData;
+    categories: CategoryData[];
+    people: PersonData[];
+    paymentSources: PaymentSourceData[];
+}>();
+
+const title = computed(() => {
+    const { year, month } = parseMonth(props.month);
+
+    const name = monthName(month);
+
+    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`;
+});
+const selectedMonth = computed({
+    get: () => props.month,
+    set: (month: string) => {
+        if (month && month !== props.month) {
+            router.visit(MonthController.show(month));
+        }
+    },
+});
+
+const purchasesOf = computed(() =>
+    monthName(parseMonth(props.previousMonth).month),
+);
+
+const groups = computed(() => {
+    const byCategory = new Map<
+        string,
+        {
+            name: string;
+            icon: BillData['classification']['categoryIcon'];
+            bills: BillData[];
+        }
+    >();
+
+    for (const bill of props.bills) {
+        const { categoryName, categoryIcon } = bill.classification;
+        const group = byCategory.get(categoryName) ?? {
+            name: categoryName,
+            icon: categoryIcon,
+            bills: [],
+        };
+        group.bills.push(bill);
+        byCategory.set(categoryName, group);
+    }
+
+    return [...byCategory.values()];
+});
+
+const collapsed = ref(new Set<string>());
+const setOpen = (name: string, open: boolean) => {
+    const next = new Set(collapsed.value);
+
+    if (open) {
+        next.delete(name);
+    } else {
+        next.add(name);
+    }
+
+    collapsed.value = next;
+};
+const expandAll = () => (collapsed.value = new Set());
+const collapseAll = () =>
+    (collapsed.value = new Set(groups.value.map((group) => group.name)));
+
+const billEditor = useRegistryEditor(() => props.bills);
+const incomeEditor = useRegistryEditor(() => props.incomes);
+const isBillEditorOpen = billEditor.isOpen;
+const isIncomeEditorOpen = incomeEditor.isOpen;
+const editingBill = billEditor.editing;
+const editingIncome = incomeEditor.editing;
+
+const isOpening = ref(false);
+const openMonth = () =>
+    router.post(
+        MonthController.store.url(),
+        { month: props.month },
+        {
+            preserveScroll: true,
+            onStart: () => (isOpening.value = true),
+            onFinish: () => (isOpening.value = false),
+        },
+    );
+</script>
+
+<template>
+    <Head :title="title" />
+
+    <div class="flex flex-col gap-3 sm:gap-4">
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-2">
+            <div>
+                <p
+                    class="text-xs font-medium tracking-wider text-muted-foreground uppercase"
+                >
+                    Mês de pagamento · compras de {{ purchasesOf }}
+                </p>
+                <div class="mt-1 flex flex-wrap items-center gap-4">
+                    <h1>
+                        <MonthPicker id="month-switch" v-model="selectedMonth">
+                            <template #trigger>
+                                <button
+                                    type="button"
+                                    class="-mx-2 flex items-center gap-2 rounded-lg px-2 text-3xl font-semibold tracking-tight hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                    :aria-label="`${title}, escolher outro mês`"
+                                >
+                                    {{ title }}
+                                    <ChevronDown
+                                        class="size-5 text-muted-foreground"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </template>
+                        </MonthPicker>
+                    </h1>
+                    <div class="flex gap-1.5">
+                        <Button variant="outline" size="icon-sm" as-child>
+                            <Link
+                                :href="MonthController.show(previousMonth)"
+                                aria-label="Mês anterior"
+                            >
+                                <ChevronLeft />
+                            </Link>
+                        </Button>
+                        <Button variant="outline" size="icon-sm" as-child>
+                            <Link
+                                :href="MonthController.show(nextMonth)"
+                                aria-label="Próximo mês"
+                            >
+                                <ChevronRight />
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+            <Button v-if="isOpen" @click="billEditor.openNew()">
+                <Plus />
+                Nova conta
+            </Button>
+        </div>
+
+        <section
+            v-if="!isOpen"
+            class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border px-6 py-16 text-center"
+        >
+            <span
+                class="flex size-12 items-center justify-center rounded-xl bg-secondary"
+            >
+                <CalendarPlus class="size-5" aria-hidden="true" />
+            </span>
+            <div>
+                <h2 class="text-lg font-semibold tracking-tight">
+                    {{ title }} ainda não foi aberto
+                </h2>
+                <p class="mt-1 max-w-md text-muted-foreground">
+                    Abrir o mês traz as contas recorrentes, as parcelas dos
+                    parcelamentos e as receitas recorrentes.
+                </p>
+            </div>
+            <Button :disabled="isOpening" @click="openMonth">
+                <Spinner v-if="isOpening" />
+                <CalendarPlus v-else />
+                Abrir mês
+            </Button>
+        </section>
+
+        <template v-else>
+            <MonthOverview :summary="summary" />
+
+            <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
+                <div class="flex flex-col gap-3 sm:gap-4 lg:col-span-2">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <h2
+                            class="flex items-center gap-2 text-lg font-semibold tracking-tight"
+                        >
+                            <ArrowUpCircle class="size-5" aria-hidden="true" />
+                            Despesas
+                        </h2>
+                        <div v-if="groups.length > 0" class="flex gap-1">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                @click="expandAll"
+                            >
+                                <ChevronsUpDown />
+                                Expandir todas
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                @click="collapseAll"
+                            >
+                                <ChevronsDownUp />
+                                Recolher todas
+                            </Button>
+                        </div>
+                    </div>
+
+                    <CategoryBills
+                        v-for="group in groups"
+                        :key="group.name"
+                        :open="!collapsed.has(group.name)"
+                        :name="group.name"
+                        :icon="group.icon"
+                        :bills="group.bills"
+                        @update:open="setOpen(group.name, $event)"
+                        @edit="billEditor.openEdit"
+                    />
+
+                    <p
+                        v-if="groups.length === 0"
+                        class="rounded-xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground"
+                    >
+                        Nenhuma conta neste mês.
+                    </p>
+                </div>
+
+                <aside class="flex flex-col gap-3 sm:gap-4">
+                    <IncomesCard
+                        :incomes="incomes"
+                        @add="incomeEditor.openNew()"
+                        @edit="incomeEditor.openEdit"
+                    />
+                    <PeopleCard :bills="bills" />
+                </aside>
+            </div>
+        </template>
+    </div>
+
+    <EditorDialog v-model:open="isBillEditorOpen">
+        <BillEditor
+            :bill="editingBill"
+            :month="month"
+            :categories="categories"
+            :people="people"
+            :payment-sources="paymentSources"
+            @done="billEditor.close()"
+        />
+    </EditorDialog>
+
+    <EditorDialog v-model:open="isIncomeEditorOpen">
+        <IncomeEditor
+            :income="editingIncome"
+            :month="month"
+            @done="incomeEditor.close()"
+        />
+    </EditorDialog>
+</template>

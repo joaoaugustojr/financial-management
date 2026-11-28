@@ -21,16 +21,24 @@ Route::redirect('/', '/dashboard')->name('home');
 // Card and invoice-split plans come from imports and are not edited here.
 Route::bind('manualInstallmentPlan', fn (string $id) => InstallmentPlan::where('origin', InstallmentOrigin::Manual)->findOrFail($id));
 
-// Months travel in URLs as YYYY-MM and resolve to an opened month of the current account.
+// Months travel in URLs as YYYY-MM: {month} must be opened by the current account, {period} may not be yet.
 Route::pattern('month', '[0-9]{4}-(0[1-9]|1[0-2])');
+Route::pattern('period', '[0-9]{4}-(0[1-9]|1[0-2])');
 Route::bind('month', fn (string $month) => PaymentMonth::where('payment_month', CarbonImmutable::createFromFormat('!Y-m', $month))->firstOrFail());
 
 Route::middleware(['auth'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::controller(MonthController::class)->group(function () {
+        Route::get('dashboard', 'current')->name('dashboard');
+        Route::get('months/{period}', 'show')->name('months.show');
+        Route::post('months', 'store')->name('months.store');
+    });
 
-    Route::post('months', [MonthController::class, 'store'])->name('months.store');
-
-    Route::patch('bills/{bill}/paid', [BillController::class, 'paid'])->name('bills.paid');
+    Route::controller(BillController::class)->group(function () {
+        Route::post('months/{month}/bills', 'store')->name('bills.store');
+        Route::patch('bills/{bill}', 'update')->name('bills.update');
+        Route::patch('bills/{bill}/paid', 'paid')->name('bills.paid');
+        Route::delete('bills/{bill}', 'destroy')->name('bills.destroy');
+    });
 
     Route::controller(IncomeController::class)->group(function () {
         Route::post('months/{month}/incomes', 'store')->name('incomes.store');

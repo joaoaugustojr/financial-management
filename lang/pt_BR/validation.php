@@ -185,6 +185,8 @@ return [
         'received_on' => 'data do recebimento',
         'paid' => 'valor pago',
         'paid_on' => 'data do pagamento',
+        'due_date' => 'vencimento',
+        'boleto_line' => 'linha digitável',
         'installment' => 'valor da parcela',
         'installments_count' => 'número de parcelas',
         'first_month' => 'primeira parcela',

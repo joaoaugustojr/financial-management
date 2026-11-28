@@ -4,6 +4,7 @@ namespace App\Data\Classification;
 
 use App\Enums\CategoryIcon;
 use App\Enums\PaymentKind;
+use App\Models\Bill;
 use App\Models\InstallmentPlan;
 use App\Models\RecurringBill;
 use Spatie\LaravelData\Data;
@@ -25,7 +26,7 @@ class ClassificationData extends Data
     /**
      * Query the model with `withClassification()`.
      */
-    public static function fromModel(RecurringBill|InstallmentPlan $model): self
+    public static function fromModel(Bill|RecurringBill|InstallmentPlan $model): self
     {
         $subcategory = $model->subcategory;
 
