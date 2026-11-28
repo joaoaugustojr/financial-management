@@ -20,7 +20,8 @@ description: Frontend standard for the Inertia + Vue 3 + shadcn-vue screens — 
 
 ## Forms and navigation
 
-- Forms use Inertia's `useForm`. Server validation errors show under each field (`form.errors.x`). Don't duplicate server rules on the client.
+- Forms use Inertia's `useForm`. **Validation is server-side only** (laravel-data rules); errors show under each field (`InputError`, `text-negative`) and **clear as soon as that field changes** (built into `useRegistryForm` / `InlineNameForm`). Don't duplicate server rules on the client.
+- Fields in a multi-column row align to the top (`grid content-start gap-2` per field), so an error under one column doesn't stretch its neighbour.
 - Submit buttons are disabled while `form.processing` and show a pending label ("Salvando…"). No success toasts for ordinary saves: the updated screen is the feedback. Show errors only.
 - Destructive or sensitive actions confirm in a shadcn `AlertDialog`, never `window.confirm()`.
 - Links and visits use Wayfinder routes. No hardcoded URLs.

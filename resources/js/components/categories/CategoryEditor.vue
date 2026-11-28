@@ -34,7 +34,7 @@ const { form, submit } = useRegistryForm(
         :processing="form.processing"
         @submit="submit"
     >
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="category-name">Nome</Label>
             <Input
                 id="category-name"
@@ -45,7 +45,7 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.name" />
         </div>
 
-        <fieldset class="grid gap-2">
+        <fieldset class="grid content-start gap-2">
             <legend class="mb-2 text-sm font-medium">Ícone</legend>
             <div
                 class="grid grid-cols-6 gap-2"

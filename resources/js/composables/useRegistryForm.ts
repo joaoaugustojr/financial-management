@@ -1,11 +1,11 @@
-import type { FormDataType } from '@inertiajs/core';
+import type { FormDataKeys, FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 
 /**
  * The side-editor form of a registry page: it reloads from the selected record
  * (or blank for "new"), creates or updates, and clears itself after a create.
- * It reloads only when the selection changes: every Inertia visit hands back new
+ * A field's error clears as soon as that field changes. It reloads only when the selection changes: every Inertia visit hands back new
  * prop objects, and watching those would wipe what the user is typing.
  */
 export function useRegistryForm<
@@ -27,6 +27,19 @@ export function useRegistryForm<
             form.reset();
         },
         { immediate: true },
+    );
+
+    watch(
+        () => ({ ...form.data() }),
+        (now, before) => {
+            const changed = Object.keys(now).filter(
+                (key) => now[key as keyof TForm] !== before[key as keyof TForm],
+            ) as FormDataKeys<TForm>[];
+
+            if (changed.length > 0) {
+                form.clearErrors(...changed);
+            }
+        },
     );
 
     const submit = () => {

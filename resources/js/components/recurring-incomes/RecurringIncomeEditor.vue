@@ -44,7 +44,7 @@ const { form, submit } = useRegistryForm(
         :processing="form.processing"
         @submit="submit"
     >
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="income-name">Descrição</Label>
             <Input
                 id="income-name"
@@ -56,7 +56,7 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.name" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="income-expected">Valor previsto</Label>
                 <MoneyInput
                     id="income-expected"
@@ -65,7 +65,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.expected" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="income-day">Dia do mês</Label>
                 <Input
                     id="income-day"
@@ -80,7 +80,7 @@ const { form, submit } = useRegistryForm(
             </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="income-start">Início</Label>
                 <Input
                     id="income-start"
@@ -90,7 +90,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.starts_month" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="income-end">Fim (opcional)</Label>
                 <Input
                     id="income-end"

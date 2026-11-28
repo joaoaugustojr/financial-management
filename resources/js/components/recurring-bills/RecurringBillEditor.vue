@@ -54,7 +54,7 @@ const { form, submit } = useRegistryForm(
         :processing="form.processing"
         @submit="submit"
     >
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="bill-name">Nome</Label>
             <Input
                 id="bill-name"
@@ -66,7 +66,7 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.name" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="bill-expected">Valor previsto</Label>
                 <MoneyInput
                     id="bill-expected"
@@ -75,7 +75,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.expected" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="bill-due">Dia de vencimento</Label>
                 <Input
                     id="bill-due"
@@ -99,7 +99,7 @@ const { form, submit } = useRegistryForm(
             :errors="form.errors"
         />
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="bill-start">Início</Label>
                 <Input
                     id="bill-start"
@@ -109,7 +109,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.starts_month" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="bill-end">Fim (opcional)</Label>
                 <Input
                     id="bill-end"

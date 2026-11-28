@@ -34,7 +34,7 @@ const sourceOptions = computed(() =>
 </script>
 
 <template>
-    <div class="grid gap-2">
+    <div class="grid content-start gap-2">
         <Label for="field-subcategory">Subcategoria</Label>
         <SubcategorySelect
             id="field-subcategory"
@@ -44,7 +44,7 @@ const sourceOptions = computed(() =>
         />
         <InputError :message="errors.subcategory_id" />
     </div>
-    <div class="grid gap-2">
+    <div class="grid content-start gap-2">
         <Label for="field-source">Forma de pagamento</Label>
         <OptionSelect
             id="field-source"
@@ -55,7 +55,7 @@ const sourceOptions = computed(() =>
         />
         <InputError :message="errors.payment_source_id" />
     </div>
-    <div class="grid gap-2">
+    <div class="grid content-start gap-2">
         <Label for="field-person">Para quem</Label>
         <OptionSelect
             id="field-person"

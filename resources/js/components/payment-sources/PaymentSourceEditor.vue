@@ -52,7 +52,7 @@ const kind = computed({
         :processing="form.processing"
         @submit="submit"
     >
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="source-name">Nome</Label>
             <Input
                 id="source-name"
@@ -63,7 +63,7 @@ const kind = computed({
             />
             <InputError :message="form.errors.name" />
         </div>
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="source-kind">Tipo</Label>
             <OptionSelect
                 id="source-kind"
@@ -73,7 +73,7 @@ const kind = computed({
             <InputError :message="form.errors.kind" />
         </div>
         <div v-if="form.kind === 'credit_card'" class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="source-closing">Dia de fechamento</Label>
                 <Input
                     id="source-closing"
@@ -86,7 +86,7 @@ const kind = computed({
                 />
                 <InputError :message="form.errors.closing_day" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="source-due">Dia de vencimento</Label>
                 <Input
                     id="source-due"

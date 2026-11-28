@@ -55,7 +55,7 @@ const { form, submit } = useRegistryForm(
         :processing="form.processing"
         @submit="submit"
     >
-        <div class="grid gap-2">
+        <div class="grid content-start gap-2">
             <Label for="plan-name">Nome</Label>
             <Input
                 id="plan-name"
@@ -67,7 +67,7 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.name" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="plan-installment">Valor da parcela</Label>
                 <MoneyInput
                     id="plan-installment"
@@ -76,7 +76,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.installment" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="plan-count">Nº de parcelas</Label>
                 <Input
                     id="plan-count"
@@ -91,7 +91,7 @@ const { form, submit } = useRegistryForm(
             </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="plan-first">Primeira parcela</Label>
                 <Input
                     id="plan-first"
@@ -101,7 +101,7 @@ const { form, submit } = useRegistryForm(
                 />
                 <InputError :message="form.errors.first_month" />
             </div>
-            <div class="grid gap-2">
+            <div class="grid content-start gap-2">
                 <Label for="plan-due">Dia de vencimento</Label>
                 <Input
                     id="plan-due"
