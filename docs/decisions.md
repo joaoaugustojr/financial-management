@@ -125,6 +125,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Data prevista é opcional** na avulsa.
 - **A interface** (card "Receitas" do mockup) entra com a tela do mês.
 
+### Débito automático (2026-11-28)
+
+- **Tarefa** `bills:pay-auto-debits`, que roda **de hora em hora** (o agendador não repete execuções perdidas, e a máquina pode estar desligada num horário fixo). Rodar várias vezes no dia não muda nada. Passa conta por conta (cada uma no seu escopo) e marca como paga toda conta do mês com forma de pagamento **débito automático**, ainda não paga e com vencimento **até hoje**. O valor pago é o previsto, e a data é o próprio vencimento.
+- **Dias perdidos são recuperados:** com a máquina desligada, a próxima execução paga o que venceu nesse meio-tempo.
+- **Desfazer** é o mesmo "marcar como paga" com valor e data vazios (`PATCH /bills/{id}/paid`). A conta guarda `auto_debited_at` quando o débito é aplicado, então a tarefa não paga de novo uma conta desfeita. Uma conta paga à mão antes do vencimento não é tocada.
+- **A produção local precisa do agendador rodando** (`schedule:work`), senão a tarefa nunca roda.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

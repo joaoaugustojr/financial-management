@@ -183,6 +183,8 @@ return [
         'expected_on' => 'data prevista',
         'received' => 'valor recebido',
         'received_on' => 'data do recebimento',
+        'paid' => 'valor pago',
+        'paid_on' => 'data do pagamento',
         'installment' => 'valor da parcela',
         'installments_count' => 'número de parcelas',
         'first_month' => 'primeira parcela',

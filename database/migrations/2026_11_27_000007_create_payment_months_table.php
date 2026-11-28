@@ -36,6 +36,8 @@ return new class extends Migration
             $table->bigInteger('paid_cents')->nullable();
             $table->date('due_date');
             $table->date('paid_on')->nullable();
+            // Set once the daily auto-debit run has marked it paid, so an undo is not redone the next day.
+            $table->timestamp('auto_debited_at')->nullable();
             $table->string('boleto_line', 48)->nullable();
             $table->unsignedBigInteger('recurring_bill_id')->nullable();
             $table->unsignedBigInteger('installment_plan_id')->nullable();

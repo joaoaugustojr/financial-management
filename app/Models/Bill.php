@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $paid_cents
  * @property CarbonImmutable $due_date
  * @property CarbonImmutable|null $paid_on
+ * @property Carbon|null $auto_debited_at
  * @property string|null $boleto_line
  * @property int|null $recurring_bill_id
  * @property int|null $installment_plan_id
@@ -74,6 +75,7 @@ class Bill extends Model
             'payment_month' => 'immutable_date',
             'due_date' => 'immutable_date',
             'paid_on' => 'immutable_date',
+            'auto_debited_at' => 'datetime',
         ];
     }
 }

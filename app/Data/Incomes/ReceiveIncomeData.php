@@ -31,8 +31,8 @@ class ReceiveIncomeData extends Data
     public static function rules(): array
     {
         return [
-            'received' => ['nullable', 'required_with:received_on', new MoneyAmount],
-            'received_on' => ['nullable', 'required_with:received', 'date_format:Y-m-d'],
+            'received' => ['present', 'nullable', 'required_with:received_on', new MoneyAmount],
+            'received_on' => ['present', 'nullable', 'required_with:received', 'date_format:Y-m-d'],
         ];
     }
 }

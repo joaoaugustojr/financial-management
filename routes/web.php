@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\InstallmentOrigin;
+use App\Http\Controllers\BillController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
@@ -28,6 +29,8 @@ Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 
     Route::post('months', [MonthController::class, 'store'])->name('months.store');
+
+    Route::patch('bills/{bill}/paid', [BillController::class, 'paid'])->name('bills.paid');
 
     Route::controller(IncomeController::class)->group(function () {
         Route::post('months/{month}/incomes', 'store')->name('incomes.store');
