@@ -29,8 +29,9 @@ description: Frontend standard for the Inertia + Vue 3 + shadcn-vue screens — 
 
 ## Money, dates, status
 
-- Amounts arrive as **cents**. Show them only through `formatMoney(cents)` (`Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`). Money inputs accept "1.234,56".
+- Amounts arrive as **cents**. Show them only through `formatMoney(cents)` (`Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`). Money inputs are `MoneyInput` (auto-formatted while typing).
 - Months are shown as "jan/2027"; dates as `dd/mm`.
+- **No native date/month/number inputs** (they render in the browser's language and ignore the theme): months use `forms/MonthPicker.vue`, whole numbers `forms/IntegerInput.vue` (digits only, `max-digits`), money `forms/MoneyInput.vue` (bank-style mask: digits fill from the cents, "5000" → "50,00"). Every picker button uses `forms/PickerButton.vue`, which shares `selectTriggerClass` with the shadcn `SelectTrigger`.
 - Status colors are **semantic tokens**: `--paid`, `--pending`, `--overdue`, `--positive` / `--negative` for the balance. Each is defined in both `:root` and `.dark`. Color is never the only signal: pair it with a label or icon.
 - Third-party amounts ("reembolsado por") are visually distinct wherever they sit next to my own.
 

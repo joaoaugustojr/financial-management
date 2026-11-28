@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Check, ChevronsUpDown } from '@lucide/vue';
+import { Check } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import { Button } from '@/components/ui/button';
+import PickerButton from '@/components/forms/PickerButton.vue';
 import {
     Command,
     CommandEmpty,
@@ -50,31 +50,25 @@ const choose = (id: number) => {
 <template>
     <Popover v-model:open="isOpen">
         <PopoverTrigger as-child>
-            <Button
+            <PickerButton
                 :id="id"
-                type="button"
-                variant="outline"
                 role="combobox"
                 :aria-expanded="isOpen"
                 :aria-invalid="invalid"
-                class="w-full justify-between px-3 font-normal"
+                :is-empty="!selected"
             >
-                <span v-if="selected" class="flex min-w-0 items-center gap-2">
+                <template v-if="selected">
                     <component
                         :is="categoryIcon(selected.category.icon)"
-                        class="text-muted-foreground"
                         aria-hidden="true"
                     />
                     <span class="truncate"
                         >{{ selected.category.name }} ·
                         {{ selected.sub.name }}</span
                     >
-                </span>
-                <span v-else class="text-muted-foreground"
-                    >Escolher subcategoria</span
-                >
-                <ChevronsUpDown class="opacity-50" aria-hidden="true" />
-            </Button>
+                </template>
+                <template v-else>Escolher subcategoria</template>
+            </PickerButton>
         </PopoverTrigger>
         <PopoverContent
             class="w-(--reka-popover-trigger-width) p-0"

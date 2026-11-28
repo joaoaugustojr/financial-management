@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
 import OptionSelect from '@/components/forms/OptionSelect.vue';
+import IntegerInput from '@/components/forms/IntegerInput.vue';
 import InputError from '@/components/InputError.vue';
 import ArchiveRecordButton from '@/components/registry/ArchiveRecordButton.vue';
 import EditorForm from '@/components/registry/EditorForm.vue';
@@ -75,26 +76,20 @@ const kind = computed({
         <div v-if="form.kind === 'credit_card'" class="grid grid-cols-2 gap-3">
             <div class="grid content-start gap-2">
                 <Label for="source-closing">Dia de fechamento</Label>
-                <Input
+                <IntegerInput
                     id="source-closing"
                     v-model="form.closing_day"
-                    type="number"
-                    min="1"
-                    max="31"
-                    inputmode="numeric"
+                    :max-digits="2"
                     :aria-invalid="!!form.errors.closing_day"
                 />
                 <InputError :message="form.errors.closing_day" />
             </div>
             <div class="grid content-start gap-2">
                 <Label for="source-due">Dia de vencimento</Label>
-                <Input
+                <IntegerInput
                     id="source-due"
                     v-model="form.due_day"
-                    type="number"
-                    min="1"
-                    max="31"
-                    inputmode="numeric"
+                    :max-digits="2"
                     :aria-invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />

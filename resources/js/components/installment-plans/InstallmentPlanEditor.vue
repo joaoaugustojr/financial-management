@@ -2,6 +2,8 @@
 import InstallmentPlanController from '@/actions/App/Http/Controllers/InstallmentPlanController';
 import ClassificationFields from '@/components/forms/ClassificationFields.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
+import IntegerInput from '@/components/forms/IntegerInput.vue';
+import MonthPicker from '@/components/forms/MonthPicker.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
 import EditorForm from '@/components/registry/EditorForm.vue';
@@ -78,13 +80,10 @@ const { form, submit } = useRegistryForm(
             </div>
             <div class="grid content-start gap-2">
                 <Label for="plan-count">Nº de parcelas</Label>
-                <Input
+                <IntegerInput
                     id="plan-count"
                     v-model="form.installments_count"
-                    type="number"
-                    min="1"
-                    max="600"
-                    inputmode="numeric"
+                    :max-digits="3"
                     :aria-invalid="!!form.errors.installments_count"
                 />
                 <InputError :message="form.errors.installments_count" />
@@ -93,23 +92,19 @@ const { form, submit } = useRegistryForm(
         <div class="grid grid-cols-2 gap-3">
             <div class="grid content-start gap-2">
                 <Label for="plan-first">Primeira parcela</Label>
-                <Input
+                <MonthPicker
                     id="plan-first"
                     v-model="form.first_month"
-                    type="month"
-                    :aria-invalid="!!form.errors.first_month"
+                    :invalid="!!form.errors.first_month"
                 />
                 <InputError :message="form.errors.first_month" />
             </div>
             <div class="grid content-start gap-2">
                 <Label for="plan-due">Dia de vencimento</Label>
-                <Input
+                <IntegerInput
                     id="plan-due"
                     v-model="form.due_day"
-                    type="number"
-                    min="1"
-                    max="31"
-                    inputmode="numeric"
+                    :max-digits="2"
                     :aria-invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />

@@ -2,6 +2,8 @@
 import RecurringBillController from '@/actions/App/Http/Controllers/RecurringBillController';
 import ClassificationFields from '@/components/forms/ClassificationFields.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
+import IntegerInput from '@/components/forms/IntegerInput.vue';
+import MonthPicker from '@/components/forms/MonthPicker.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
 import EditorForm from '@/components/registry/EditorForm.vue';
@@ -77,13 +79,10 @@ const { form, submit } = useRegistryForm(
             </div>
             <div class="grid content-start gap-2">
                 <Label for="bill-due">Dia de vencimento</Label>
-                <Input
+                <IntegerInput
                     id="bill-due"
                     v-model="form.due_day"
-                    type="number"
-                    min="1"
-                    max="31"
-                    inputmode="numeric"
+                    :max-digits="2"
                     :aria-invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />
@@ -101,21 +100,21 @@ const { form, submit } = useRegistryForm(
         <div class="grid grid-cols-2 gap-3">
             <div class="grid content-start gap-2">
                 <Label for="bill-start">Início</Label>
-                <Input
+                <MonthPicker
                     id="bill-start"
                     v-model="form.starts_month"
-                    type="month"
-                    :aria-invalid="!!form.errors.starts_month"
+                    :invalid="!!form.errors.starts_month"
                 />
                 <InputError :message="form.errors.starts_month" />
             </div>
             <div class="grid content-start gap-2">
                 <Label for="bill-end">Fim (opcional)</Label>
-                <Input
+                <MonthPicker
                     id="bill-end"
                     v-model="form.ends_month"
-                    type="month"
-                    :aria-invalid="!!form.errors.ends_month"
+                    :invalid="!!form.errors.ends_month"
+                    optional
+                    placeholder="Sem fim"
                 />
                 <InputError :message="form.errors.ends_month" />
             </div>
