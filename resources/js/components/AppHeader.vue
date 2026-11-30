@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarDays, Menu, SlidersHorizontal } from '@lucide/vue';
+import { CalendarDays, Menu, SlidersHorizontal, Upload } from '@lucide/vue';
 import { computed } from 'vue';
+import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -37,6 +38,11 @@ const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
         icon: CalendarDays,
         matches: (path) =>
             path.startsWith(MonthController.show.definition.url.split('{')[0]),
+    },
+    {
+        title: 'Importar',
+        href: CardStatementController.create(),
+        icon: Upload,
     },
     {
         title: 'Cadastros',

@@ -20,4 +20,12 @@ final class Month
     {
         return $month->format('Y-m');
     }
+
+    /**
+     * Day 31 in a 30-day month (or February) falls on the month's last day.
+     */
+    public static function dayIn(CarbonImmutable $month, int $day): CarbonImmutable
+    {
+        return $month->setDay(min($day, $month->daysInMonth));
+    }
 }

@@ -2,6 +2,7 @@
 
 use App\Enums\InstallmentOrigin;
 use App\Http\Controllers\BillController;
+use App\Http\Controllers\CardStatementController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
@@ -44,6 +45,12 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('incomes/{income}', 'update')->name('incomes.update');
         Route::patch('incomes/{income}/received', 'received')->name('incomes.received');
         Route::delete('incomes/{income}', 'destroy')->name('incomes.destroy');
+    });
+
+    Route::controller(CardStatementController::class)->group(function () {
+        Route::get('imports', 'create')->name('card-statements.create');
+        Route::post('months/{month}/card-statements', 'store')->middleware('throttle:10,1')->name('card-statements.store');
+        Route::patch('card-statements/{cardStatement}/paid', 'paid')->name('card-statements.paid');
     });
 
     Route::controller(CategoryController::class)->group(function () {

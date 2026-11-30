@@ -161,6 +161,17 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Sem a página Configurações → Aparência.** O seletor Sistema/Claro/Escuro fica só no topo de todas as telas.
 - **Sem o layout com sidebar** e os layouts de login alternativos do kit; o app usa só o menu no topo.
 
+### Fatura do cartão e importação do Nubank (2026-11-30)
+
+- **A fatura é uma tabela própria** (`card_statements`: conta + mês + cartão, único), não uma linha de `bills`. É paga como uma conta (valor pago e data juntos, com desfazer), entra nas despesas, no saldo e na contagem de pendentes/vencidas do mês, e aparece como card ao lado das receitas. Motivos: a conta do mês exige subcategoria e cai num bloco de categoria; a fatura soma lançamentos de várias categorias, pode ficar negativa só com estornos e, mais adiante, os totais por categoria vão somar os lançamentos, o que contaria a fatura duas vezes.
+- **O valor da fatura não é gravado:** é a soma dos lançamentos (`card_transactions`). O vencimento é o dia de vencimento do cartão no mês de pagamento (dia que não existe cai no último dia do mês).
+- **CSV do Nubank:** cabeçalho `date,title,amount`, datas ISO, valores no formato brasileiro e crédito com sinal separado (`"- 1,23"`). A linha **"Pagamento recebido"** é o pagamento da fatura anterior (conferido: é igual ao total da fatura do mês anterior) e é ignorada. Estornos (ex.: "IOF de volta de …") entram como valores negativos. O sufixo ` - Parcela k/n` vira dois campos do lançamento.
+- **Sem duplicar na reimportação:** cada lançamento é identificado por data + descrição + valor + posição entre linhas iguais do mesmo arquivo. Duas compras iguais no mesmo dia continuam sendo duas, e um arquivo exportado de novo, mais completo, só acrescenta as linhas novas.
+- **A data do lançamento é a do banco** (compra, ou o mês da parcela) e nunca define o mês: o mês de pagamento e o cartão são escolhidos na importação, e o mês precisa estar aberto.
+- **Tela "Importar"** (item do menu): mês aberto, cartão, arquivo; mostra quantos entraram, quantos eram duplicados e o total da fatura. A categorização entra no próximo passo.
+- **Resolve o "em aberto para a fase 2" de 2026-11-27:** contas recorrentes e parcelamentos manuais cuja forma de pagamento é cartão de crédito **não viram conta ao abrir o mês**; o valor chega pela fatura. O cadastro continua valendo para a projeção.
+- **Para o passo dos parcelamentos de cartão:** descrição normalizada + `k/n` + cartão não identifica um parcelamento sozinho. Numa fatura real aparecem duas compras diferentes com a mesma descrição e a mesma parcela, com valores diferentes. A ligação vai precisar do valor também, com tolerância de alguns centavos, porque a última parcela costuma diferir por arredondamento.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

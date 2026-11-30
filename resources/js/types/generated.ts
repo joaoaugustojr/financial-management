@@ -13,6 +13,18 @@ installment: string | null,
 isRecurring: boolean,
 };
 export type BillStatus = 'paid' | 'pending' | 'overdue';
+export type CardStatementData = {
+id: number,
+paymentSourceId: number,
+cardName: string,
+totalCents: number,
+transactionsCount: number,
+paidCents: number | null,
+amountCents: number,
+dueDate: string,
+paidOn: string | null,
+status: BillStatus,
+};
 export type CategoryData = {
 id: number,
 name: string,
@@ -50,6 +62,10 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type ImportCardStatementData = {
+payment_source_id: number,
+file: File,
+};
 export type IncomeData = {
 id: number,
 name: string,

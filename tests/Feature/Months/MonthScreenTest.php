@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Bill;
+use App\Models\CardStatement;
+use App\Models\CardTransaction;
 use App\Models\Category;
 use App\Models\Income;
 use App\Models\InstallmentPlan;
+use App\Models\PaymentSource;
 use App\Models\Subcategory;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -47,6 +50,28 @@ test('an opened month shows its bills, incomes and totals', function () {
                 && collect($bills)->firstWhere('name', 'Gás')['status'] === 'paid'));
 });
 
+test('card invoices are listed and counted as bills to pay', function () {
+    $nubank = CardStatement::factory()->create([...$this->mine, 'due_date' => '2027-01-15', 'payment_source_id' => PaymentSource::factory()->creditCard()->create([...$this->mine, 'name' => 'Nubank'])->id]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $nubank->id, 'amount_cents' => 50000]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $nubank->id, 'amount_cents' => -123]);
+    $paid = CardStatement::factory()->paid(20000, '2027-01-05')->create([...$this->mine, 'due_date' => '2027-01-05', 'payment_source_id' => PaymentSource::factory()->creditCard()->create([...$this->mine, 'name' => 'Banco B'])->id]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $paid->id, 'amount_cents' => 21000]);
+    Bill::factory()->create([...$this->mine, 'expected_cents' => 10000, 'due_date' => '2027-01-20']);
+
+    $this->actingAs($this->user)
+        ->get(route('months.show', '2027-01'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('statements.0.cardName', 'Banco B')
+            ->where('statements.0.status', 'paid')
+            ->where('statements.1.cardName', 'Nubank')
+            ->where('statements.1.totalCents', 49877)
+            ->where('statements.1.transactionsCount', 2)
+            ->where('statements.1.status', 'pending')
+            ->where('summary.expensesCents', 49877 + 20000 + 10000)
+            ->where('summary.paidCents', 20000)
+            ->where('summary.pendingCount', 2));
+});
+
 test('bills are grouped in category order, then by due date', function () {
     $second = Category::factory()->create([...$this->mine, 'position' => 1]);
     $first = Category::factory()->create([...$this->mine, 'position' => 0]);
@@ -83,12 +108,14 @@ test('another account\'s month never shows up', function () {
     $other = User::factory()->create();
     Bill::factory()->create(['account_id' => $other->account_id]);
     Income::factory()->create(['account_id' => $other->account_id]);
+    CardStatement::factory()->create(['account_id' => $other->account_id]);
 
     $this->actingAs($this->user)
         ->get(route('months.show', '2027-01'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('isOpen', false)
             ->has('bills', 0)
+            ->has('statements', 0)
             ->has('incomes', 0)
             ->where('summary.incomeCents', 0));
 });

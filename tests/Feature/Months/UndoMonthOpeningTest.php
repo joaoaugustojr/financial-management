@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Bill;
+use App\Models\CardStatement;
+use App\Models\CardTransaction;
 use App\Models\Income;
 use App\Models\PaymentMonth;
 use App\Models\RecurringBill;
@@ -11,10 +13,11 @@ beforeEach(function () {
     $this->mine = ['account_id' => $this->user->account_id];
 });
 
-test('undoing the opening removes the month with its bills and incomes, payments included', function () {
+test('undoing the opening removes the month with its bills, incomes and card invoices, payments included', function () {
     $recurring = RecurringBill::factory()->create($this->mine);
     Bill::factory()->paid()->create([...$this->mine, 'recurring_bill_id' => $recurring->id]);
     Income::factory()->create($this->mine);
+    CardTransaction::factory()->create($this->mine);
     $otherMonth = Bill::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
 
     $this->actingAs($this->user)
@@ -24,6 +27,8 @@ test('undoing the opening removes the month with its bills and incomes, payments
     expect(PaymentMonth::pluck('payment_month')->map->toDateString()->all())->toBe(['2027-02-01']);
     expect(Bill::pluck('id')->all())->toBe([$otherMonth->id]);
     expect(Income::count())->toBe(0);
+    expect(CardStatement::count())->toBe(0);
+    expect(CardTransaction::count())->toBe(0);
     expect($recurring->fresh())->not->toBeNull();
 });
 

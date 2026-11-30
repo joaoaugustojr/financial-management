@@ -16,20 +16,30 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { plural } from '@/lib/plural';
-import type { BillData, IncomeData } from '@/types/generated';
+import type {
+    BillData,
+    CardStatementData,
+    IncomeData,
+} from '@/types/generated';
 
 const props = defineProps<{
     month: string;
     title: string;
     bills: BillData[];
     incomes: IncomeData[];
+    statements: CardStatementData[];
 }>();
 
 const description = computed(() => {
     const settled =
         props.bills.filter((bill) => bill.paidOn).length +
-        props.incomes.filter((income) => income.receivedOn).length;
-    const removed = `Saem ${plural(props.bills.length, 'conta', 'contas')} e ${plural(props.incomes.length, 'receita', 'receitas')} deste mês`;
+        props.incomes.filter((income) => income.receivedOn).length +
+        props.statements.filter((statement) => statement.paidOn).length;
+    const statements =
+        props.statements.length > 0
+            ? `, ${plural(props.statements.length, 'fatura importada', 'faturas importadas')}`
+            : '';
+    const removed = `Saem ${plural(props.bills.length, 'conta', 'contas')}${statements} e ${plural(props.incomes.length, 'receita', 'receitas')} deste mês`;
     const lost =
         settled > 0
             ? `, com ${plural(settled, 'pagamento ou recebimento já marcado', 'pagamentos e recebimentos já marcados')}`

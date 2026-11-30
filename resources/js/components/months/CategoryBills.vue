@@ -10,6 +10,7 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { categoryIcon } from '@/lib/categoryIcons';
+import { billStatuses } from '@/lib/billStatus';
 import { formatDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
@@ -24,12 +25,6 @@ const props = defineProps<{
 }>();
 defineEmits<{ edit: [id: number] }>();
 const isOpen = defineModel<boolean>('open', { required: true });
-
-const STATUSES = {
-    paid: { label: 'Paga', tone: 'positive' },
-    pending: { label: 'Pendente', tone: 'pending' },
-    overdue: { label: 'Vencida', tone: 'negative' },
-} as const;
 
 const total = computed(() =>
     props.bills.reduce((sum, bill) => sum + bill.amountCents, 0),
@@ -159,8 +154,8 @@ const copyBoleto = async (line: string) => {
                     >
                     <span class="hidden w-24 shrink-0 justify-end sm:flex">
                         <StatusBadge
-                            :tone="STATUSES[bill.status].tone"
-                            :label="STATUSES[bill.status].label"
+                            :tone="billStatuses[bill.status].tone"
+                            :label="billStatuses[bill.status].label"
                         />
                     </span>
                 </li>

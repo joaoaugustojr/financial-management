@@ -2,10 +2,12 @@
 
 namespace App\Actions\Months;
 
+use App\Data\CardStatements\CardStatementData;
 use App\Data\Months\BillData;
 use App\Data\Months\IncomeData;
 use App\Data\Months\MonthSummaryData;
 use App\Models\Bill;
+use App\Models\CardStatement;
 use App\Models\Income;
 use App\Models\PaymentMonth;
 use Carbon\CarbonImmutable;
@@ -15,7 +17,7 @@ class ShowMonthAction
     /**
      * Everything the month screen shows. A month not opened yet comes back empty.
      *
-     * @return array{isOpen: bool, bills: list<BillData>, incomes: list<IncomeData>, summary: MonthSummaryData}
+     * @return array{isOpen: bool, bills: list<BillData>, incomes: list<IncomeData>, statements: list<CardStatementData>, summary: MonthSummaryData}
      */
     public function handle(CarbonImmutable $month, CarbonImmutable $today): array
     {
@@ -36,11 +38,19 @@ class ShowMonthAction
             ->get()
             ->map(IncomeData::fromModel(...));
 
+        $statements = CardStatement::query()
+            ->where('payment_month', $month)
+            ->withTotals()
+            ->get()
+            ->sortBy(fn (CardStatement $statement) => $statement->paymentSource->name)
+            ->map(fn (CardStatement $statement) => CardStatementData::fromModel($statement, $today));
+
         return [
             'isOpen' => PaymentMonth::where('payment_month', $month)->exists(),
             'bills' => array_values($bills->all()),
             'incomes' => array_values($incomes->all()),
-            'summary' => MonthSummaryData::fromRows($bills, $incomes),
+            'statements' => array_values($statements->all()),
+            'summary' => MonthSummaryData::fromRows($bills->toBase()->concat($statements), $incomes),
         ];
     }
 }

@@ -11,6 +11,7 @@ import {
     Plus,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import MonthPicker from '@/components/forms/MonthPicker.vue';
 import BillEditor from '@/components/months/BillEditor.vue';
@@ -19,14 +20,22 @@ import IncomeEditor from '@/components/months/IncomeEditor.vue';
 import IncomesCard from '@/components/months/IncomesCard.vue';
 import MonthOverview from '@/components/months/MonthOverview.vue';
 import PeopleCard from '@/components/months/PeopleCard.vue';
+import SettleSection from '@/components/months/SettleSection.vue';
+import StatementCard from '@/components/months/StatementCard.vue';
 import UndoMonthOpeningButton from '@/components/months/UndoMonthOpeningButton.vue';
 import EditorDialog from '@/components/registry/EditorDialog.vue';
 import { Button } from '@/components/ui/button';
+import {
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { formatMonthTitle, monthName } from '@/lib/dates';
 import type {
     BillData,
+    CardStatementData,
     CategoryData,
     IncomeData,
     MonthSummaryData,
@@ -41,6 +50,7 @@ const props = defineProps<{
     isOpen: boolean;
     bills: BillData[];
     incomes: IncomeData[];
+    statements: CardStatementData[];
     summary: MonthSummaryData;
     categories: CategoryData[];
     people: PersonData[];
@@ -105,6 +115,23 @@ const isBillEditorOpen = billEditor.isOpen;
 const isIncomeEditorOpen = incomeEditor.isOpen;
 const editingBill = billEditor.editing;
 const editingIncome = incomeEditor.editing;
+
+const cards = computed(() =>
+    props.paymentSources
+        .filter((source) => source.kind === 'credit_card')
+        .map((card) => ({
+            card,
+            statement:
+                props.statements.find(
+                    (statement) => statement.paymentSourceId === card.id,
+                ) ?? null,
+        }))
+        .filter(({ card, statement }) => statement || !card.archived),
+);
+
+const statementEditor = useRegistryEditor(() => props.statements);
+const isStatementEditorOpen = statementEditor.isOpen;
+const payingStatement = statementEditor.editing;
 
 const isOpening = ref(false);
 const openMonth = () =>
@@ -174,6 +201,7 @@ const openMonth = () =>
                     :title="title"
                     :bills="bills"
                     :incomes="incomes"
+                    :statements="statements"
                 />
                 <Button @click="billEditor.openNew()">
                     <Plus />
@@ -266,6 +294,15 @@ const openMonth = () =>
                         @add="incomeEditor.openNew()"
                         @edit="incomeEditor.openEdit"
                     />
+                    <StatementCard
+                        v-for="{ card, statement } in cards"
+                        :key="card.id"
+                        :month="month"
+                        :card-id="card.id"
+                        :card-name="card.name"
+                        :statement="statement"
+                        @pay="statementEditor.openEdit"
+                    />
                     <PeopleCard :bills="bills" />
                 </aside>
             </div>
@@ -281,6 +318,34 @@ const openMonth = () =>
             :payment-sources="paymentSources"
             @done="billEditor.close()"
         />
+    </EditorDialog>
+
+    <EditorDialog v-model:open="isStatementEditorOpen">
+        <template v-if="payingStatement">
+            <DialogHeader>
+                <DialogTitle>Fatura {{ payingStatement.cardName }}</DialogTitle>
+                <DialogDescription
+                    >O valor sugerido é o total dos lançamentos
+                    importados.</DialogDescription
+                >
+            </DialogHeader>
+            <SettleSection
+                :key="payingStatement.id"
+                :url="CardStatementController.paid.url(payingStatement.id)"
+                :labels="{
+                    title: 'Pagamento',
+                    amount: 'Valor pago',
+                    date: 'Data do pagamento',
+                    settle: 'Marcar como paga',
+                    save: 'Salvar pagamento',
+                    settled: 'Paga',
+                }"
+                :expected-cents="payingStatement.totalCents"
+                :settled-cents="payingStatement.paidCents"
+                :settled-on="payingStatement.paidOn"
+                @done="statementEditor.close()"
+            />
+        </template>
     </EditorDialog>
 
     <EditorDialog v-model:open="isIncomeEditorOpen">

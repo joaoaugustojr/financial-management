@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class UndoMonthOpeningAction
 {
     /**
-     * Removes the month with every bill and income in it, payments included, so it
+     * Removes the month with every bill, income and card statement in it (transactions included), payments included, so it
      * can be opened again from the registry. Registry rows are not touched.
      */
     public function handle(PaymentMonth $month): void
@@ -16,6 +16,7 @@ class UndoMonthOpeningAction
         DB::transaction(function () use ($month): void {
             $month->bills()->delete();
             $month->incomes()->delete();
+            $month->cardStatements()->delete();
             $month->delete();
         });
     }

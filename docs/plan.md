@@ -43,9 +43,9 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 
 ## Fase 2 — Importar fatura do cartão (Nubank)
 
-- [ ] **(você)** Exportar um CSV real da fatura do Nubank e guardar fora do repositório. Criar uma cópia com dados fictícios para os testes.
-- [ ] Fatura do cartão: uma por cartão por mês de pagamento, como conta a pagar com valor = soma dos lançamentos.
-- [ ] Importação do CSV do Nubank: escolher mês e cartão, enviar o arquivo, ler os lançamentos (incluindo `k/n`, guardado em campos para a projeção usar), sem duplicar na reimportação. Com testes.
+- [x] **(você)** Exportar um CSV real da fatura do Nubank e guardar fora do repositório. Criar uma cópia com dados fictícios para os testes.
+- [x] Fatura do cartão: uma por cartão por mês de pagamento, como conta a pagar com valor = soma dos lançamentos.
+- [x] Importação do CSV do Nubank: escolher mês e cartão, enviar o arquivo, ler os lançamentos (incluindo `k/n`, guardado em campos para a projeção usar), sem duplicar na reimportação. Com testes.
 - [ ] Vínculos: a descrição normalizada é ligada à categoria (e à pessoa) e criada sozinha ao categorizar. Na importação seguinte, os lançamentos já chegam categorizados. Testes da normalização (parcela, maiúsculas, espaços).
 - [ ] Tela de categorização rápida: só o que falta categorizar, agrupado por descrição; categoria escolhida pelo teclado com busca; seleção múltipla; avança sozinha para a próxima linha; campos "para quem" e "reembolsado por" no lançamento; criar subcategoria, categoria e pessoa na própria busca, sem sair da tela.
 - [ ] Parcelamento de cartão: criado sozinho quando a descrição traz `k/n` (recuando o início se o primeiro visto não for o 1), ligado nas importações seguintes, sem gerar conta a pagar própria. Testes: 1/3 → 2/3 → 3/3, primeiro visto em 2/3, reimportação sem duplicar.

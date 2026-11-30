@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * An opened payment month. Its bills and incomes are the month's own copies; they match
+ * An opened payment month. Its bills, incomes and card statements are the month's own copies; they match
  * on payment_month only and the account scope keeps them per tenant, so never load them unscoped.
  *
  * @property int $id
@@ -58,6 +58,14 @@ class PaymentMonth extends Model
     public function bills(): HasMany
     {
         return $this->hasMany(Bill::class, 'payment_month', 'payment_month');
+    }
+
+    /**
+     * @return HasMany<CardStatement, $this>
+     */
+    public function cardStatements(): HasMany
+    {
+        return $this->hasMany(CardStatement::class, 'payment_month', 'payment_month');
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Data\Months;
 
+use App\Data\CardStatements\CardStatementData;
 use App\Enums\BillStatus;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -22,18 +23,18 @@ class MonthSummaryData extends Data
     ) {}
 
     /**
-     * @param  Collection<int, BillData>  $bills
+     * @param  Collection<int, BillData|CardStatementData>  $payables  bills and card invoices
      * @param  Collection<int, IncomeData>  $incomes
      */
-    public static function fromRows(Collection $bills, Collection $incomes): self
+    public static function fromRows(Collection $payables, Collection $incomes): self
     {
         return new self(
             incomeCents: (int) $incomes->sum('amountCents'),
             receivedCents: (int) $incomes->sum('receivedCents'),
-            expensesCents: (int) $bills->sum('amountCents'),
-            paidCents: (int) $bills->sum('paidCents'),
-            pendingCount: $bills->where('status', BillStatus::Pending)->count(),
-            overdueCount: $bills->where('status', BillStatus::Overdue)->count(),
+            expensesCents: (int) $payables->sum('amountCents'),
+            paidCents: (int) $payables->sum('paidCents'),
+            pendingCount: $payables->where('status', BillStatus::Pending)->count(),
+            overdueCount: $payables->where('status', BillStatus::Overdue)->count(),
         );
     }
 }

@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToAccount;
+use Carbon\CarbonImmutable;
+use Database\Factories\CardTransactionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * A purchase, fee or refund imported from a card statement file.
+ *
+ * @property int $id
+ * @property int $account_id
+ * @property int $card_statement_id
+ * @property CarbonImmutable $posted_on
+ * @property string $description
+ * @property int $amount_cents
+ * @property int|null $installment_number
+ * @property int|null $installments_count
+ * @property int $occurrence
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['card_statement_id', 'posted_on', 'description', 'amount_cents', 'installment_number', 'installments_count', 'occurrence'])]
+class CardTransaction extends Model
+{
+    use BelongsToAccount;
+
+    /** @use HasFactory<CardTransactionFactory> */
+    use HasFactory;
+
+    /**
+     * @return BelongsTo<CardStatement, $this>
+     */
+    public function statement(): BelongsTo
+    {
+        return $this->belongsTo(CardStatement::class, 'card_statement_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'posted_on' => 'immutable_date',
+        ];
+    }
+}
