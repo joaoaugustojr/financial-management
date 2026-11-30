@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Check, CreditCard, Upload } from '@lucide/vue';
+import { CalendarClock, Check, CreditCard, Upload } from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { billStatuses } from '@/lib/billStatus';
-import { formatDay } from '@/lib/dates';
+import { formatDay, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import type { CardStatementData } from '@/types/generated';
@@ -18,7 +19,7 @@ const props = defineProps<{
     cardName: string;
     statement: CardStatementData | null;
 }>();
-defineEmits<{ pay: [id: number] }>();
+defineEmits<{ pay: [id: number]; split: [id: number] }>();
 
 const meta = computed(() => {
     const statement = props.statement;
@@ -33,6 +34,15 @@ const meta = computed(() => {
 
     return `Fatura · ${when} · ${plural(statement.transactionsCount, 'lançamento', 'lançamentos')}`;
 });
+
+const isSplit = computed(() => props.statement?.downPaymentCents != null);
+const canSplit = computed(
+    () =>
+        props.statement !== null &&
+        !isSplit.value &&
+        props.statement.paidOn === null &&
+        props.statement.totalCents > 0,
+);
 
 const importUrl = computed(() =>
     CardStatementController.create.url({
@@ -53,8 +63,13 @@ const importUrl = computed(() =>
                     }}</span>
                 </span>
             </h2>
+            <Badge
+                v-if="statement && isSplit && !statement.paidOn"
+                variant="secondary"
+                >Parcelada</Badge
+            >
             <StatusBadge
-                v-if="statement"
+                v-else-if="statement"
                 :tone="billStatuses[statement.status].tone"
                 :label="billStatuses[statement.status].label"
             />
@@ -74,11 +89,32 @@ const importUrl = computed(() =>
                 <span
                     v-if="
                         statement.paidCents !== null &&
-                        statement.paidCents !== statement.totalCents
+                        statement.paidCents !== statement.expectedCents
                     "
                     class="text-sm text-muted-foreground"
-                    >Fatura de {{ formatMoney(statement.totalCents) }}</span
+                    >Previsto {{ formatMoney(statement.expectedCents) }}</span
                 >
+                <dl
+                    v-if="isSplit"
+                    class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm"
+                >
+                    <dt class="text-muted-foreground">Fatura</dt>
+                    <dd class="text-right tabular-nums">
+                        {{ formatMoney(statement.totalCents) }}
+                    </dd>
+                    <dt class="text-muted-foreground">Entrada neste mês</dt>
+                    <dd class="text-right tabular-nums">
+                        {{ formatMoney(statement.downPaymentCents ?? 0) }}
+                    </dd>
+                    <dt class="text-muted-foreground">
+                        Parcelas a partir de
+                        {{ monthName(statement.splitFirstMonth ?? month) }}
+                    </dt>
+                    <dd class="text-right tabular-nums">
+                        {{ statement.splitInstallmentsCount }} ×
+                        {{ formatMoney(statement.splitInstallmentCents ?? 0) }}
+                    </dd>
+                </dl>
             </div>
             <div
                 class="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4"
@@ -89,9 +125,24 @@ const importUrl = computed(() =>
                         Importar CSV
                     </Link>
                 </Button>
+                <Button
+                    v-if="canSplit"
+                    variant="outline"
+                    size="sm"
+                    @click="$emit('split', statement.id)"
+                >
+                    <CalendarClock />
+                    Parcelar fatura
+                </Button>
                 <Button size="sm" @click="$emit('pay', statement.id)">
                     <Check />
-                    {{ statement.paidOn ? 'Pagamento' : 'Marcar como paga' }}
+                    {{
+                        statement.paidOn
+                            ? 'Pagamento'
+                            : isSplit
+                              ? 'Marcar entrada paga'
+                              : 'Marcar como paga'
+                    }}
                 </Button>
             </div>
         </template>

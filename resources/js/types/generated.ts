@@ -24,6 +24,12 @@ amountCents: number,
 dueDate: string,
 paidOn: string | null,
 status: BillStatus,
+expectedCents: number,
+downPaymentCents: number | null,
+splitInstallmentsCount: number | null,
+splitInstallmentCents: number | null,
+splitFirstMonth: string | null,
+splitInterestCents: number | null,
 };
 export type CategorizeTransactionsData = {
 ids: number[],
@@ -225,6 +231,11 @@ name: string,
 export type SettleData = {
 amountCents: number | null,
 on: string | null,
+};
+export type SplitCardStatementData = {
+downPaymentCents: number,
+installmentsCount: number,
+installmentCents: number,
 };
 export type SubcategoryData = {
 id: number,

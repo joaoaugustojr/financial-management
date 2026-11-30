@@ -22,3 +22,8 @@ export function centsToInput(cents: number): string {
 export function formatSignedMoney(cents: number): string {
     return `${cents < 0 ? '−' : '+'} ${formatMoney(Math.abs(cents))}`;
 }
+
+/** "1.234,56" (as MoneyInput formats it, always with cents) → 123456 */
+export function inputToCents(input: string): number {
+    return Number(input.replace(/\D/g, '')) || 0;
+}

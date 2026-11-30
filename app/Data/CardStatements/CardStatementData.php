@@ -20,6 +20,12 @@ class CardStatementData extends Data
         public string $dueDate,
         public ?string $paidOn,
         public BillStatus $status,
+        public int $expectedCents,
+        public ?int $downPaymentCents,
+        public ?int $splitInstallmentsCount,
+        public ?int $splitInstallmentCents,
+        public ?string $splitFirstMonth,
+        public ?int $splitInterestCents,
     ) {}
 
     /**
@@ -36,10 +42,17 @@ class CardStatementData extends Data
             totalCents: $totalCents,
             transactionsCount: (int) $statement->transactions_count,
             paidCents: $statement->paid_cents,
-            amountCents: $statement->paid_cents ?? $totalCents,
+            amountCents: $statement->paid_cents ?? $statement->expectedCents($totalCents),
             dueDate: $statement->due_date->toDateString(),
             paidOn: $statement->paid_on?->toDateString(),
             status: $statement->status($today),
+            expectedCents: $statement->expectedCents($totalCents),
+            downPaymentCents: $statement->down_payment_cents,
+            splitInstallmentsCount: $statement->splitPlan?->installments_count,
+            splitInstallmentCents: $statement->splitPlan?->installment_cents,
+            splitFirstMonth: $statement->splitPlan?->first_month->toDateString(),
+            splitInterestCents: $statement->splitPlan === null ? null
+                : (int) $statement->down_payment_cents + $statement->splitPlan->installments_count * $statement->splitPlan->installment_cents - $totalCents,
         );
     }
 }

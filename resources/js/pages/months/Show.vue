@@ -16,11 +16,13 @@ import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import MonthPicker from '@/components/forms/MonthPicker.vue';
 import BillEditor from '@/components/months/BillEditor.vue';
 import CategoryBills from '@/components/months/CategoryBills.vue';
+import DeferredStatementCard from '@/components/months/DeferredStatementCard.vue';
 import IncomeEditor from '@/components/months/IncomeEditor.vue';
 import IncomesCard from '@/components/months/IncomesCard.vue';
 import MonthOverview from '@/components/months/MonthOverview.vue';
 import PeopleCard from '@/components/months/PeopleCard.vue';
 import SettleSection from '@/components/months/SettleSection.vue';
+import SplitStatementDialog from '@/components/months/SplitStatementDialog.vue';
 import StatementCard from '@/components/months/StatementCard.vue';
 import UndoMonthOpeningButton from '@/components/months/UndoMonthOpeningButton.vue';
 import EditorDialog from '@/components/registry/EditorDialog.vue';
@@ -132,6 +134,12 @@ const cards = computed(() =>
 const statementEditor = useRegistryEditor(() => props.statements);
 const isStatementEditorOpen = statementEditor.isOpen;
 const payingStatement = statementEditor.editing;
+const splitEditor = useRegistryEditor(() => props.statements);
+const isSplitEditorOpen = splitEditor.isOpen;
+const splittingStatement = splitEditor.editing;
+const splitStatements = computed(() =>
+    props.statements.filter((statement) => statement.downPaymentCents !== null),
+);
 
 const isOpening = ref(false);
 const openMonth = () =>
@@ -280,6 +288,12 @@ const openMonth = () =>
                         @edit="billEditor.openEdit"
                     />
 
+                    <DeferredStatementCard
+                        v-for="statement in splitStatements"
+                        :key="statement.id"
+                        :statement="statement"
+                    />
+
                     <p
                         v-if="groups.length === 0"
                         class="rounded-xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground"
@@ -302,6 +316,7 @@ const openMonth = () =>
                         :card-name="card.name"
                         :statement="statement"
                         @pay="statementEditor.openEdit"
+                        @split="splitEditor.openEdit"
                     />
                     <PeopleCard :bills="bills" />
                 </aside>
@@ -325,8 +340,9 @@ const openMonth = () =>
             <DialogHeader>
                 <DialogTitle>Fatura {{ payingStatement.cardName }}</DialogTitle>
                 <DialogDescription
-                    >O valor sugerido é o total dos lançamentos
-                    importados.</DialogDescription
+                    >O valor sugerido é o que a fatura cobra neste mês: o total
+                    dos lançamentos, ou a entrada quando ela foi
+                    parcelada.</DialogDescription
                 >
             </DialogHeader>
             <SettleSection
@@ -340,12 +356,22 @@ const openMonth = () =>
                     save: 'Salvar pagamento',
                     settled: 'Paga',
                 }"
-                :expected-cents="payingStatement.totalCents"
+                :expected-cents="payingStatement.expectedCents"
                 :settled-cents="payingStatement.paidCents"
                 :settled-on="payingStatement.paidOn"
                 @done="statementEditor.close()"
             />
         </template>
+    </EditorDialog>
+
+    <EditorDialog v-model:open="isSplitEditorOpen">
+        <SplitStatementDialog
+            v-if="splittingStatement"
+            :key="splittingStatement.id"
+            :statement="splittingStatement"
+            :month="month"
+            @done="splitEditor.close()"
+        />
     </EditorDialog>
 
     <EditorDialog v-model:open="isIncomeEditorOpen">

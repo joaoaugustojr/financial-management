@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * One credit card's invoice in a payment month. It is paid like a bill; its amount is
- * the sum of its transactions, never stored.
+ * the sum of its transactions, never stored (only the down payment when it was split).
  *
  * @property int $id
  * @property int $account_id
@@ -25,12 +25,14 @@ use Illuminate\Support\Carbon;
  * @property CarbonImmutable $due_date
  * @property int|null $paid_cents
  * @property CarbonImmutable|null $paid_on
+ * @property int|null $down_payment_cents
+ * @property int|null $split_plan_id
  * @property int|null $transactions_sum_amount_cents
  * @property int|null $transactions_count
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['payment_month', 'payment_source_id', 'due_date', 'paid_cents', 'paid_on'])]
+#[Fillable(['payment_month', 'payment_source_id', 'due_date', 'paid_cents', 'paid_on', 'down_payment_cents', 'split_plan_id'])]
 class CardStatement extends Model
 {
     use BelongsToAccount;
@@ -52,7 +54,7 @@ class CardStatement extends Model
      */
     public function scopeWithTotals(Builder $query): void
     {
-        $query->with('paymentSource')->withSum('transactions', 'amount_cents')->withCount('transactions');
+        $query->with(['paymentSource', 'splitPlan'])->withSum('transactions', 'amount_cents')->withCount('transactions');
     }
 
     /**
@@ -61,6 +63,24 @@ class CardStatement extends Model
     public function paymentSource(): BelongsTo
     {
         return $this->belongsTo(PaymentSource::class);
+    }
+
+    /**
+     * The invoice-split plan when this invoice was paid in installments.
+     *
+     * @return BelongsTo<InstallmentPlan, $this>
+     */
+    public function splitPlan(): BelongsTo
+    {
+        return $this->belongsTo(InstallmentPlan::class, 'split_plan_id');
+    }
+
+    /**
+     * What this month pays: the down payment of a split invoice, the full total otherwise.
+     */
+    public function expectedCents(int $totalCents): int
+    {
+        return $this->down_payment_cents ?? $totalCents;
     }
 
     /**

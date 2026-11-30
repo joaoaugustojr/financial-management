@@ -9,6 +9,7 @@ use App\Models\InstallmentPlan;
 use App\Support\CardStatements\CardInstallment;
 use App\Support\CardStatements\DescriptionKey;
 use App\Support\CardStatements\NubankStatementParser;
+use Carbon\CarbonImmutable;
 
 class AttachCardInstallmentAction
 {
@@ -16,7 +17,8 @@ class AttachCardInstallmentAction
      * Ties a newly imported "Parcela k/n" line to its card installment plan: the plan of the
      * same purchase (same description, card, count, first month and amount up to rounding)
      * that has no parcel on this invoice yet, or a new plan starting k − 1 months back.
-     * A parcel of a known plan takes the classification of the plan's previous parcel.
+     * A parcel of a known plan takes the classification of the plan's previous parcel, and
+     * a parcel of an invoice split goes to that plan under "Encargos financeiros".
      */
     public function handle(CardTransaction $transaction, CardStatement $statement): void
     {
@@ -30,18 +32,22 @@ class AttachCardInstallmentAction
         $key = DescriptionKey::from($transaction->description) ?? $transaction->description;
         $firstMonth = CardInstallment::firstMonth($statement->payment_month, $number);
 
-        $plan = InstallmentPlan::query()
-            ->where('origin', InstallmentOrigin::Card)
-            ->where('payment_source_id', $statement->payment_source_id)
-            ->where('description_key', $key)
-            ->where('installments_count', $count)
-            ->where('first_month', $firstMonth)
-            ->whereDoesntHave('cardTransactions', fn ($query) => $query->where('card_statement_id', $statement->id))
-            ->orderBy('id')
-            ->get()
-            ->filter(fn (InstallmentPlan $plan) => CardInstallment::isSameParcel($plan->installment_cents, $transaction->amount_cents, $count))
-            ->sortBy(fn (InstallmentPlan $plan) => abs($plan->installment_cents - $transaction->amount_cents))
-            ->first();
+        $split = $this->closest($transaction, $statement, $firstMonth, InstallmentOrigin::InvoiceSplit);
+
+        if ($split !== null) {
+            $transaction->fill([
+                'subcategory_id' => $split->subcategory_id,
+                'person_id' => null,
+                'reimbursed_by_id' => null,
+                'is_from_link' => true,
+            ]);
+            $transaction->installment_plan_id = $split->id;
+            $transaction->save();
+
+            return;
+        }
+
+        $plan = $this->closest($transaction, $statement, $firstMonth, InstallmentOrigin::Card, $key);
 
         if ($plan === null) {
             $plan = new InstallmentPlan([
@@ -64,5 +70,28 @@ class AttachCardInstallmentAction
 
         $transaction->installment_plan_id = $plan->id;
         $transaction->save();
+    }
+
+    /**
+     * The plan of this parcel: same card, count and first month, amount up to rounding, and
+     * no parcel on this invoice yet. Card plans also match the description; an invoice
+     * split's parcels carry the bank's own wording, so only the numbers identify them.
+     */
+    private function closest(CardTransaction $transaction, CardStatement $statement, CarbonImmutable $firstMonth, InstallmentOrigin $origin, ?string $key = null): ?InstallmentPlan
+    {
+        $count = (int) $transaction->installments_count;
+
+        return InstallmentPlan::query()
+            ->where('origin', $origin)
+            ->where('payment_source_id', $statement->payment_source_id)
+            ->when($key !== null, fn ($query) => $query->where('description_key', $key))
+            ->where('installments_count', $count)
+            ->where('first_month', $firstMonth)
+            ->whereDoesntHave('cardTransactions', fn ($query) => $query->where('card_statement_id', $statement->id))
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (InstallmentPlan $plan) => CardInstallment::isSameParcel($plan->installment_cents, $transaction->amount_cents, $count))
+            ->sortBy(fn (InstallmentPlan $plan) => abs($plan->installment_cents - $transaction->amount_cents))
+            ->first();
     }
 }

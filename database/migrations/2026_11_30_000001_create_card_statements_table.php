@@ -17,8 +17,12 @@ return new class extends Migration
             $table->date('due_date');
             $table->bigInteger('paid_cents')->nullable();
             $table->date('paid_on')->nullable();
+            // Set when the invoice is paid in installments: this month pays only the down payment.
+            $table->bigInteger('down_payment_cents')->nullable();
+            $table->unsignedBigInteger('split_plan_id')->nullable();
             $table->timestamps();
 
+            $table->foreign(['split_plan_id', 'account_id'])->references(['id', 'account_id'])->on('installment_plans')->restrictOnDelete();
             $table->foreign(['account_id', 'payment_month'])->references(['account_id', 'payment_month'])->on('payment_months')->restrictOnDelete();
             $table->foreign(['payment_source_id', 'account_id'])->references(['id', 'account_id'])->on('payment_sources')->restrictOnDelete();
             $table->unique(['account_id', 'payment_month', 'payment_source_id']);
@@ -27,6 +31,7 @@ return new class extends Migration
 
         DB::statement('ALTER TABLE card_statements ADD CONSTRAINT card_statements_amount_check CHECK (paid_cents IS NULL OR paid_cents >= 0)');
         DB::statement('ALTER TABLE card_statements ADD CONSTRAINT card_statements_payment_check CHECK ((paid_cents IS NULL) = (paid_on IS NULL))');
+        DB::statement('ALTER TABLE card_statements ADD CONSTRAINT card_statements_split_check CHECK ((down_payment_cents IS NULL) = (split_plan_id IS NULL) AND (down_payment_cents IS NULL OR down_payment_cents >= 0))');
 
         Schema::create('card_transactions', function (Blueprint $table) {
             $table->id();

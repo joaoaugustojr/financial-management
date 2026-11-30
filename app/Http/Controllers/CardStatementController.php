@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Actions\CardStatements\ImportCardStatementAction;
 use App\Actions\CardStatements\ShowStatementImportAction;
+use App\Actions\CardStatements\SplitCardStatementAction;
+use App\Actions\CardStatements\UndoCardStatementSplitAction;
 use App\Actions\Registry\ListFormOptionsAction;
 use App\Data\CardStatements\ImportCardStatementData;
+use App\Data\CardStatements\SplitCardStatementData;
 use App\Data\Months\SettleData;
 use App\Models\CardStatement;
 use App\Models\PaymentMonth;
@@ -36,6 +39,20 @@ class CardStatementController extends Controller
         Inertia::flash('import', $result);
 
         return to_route('card-statements.create', ['month' => $month->getRouteKey(), 'card' => $data->paymentSourceId]);
+    }
+
+    public function split(CardStatement $cardStatement, SplitCardStatementData $data, SplitCardStatementAction $action): RedirectResponse
+    {
+        $action->handle($cardStatement, $data);
+
+        return back();
+    }
+
+    public function unsplit(CardStatement $cardStatement, UndoCardStatementSplitAction $action): RedirectResponse
+    {
+        $action->handle($cardStatement);
+
+        return back();
     }
 
     public function paid(CardStatement $cardStatement, SettleData $data): RedirectResponse

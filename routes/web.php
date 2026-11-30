@@ -52,6 +52,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('imports', 'create')->name('card-statements.create');
         Route::post('months/{month}/card-statements', 'store')->middleware('throttle:10,1')->name('card-statements.store');
         Route::patch('card-statements/{cardStatement}/paid', 'paid')->name('card-statements.paid');
+        Route::post('card-statements/{cardStatement}/split', 'split')->name('card-statements.split');
+        Route::delete('card-statements/{cardStatement}/split', 'unsplit')->name('card-statements.unsplit');
     });
 
     Route::patch('card-transactions/classification', [CardTransactionController::class, 'categorize'])->name('card-transactions.categorize');

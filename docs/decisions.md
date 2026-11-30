@@ -198,6 +198,17 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Desfazer abertura"** apaga os parcelamentos de cartão que ficaram sem nenhuma parcela; reimportar a fatura os cria de novo.
 - **Cadastros → Parcelamentos** mostra os de cartão sem categoria como "Sem categoria".
 
+### Parcelar fatura (2026-11-30)
+
+- **Na fatura do mês,** "Parcelar fatura" pede a entrada, o número de parcelas (1 a 60) e o valor de cada parcela, e mostra antes de confirmar o total pago e o custo (entrada + parcelas − fatura). Só dá para parcelar uma fatura com valor, ainda não paga e ainda não parcelada, com entrada menor que a fatura.
+- **A fatura guarda a entrada e o parcelamento criado** (`down_payment_cents`, `split_plan_id`). Neste mês, a conta da fatura passa a ser a entrada: é o que entra nas despesas, no saldo previsto e no valor sugerido ao pagar ("Marcar entrada paga"). O card mostra a fatura cheia, a entrada e as parcelas, com o selo "Parcelada".
+- **"Parcelado para os próximos meses"** aparece em Despesas com o valor adiado (fatura − entrada), as parcelas, os juros e o botão "Desfazer", que volta a fatura inteira para o mês e apaga o parcelamento.
+- **O parcelamento é de origem "Parcelamento de fatura"**, começa no mês seguinte, fica no mesmo cartão e na subcategoria **"Encargos financeiros → Parcelamento de fatura"**, criadas na primeira vez (ícone "tag"). Não vira conta a pagar: as parcelas chegam dentro das próximas faturas.
+- **Na importação,** uma linha "Parcela k/n" do mesmo cartão, com o mesmo número de parcelas, o mesmo primeiro mês e o valor da parcela (com a mesma tolerância de arredondamento) é ligada a esse parcelamento e categorizada em Encargos financeiros, sem olhar a descrição, que é texto do banco. Isso é conferido antes dos parcelamentos de compra.
+- **Em aberto:** as linhas de juros e IOF do parcelamento ainda chegam como lançamentos comuns, até termos um CSV real de uma fatura parcelada para ver como o Nubank as escreve.
+- **"Desfazer abertura"** do mês apaga também o parcelamento de fatura das faturas daquele mês.
+- **Ainda não incluído:** a soma por categoria com os lançamentos do cartão (próximo item) é que vai mostrar a fatura cheia nas categorias, com a linha "Parcelado" descontando o valor adiado.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
