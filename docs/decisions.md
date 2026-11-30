@@ -256,6 +256,15 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Fatura parcelada por categoria** entra inteira, como nos blocos do mês. Por isso, num mês com fatura parcelada, a soma das categorias passa do total, e a tela avisa.
 - **Gráficos com shadcn-vue chart** (`@unovis/vue` e `@unovis/ts`). O tooltip é montado por nós, sem `componentToString` do kit, que gerava ids diferentes no SSR e no navegador. A paleta vem dos tokens `--chart-1` a `--chart-5` em `brand.css`.
 
+### Comparação com o mês anterior (2026-11-30)
+
+- **Compara o último mês da curva com o mês anterior**, e só quando os dois estão abertos. Se o anterior não foi aberto, o card pede para abri-lo em vez de comparar com zero.
+- **Por categoria:** todas as categorias com gasto em um dos dois meses, na ordem das categorias ("Sem categoria" por último), com barras divergentes (subiu à direita, em vermelho ▲; caiu à esquerda, em azul ▼) e o valor da diferença. Sem diferença, mostra "sem mudança".
+- **"Contas que mais subiram":** as 3 subcategorias com o maior aumento, com a categoria ao lado. Lançamentos sem subcategoria ficam de fora, porque não dizem qual conta subiu.
+- **Mesmos valores da curva:** contas e minha parte do cartão, sem terceiros. A fatura parcelada entra inteira, como nos blocos do mês.
+- O seletor de mês de referência do mockup entra quando houver mais de um card dependendo dele; por enquanto vale o último mês aberto até o mês atual.
+- As cores de subiu e caiu são os tokens `--chart-up` e `--chart-down` em `brand.css`.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

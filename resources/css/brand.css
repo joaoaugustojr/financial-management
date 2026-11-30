@@ -21,6 +21,8 @@
     --color-hero-muted: var(--hero-muted);
     --color-hero-positive: var(--hero-positive);
     --color-hero-negative: var(--hero-negative);
+    --color-chart-up: var(--chart-up);
+    --color-chart-down: var(--chart-down);
 }
 
 :root {
@@ -60,6 +62,8 @@
     --chart-3: #00b894;
     --chart-4: #f2a600;
     --chart-5: #ee7fac;
+    --chart-up: #ec4647;
+    --chart-down: #257de0;
 }
 
 .dark {
@@ -99,6 +103,8 @@
     --chart-3: #00a888;
     --chart-4: #d28e05;
     --chart-5: #e24d8b;
+    --chart-up: #eb6263;
+    --chart-down: #338ced;
 }
 
 /* The mockups set 14px as the app's base size; text without a size class follows it. */

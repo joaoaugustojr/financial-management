@@ -312,6 +312,19 @@ export type SettleData = {
 amountCents: number | null,
 on: string | null,
 };
+export type SpendingChangeData = {
+key: string,
+name: string,
+categoryName: string | null,
+currentCents: number,
+previousCents: number,
+};
+export type SpendingComparisonData = {
+month: string,
+previousMonth: string,
+categories: SpendingChangeData[],
+risingSubcategories: SpendingChangeData[],
+};
 export type SpendingMonthData = {
 month: string,
 incomeCents: number,

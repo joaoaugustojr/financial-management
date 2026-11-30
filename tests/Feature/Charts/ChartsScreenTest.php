@@ -95,5 +95,65 @@ test('another account\'s months never reach the charts', function () {
         ->get(route('charts.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('months', [])
-            ->where('series', []));
+            ->where('series', [])
+            ->where('comparison', null));
+});
+
+test('the latest month is compared with the one before, by category and by subcategory', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    $home = Category::factory()->create([...$this->mine, 'name' => 'Casa', 'position' => 1]);
+    $fun = Category::factory()->create([...$this->mine, 'name' => 'Lazer', 'position' => 2]);
+    $subcategory = fn (Category $category, string $name) => Subcategory::factory()->create(['category_id' => $category->id, 'name' => $name]);
+    $groceries = $subcategory($home, 'Supermercado');
+    $power = $subcategory($home, 'Energia');
+    $water = $subcategory($home, 'Água');
+    $rent = $subcategory($home, 'Aluguel');
+    $restaurants = $subcategory($fun, 'Restaurantes');
+    $bill = fn (Subcategory $subcategory, string $month, int $cents) => Bill::factory()->create([...$this->mine, 'payment_month' => "{$month}-01", 'subcategory_id' => $subcategory->id, 'expected_cents' => $cents]);
+
+    $bill($groceries, '2027-02', 100000);
+    $bill($groceries, '2027-03', 150000);
+    $bill($power, '2027-02', 20000);
+    $bill($power, '2027-03', 30000);
+    $bill($water, '2027-02', 10000);
+    $bill($water, '2027-03', 15000);
+    $bill($rent, '2027-02', 200000);
+    $bill($rent, '2027-03', 201000);
+    $bill($restaurants, '2027-02', 40000);
+    $bill($restaurants, '2027-03', 25000);
+    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 900000, 'subcategory_id' => $restaurants->id, 'reimbursed_by_id' => Person::factory()->create($this->mine)->id]);
+
+    $change = fn (Subcategory|Category $model, string $name, ?string $categoryName, int $now, int $before) => [
+        'key' => ($model instanceof Category ? 'category-' : 'subcategory-').$model->id,
+        'name' => $name,
+        'categoryName' => $categoryName,
+        'currentCents' => $now,
+        'previousCents' => $before,
+    ];
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('comparison.month', '2027-03')
+            ->where('comparison.previousMonth', '2027-02')
+            ->where('comparison.categories', [
+                $change($home, 'Casa', null, 396000, 330000),
+                $change($fun, 'Lazer', null, 25000, 40000),
+            ])
+            ->where('comparison.risingSubcategories', [
+                $change($groceries, 'Supermercado', 'Casa', 150000, 100000),
+                $change($power, 'Energia', 'Casa', 30000, 20000),
+                $change($water, 'Água', 'Casa', 15000, 10000),
+            ]));
+});
+
+test('without the month before open there is no comparison', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-01-01']);
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('comparison', null));
 });

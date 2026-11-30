@@ -2,6 +2,8 @@
 
 namespace App\Actions\Charts;
 
+use App\Data\Charts\SpendingChangeData;
+use App\Data\Charts\SpendingComparisonData;
 use App\Data\Charts\SpendingMonthData;
 use App\Data\Charts\SpendingSeriesData;
 use App\Models\Bill;
@@ -10,6 +12,7 @@ use App\Models\CardTransaction;
 use App\Models\Category;
 use App\Models\Income;
 use App\Models\PaymentMonth;
+use App\Models\Subcategory;
 use App\Support\Months\Month;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -23,10 +26,15 @@ class ShowChartsAction
      */
     private const NAMED_SERIES = 4;
 
+    private const RISING_SUBCATEGORIES = 3;
+
+    private const UNCATEGORIZED = 'uncategorized';
+
     /**
-     * The spending curve over the last six opened months up to the current one.
+     * The spending curve over the last six opened months up to the current one, and the
+     * latest of them against the month before.
      *
-     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>}
+     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null}
      */
     public function handle(CarbonImmutable $today): array
     {
@@ -38,79 +46,105 @@ class ShowChartsAction
             ->reverse()
             ->values();
 
-        $spending = $this->spendingByCategory($months);
-        $series = $this->series($spending);
+        $spending = $this->spendingBySubcategory($months);
+        $subcategories = Subcategory::query()
+            ->whereKey(collect($spending)->flatMap(fn (array $month) => array_keys($month))->unique()->reject(fn (string $key) => $key === self::UNCATEGORIZED)->map(self::id(...)))
+            ->with('category')
+            ->get()
+            ->keyBy(fn (Subcategory $subcategory) => self::subcategoryKey($subcategory->id));
+        $byCategory = array_map(fn (array $month) => $this->byCategory($month, $subcategories), $spending);
+        $categories = $subcategories->pluck('category')->keyBy(fn (Category $category) => self::categoryKey($category->id));
+
+        $series = $this->series($byCategory, $categories);
         $incomes = $this->incomes($months);
         $deferred = CardStatement::deferredCentsByMonth($months);
 
         return [
-            'months' => array_values($months->map(function (CarbonImmutable $month) use ($spending, $series, $incomes, $deferred): SpendingMonthData {
+            'months' => array_values($months->map(function (CarbonImmutable $month) use ($byCategory, $series, $incomes, $deferred): SpendingMonthData {
                 $key = Month::format($month);
-                $categories = $spending[$key] ?? [];
+                $monthCategories = $byCategory[$key] ?? [];
 
                 return new SpendingMonthData(
                     month: $key,
                     incomeCents: $incomes[$key] ?? 0,
-                    expensesCents: array_sum($categories) - ($deferred[$key] ?? 0),
+                    expensesCents: array_sum($monthCategories) - ($deferred[$key] ?? 0),
                     seriesCents: array_map(
-                        fn (array $entry) => array_sum(array_intersect_key($categories, array_flip($entry['categories']))),
+                        fn (array $entry) => array_sum(array_intersect_key($monthCategories, array_flip($entry['categories']))),
                         $series,
                     ),
                 );
             })->all()),
             'series' => array_map(fn (array $entry) => $entry['data'], $series),
+            'comparison' => $this->comparison($months, $spending, $byCategory, $subcategories, $categories),
         ];
     }
 
     /**
-     * Bills and my own card spending (third parties out) per month and category; card
+     * Bills and my own card spending (third parties out) per month and subcategory; card
      * spending without a subcategory goes under the "uncategorized" key.
      *
      * @param  Collection<int, CarbonImmutable>  $months
-     * @return array<string, array<string, int>> month ("2027-01") → category key → cents
+     * @return array<string, array<string, int>> month ("2027-01") → subcategory key → cents
      */
-    private function spendingByCategory(Collection $months): array
+    private function spendingBySubcategory(Collection $months): array
     {
         $bills = Bill::query()
-            ->join('subcategories', 'subcategories.id', '=', 'bills.subcategory_id')
-            ->whereIn('bills.payment_month', $months)
-            ->selectRaw('bills.payment_month, subcategories.category_id, sum(coalesce(bills.paid_cents, bills.expected_cents)) as total_cents')
-            ->groupBy('bills.payment_month', 'subcategories.category_id')
+            ->whereIn('payment_month', $months)
+            ->selectRaw('payment_month, subcategory_id, sum(coalesce(paid_cents, expected_cents)) as total_cents')
+            ->groupBy('payment_month', 'subcategory_id')
             ->get();
 
         $card = CardTransaction::query()
             ->mine()
             ->join('card_statements', 'card_statements.id', '=', 'card_transactions.card_statement_id')
-            ->leftJoin('subcategories', 'subcategories.id', '=', 'card_transactions.subcategory_id')
             ->whereIn('card_statements.payment_month', $months)
-            ->selectRaw('card_statements.payment_month, subcategories.category_id, sum(card_transactions.amount_cents) as total_cents')
-            ->groupBy('card_statements.payment_month', 'subcategories.category_id')
+            ->selectRaw('card_statements.payment_month, card_transactions.subcategory_id, sum(card_transactions.amount_cents) as total_cents')
+            ->groupBy('card_statements.payment_month', 'card_transactions.subcategory_id')
             ->get();
 
         $spending = [];
 
         foreach ([...$bills->all(), ...$card->all()] as $row) {
             $month = Month::format(CarbonImmutable::parse($row->getRawOriginal('payment_month')));
-            $category = self::categoryKey($row->getAttribute('category_id'));
-            $spending[$month][$category] = ($spending[$month][$category] ?? 0) + (int) $row->getAttribute('total_cents');
+            $subcategoryId = $row->getAttribute('subcategory_id');
+            $key = $subcategoryId === null ? self::UNCATEGORIZED : self::subcategoryKey($subcategoryId);
+            $spending[$month][$key] = ($spending[$month][$key] ?? 0) + (int) $row->getAttribute('total_cents');
         }
 
         return $spending;
     }
 
     /**
-     * Categories ordered by what they cost over the window; past the named ones, the rest
-     * share one "Outras" series. Archived categories still count: the history stays right.
-     *
-     * @param  array<string, array<string, int>>  $spending
-     * @return list<array{data: SpendingSeriesData, categories: list<string>}>
+     * @param  array<string, int>  $spending  subcategory key → cents
+     * @param  Collection<string, Subcategory>  $subcategories
+     * @return array<string, int> category key → cents
      */
-    private function series(array $spending): array
+    private function byCategory(array $spending, Collection $subcategories): array
     {
         $totals = [];
 
-        foreach ($spending as $categories) {
-            foreach ($categories as $key => $cents) {
+        foreach ($spending as $key => $cents) {
+            $category = $key === self::UNCATEGORIZED ? self::UNCATEGORIZED : self::categoryKey($subcategories->get($key)->category_id);
+            $totals[$category] = ($totals[$category] ?? 0) + $cents;
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Categories ordered by what they cost over the window; past the named ones, the rest
+     * share one "Outras" series. Archived categories still count: the history stays right.
+     *
+     * @param  array<string, array<string, int>>  $byCategory
+     * @param  Collection<string, Category>  $categories
+     * @return list<array{data: SpendingSeriesData, categories: list<string>}>
+     */
+    private function series(array $byCategory, Collection $categories): array
+    {
+        $totals = [];
+
+        foreach ($byCategory as $month) {
+            foreach ($month as $key => $cents) {
                 $totals[$key] = ($totals[$key] ?? 0) + $cents;
             }
         }
@@ -118,12 +152,9 @@ class ShowChartsAction
         arsort($totals);
         $ranked = array_map(strval(...), array_keys(array_filter($totals)));
         $named = count($ranked) > self::NAMED_SERIES + 1 ? array_slice($ranked, 0, self::NAMED_SERIES) : $ranked;
-        $names = Category::query()
-            ->whereKey(array_filter(array_map(self::categoryId(...), $named)))
-            ->pluck('name', 'id');
 
         $series = array_map(fn (string $key) => [
-            'data' => new SpendingSeriesData($key, $key === 'uncategorized' ? 'Sem categoria' : (string) $names->get(self::categoryId($key))),
+            'data' => new SpendingSeriesData($key, self::categoryName($key, $categories)),
             'categories' => [$key],
         ], $named);
 
@@ -135,6 +166,54 @@ class ShowChartsAction
         }
 
         return $series;
+    }
+
+    /**
+     * Only when the month before the latest one is open too; otherwise there is nothing
+     * real to compare with.
+     *
+     * @param  Collection<int, CarbonImmutable>  $months
+     * @param  array<string, array<string, int>>  $spending
+     * @param  array<string, array<string, int>>  $byCategory
+     * @param  Collection<string, Subcategory>  $subcategories
+     * @param  Collection<string, Category>  $categories
+     */
+    private function comparison(Collection $months, array $spending, array $byCategory, Collection $subcategories, Collection $categories): ?SpendingComparisonData
+    {
+        $current = $months->last();
+        $previous = $current?->subMonthNoOverflow();
+
+        if ($previous === null || ! $months->contains(fn (CarbonImmutable $month) => $month->eq($previous))) {
+            return null;
+        }
+
+        [$month, $previousMonth] = [Month::format($current), Month::format($previous)];
+        $changes = fn (array $now, array $before, callable $describe) => array_map(
+            fn (string $key) => $describe($key, $now[$key] ?? 0, $before[$key] ?? 0),
+            array_values(array_unique([...array_keys($now), ...array_keys($before)])),
+        );
+
+        $categoryChanges = collect($changes(
+            $byCategory[$month] ?? [],
+            $byCategory[$previousMonth] ?? [],
+            fn (string $key, int $now, int $before) => new SpendingChangeData($key, self::categoryName($key, $categories), null, $now, $before),
+        ))->sortBy(fn (SpendingChangeData $change) => [$categories->get($change->key)->position ?? PHP_INT_MAX, $change->key]);
+
+        $risingSubcategories = collect($changes(
+            array_diff_key($spending[$month] ?? [], [self::UNCATEGORIZED => 0]),
+            array_diff_key($spending[$previousMonth] ?? [], [self::UNCATEGORIZED => 0]),
+            fn (string $key, int $now, int $before) => new SpendingChangeData($key, $subcategories->get($key)->name, $subcategories->get($key)->category->name, $now, $before),
+        ))
+            ->filter(fn (SpendingChangeData $change) => $change->currentCents > $change->previousCents)
+            ->sortByDesc(fn (SpendingChangeData $change) => $change->currentCents - $change->previousCents)
+            ->take(self::RISING_SUBCATEGORIES);
+
+        return new SpendingComparisonData(
+            month: $month,
+            previousMonth: $previousMonth,
+            categories: array_values($categoryChanges->all()),
+            risingSubcategories: array_values($risingSubcategories->all()),
+        );
     }
 
     /**
@@ -152,13 +231,26 @@ class ShowChartsAction
             ->all();
     }
 
-    private static function categoryKey(?int $categoryId): string
+    /**
+     * @param  Collection<string, Category>  $categories
+     */
+    private static function categoryName(string $key, Collection $categories): string
     {
-        return $categoryId === null ? 'uncategorized' : "category-{$categoryId}";
+        return $key === self::UNCATEGORIZED ? 'Sem categoria' : $categories->get($key)->name;
     }
 
-    private static function categoryId(string $key): ?int
+    private static function categoryKey(int $id): string
     {
-        return $key === 'uncategorized' ? null : (int) substr($key, strlen('category-'));
+        return "category-{$id}";
+    }
+
+    private static function subcategoryKey(int $id): string
+    {
+        return "subcategory-{$id}";
+    }
+
+    private static function id(string $key): int
+    {
+        return (int) substr($key, strrpos($key, '-') + 1);
     }
 }
