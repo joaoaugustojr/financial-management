@@ -9,10 +9,11 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/initials';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
-import { debtSummary, itemMeta, openCentsOf } from '@/lib/receivables';
+import { debtSummary, isSettled, itemMeta, itemName } from '@/lib/receivables';
 import { cn } from '@/lib/utils';
 import type {
     ReceivableItemData,
@@ -27,18 +28,18 @@ const emit = defineEmits<{ receive: []; editLoan: [loanId: number] }>();
 const isOpen = defineModel<boolean>('open', { required: true });
 
 const items = computed(() =>
-    props.showAll
-        ? props.person.items
-        : props.person.items.filter((item) => item.status !== 'received'),
+    [...props.person.items]
+        .reverse()
+        .filter((item) => props.showAll || !isSettled(item)),
 );
 const openCount = computed(
-    () => props.person.items.filter((item) => openCentsOf(item) > 0).length,
+    () => props.person.items.filter((item) => item.openCents > 0).length,
 );
 
 const shownCents = (item: ReceivableItemData) =>
     item.status === 'received' || item.status === 'expected'
         ? item.amountCents
-        : openCentsOf(item);
+        : item.openCents;
 
 const copySummary = async () => {
     try {
@@ -69,11 +70,15 @@ const copySummary = async () => {
                         "
                         aria-hidden="true"
                     />
-                    <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold ring-1 ring-border"
+                    <Avatar
+                        class="size-10 shrink-0 ring-1 ring-border"
                         aria-hidden="true"
-                        >{{ getInitials(person.name) }}</span
                     >
+                        <AvatarFallback
+                            class="bg-secondary text-sm font-semibold text-foreground"
+                            >{{ getInitials(person.name) }}</AvatarFallback
+                        >
+                    </Avatar>
                     <span class="min-w-0">
                         <span
                             class="block truncate font-semibold tracking-tight"
@@ -111,22 +116,22 @@ const copySummary = async () => {
                         :type="item.loan ? 'button' : undefined"
                         :aria-label="
                             item.loan
-                                ? `Editar empréstimo ${item.name}`
+                                ? `Editar empréstimo ${itemName(item)}`
                                 : undefined
                         "
                         :class="
                             cn(
-                                'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-6 py-3 text-left sm:grid-cols-[minmax(0,1fr)_auto_6rem]',
+                                'flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3 text-left sm:flex-nowrap',
                                 item.loan &&
                                     'hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none',
                             )
                         "
                         @click="item.loan && emit('editLoan', item.loan.id)"
                     >
-                        <span class="min-w-0">
+                        <span class="min-w-0 flex-1">
                             <span class="flex items-center gap-2">
                                 <span class="truncate font-medium">{{
-                                    item.name
+                                    itemName(item)
                                 }}</span>
                                 <span
                                     v-if="item.installment"
@@ -153,9 +158,7 @@ const copySummary = async () => {
                                 {{ formatMoney(item.amountCents) }}</span
                             >
                         </span>
-                        <span
-                            class="col-span-2 sm:col-span-1 sm:justify-self-end"
-                        >
+                        <span class="w-full sm:flex sm:w-24 sm:justify-end">
                             <ReceivableStatusBadge :status="item.status" />
                         </span>
                     </component>

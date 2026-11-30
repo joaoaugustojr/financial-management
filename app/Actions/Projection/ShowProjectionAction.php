@@ -95,14 +95,10 @@ class ShowProjectionAction
     private function plans(): Collection
     {
         return InstallmentPlan::query()
-            ->addSelect(['last_reimbursed_by_id' => CardTransaction::query()
-                ->select('reimbursed_by_id')
-                ->whereColumn('installment_plan_id', 'installment_plans.id')
-                ->orderByDesc('installment_number')
-                ->limit(1)])
+            ->withLatestParcel()
             ->get()
             ->toBase()
-            ->filter(fn (InstallmentPlan $plan) => $plan->getAttribute('last_reimbursed_by_id') === null);
+            ->filter(fn (InstallmentPlan $plan) => $plan->latest_reimbursed_by_id === null);
     }
 
     /**

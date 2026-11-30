@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { Check, X } from '@lucide/vue';
-import { watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useClearErrorsOnChange } from '@/composables/useClearErrorsOnChange';
 
 const props = defineProps<{
     url: string;
@@ -17,10 +17,7 @@ const emit = defineEmits<{ done: [] }>();
 
 const form = useForm({ name: props.initialName ?? '' });
 
-watch(
-    () => form.name,
-    () => form.clearErrors('name'),
-);
+useClearErrorsOnChange(form);
 
 const submit = () => {
     form.submit(props.method, props.url, {

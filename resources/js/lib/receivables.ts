@@ -5,6 +5,7 @@ import {
     monthName,
 } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { plural } from '@/lib/plural';
 import type {
     ReceivableItemData,
     ReceivablePersonData,
@@ -22,10 +23,16 @@ export const receivableStatuses: Record<
     expected: { label: 'Previsto', tone: null },
 };
 
-export const openCentsOf = (item: ReceivableItemData): number =>
-    item.status === 'expected'
-        ? 0
-        : Math.max(0, item.amountCents - item.receivedCents);
+export const isSettled = (item: ReceivableItemData): boolean =>
+    item.status === 'received';
+
+/** "Óculos", "Farmácia" or, for several charges on one invoice, "3 lançamentos no cartão" */
+export const itemName = (item: ReceivableItemData): string =>
+    item.name ??
+    `${plural(item.transactionsCount ?? 0, 'lançamento', 'lançamentos')} no cartão`;
+
+const itemTitle = (item: ReceivableItemData): string =>
+    item.installment ? `${itemName(item)} ${item.installment}` : itemName(item);
 
 /** "Junho 2027 · Nubank · previsto" or "10/03/2027 · combinado para 30/05" */
 export function itemMeta(item: ReceivableItemData): string {
@@ -50,17 +57,12 @@ export function itemMeta(item: ReceivableItemData): string {
 }
 
 /** How a debt is named in a sentence: "maio", "Óculos 1/3", "Empréstimo". */
-function shortLabel(item: ReceivableItemData): string {
-    if (item.installment) {
-        return `${item.name} ${item.installment}`;
-    }
+const shortLabel = (item: ReceivableItemData): string =>
+    item.month && !item.installment ? monthName(item.month) : itemTitle(item);
 
-    return item.month && !item.loan ? monthName(item.month) : item.name;
-}
-
-/** Open debts in the order a repayment pays them: oldest first. */
-const openOldestFirst = (person: ReceivablePersonData) =>
-    [...person.items].reverse().filter((item) => openCentsOf(item) > 0);
+/** Open debts in the order a repayment pays them: the server sends them oldest first. */
+const openItems = (person: ReceivablePersonData) =>
+    person.items.filter((item) => item.openCents > 0);
 
 /**
  * What a repayment of `cents` would pay off, the same way the server spreads it:
@@ -78,12 +80,12 @@ export function repaymentPreview(
     const settled: string[] = [];
     let partial = '';
 
-    for (const item of openOldestFirst(person)) {
+    for (const item of openItems(person)) {
         if (left === 0) {
             break;
         }
 
-        const open = openCentsOf(item);
+        const open = item.openCents;
 
         if (left >= open) {
             settled.push(`${shortLabel(item)} (${formatMoney(open)})`);
@@ -110,14 +112,13 @@ export function repaymentPreview(
 
 /** The text sent to the person, listing what is still open. */
 export function debtSummary(person: ReceivablePersonData): string {
-    const lines = openOldestFirst(person).map((item) => {
-        const open = openCentsOf(item);
+    const lines = openItems(person).map((item) => {
         const partial =
             item.receivedCents > 0
                 ? ` (já recebido ${formatMoney(item.receivedCents)} de ${formatMoney(item.amountCents)})`
                 : '';
 
-        return `• ${item.installment ? `${item.name} ${item.installment}` : item.name} · ${itemMeta(item)}: ${formatMoney(open)}${partial}`;
+        return `• ${itemTitle(item)} · ${itemMeta(item)}: ${formatMoney(item.openCents)}${partial}`;
     });
 
     return [

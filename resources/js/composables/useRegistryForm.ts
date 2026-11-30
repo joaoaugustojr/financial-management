@@ -1,6 +1,7 @@
-import type { FormDataKeys, FormDataType } from '@inertiajs/core';
+import type { FormDataType } from '@inertiajs/core';
 import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
+import { useClearErrorsOnChange } from '@/composables/useClearErrorsOnChange';
 
 /**
  * The editor form of a registry dialog. It reloads only when the selected record
@@ -28,18 +29,7 @@ export function useRegistryForm<
         { immediate: true },
     );
 
-    watch(
-        () => ({ ...form.data() }),
-        (now, before) => {
-            const changed = Object.keys(now).filter(
-                (key) => now[key as keyof TForm] !== before[key as keyof TForm],
-            ) as FormDataKeys<TForm>[];
-
-            if (changed.length > 0) {
-                form.clearErrors(...changed);
-            }
-        },
-    );
+    useClearErrorsOnChange(form);
 
     const submit = () => {
         const current = record();

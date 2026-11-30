@@ -3,23 +3,18 @@
 namespace App\Actions\Receivables;
 
 use App\Data\Receivables\SaveRepaymentData;
-use App\Models\CardTransaction;
-use App\Models\Loan;
 use App\Models\Repayment;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 
 class RegisterRepaymentAction
 {
-    /**
-     * Records money a person paid back. It can't pass what they still owe: their
-     * "reembolsado por" card charges plus their loans, minus what they already paid.
-     */
-    public function handle(SaveRepaymentData $data): Repayment
+    public function __construct(private ListDebtorsAction $debtors) {}
+
+    public function handle(SaveRepaymentData $data, CarbonImmutable $today): Repayment
     {
-        $openCents = (int) CardTransaction::where('reimbursed_by_id', $data->personId)->sum('amount_cents')
-            + (int) Loan::where('person_id', $data->personId)->sum('amount_cents')
-            - (int) Repayment::where('person_id', $data->personId)->sum('amount_cents');
+        $openCents = $this->debtors->handle($today)->firstWhere('id', $data->personId)->openCents ?? 0;
 
         if ($data->amountCents > $openCents) {
             throw ValidationException::withMessages(['amount' => $openCents > 0

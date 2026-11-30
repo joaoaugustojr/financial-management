@@ -247,7 +247,7 @@ cells: ProjectionCellData[],
 };
 export type ReceivableItemData = {
 key: string,
-name: string,
+name: string | null,
 installment: string | null,
 month: string | null,
 cardName: string | null,
@@ -255,6 +255,7 @@ transactionsCount: number | null,
 loan: LoanData | null,
 amountCents: number,
 receivedCents: number,
+openCents: number,
 status: ReceivableStatus,
 };
 export type ReceivablePersonData = {

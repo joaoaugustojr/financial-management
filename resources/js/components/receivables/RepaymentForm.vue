@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { Check, Info } from '@lucide/vue';
-import { computed, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import RepaymentController from '@/actions/App/Http/Controllers/RepaymentController';
 import DatePicker from '@/components/forms/DatePicker.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
@@ -10,6 +10,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useClearErrorsOnChange } from '@/composables/useClearErrorsOnChange';
 import { todayInput } from '@/lib/dates';
 import { inputToCents } from '@/lib/money';
 import { repaymentPreview } from '@/lib/receivables';
@@ -30,23 +31,30 @@ const options = computed(() =>
         .map((person) => ({ value: String(person.id), label: person.name })),
 );
 
-watch(personId, (id) => (form.debtor_id = id === null ? '' : String(id)), {
-    immediate: true,
-});
+const root = ref<HTMLElement | null>(null);
+
+watch(
+    personId,
+    async (id) => {
+        form.debtor_id = id === null ? '' : String(id);
+
+        if (id === null || !root.value) {
+            return;
+        }
+
+        await nextTick();
+        root.value.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        root.value.querySelector<HTMLElement>('#repayment-amount')?.focus();
+    },
+    { immediate: true },
+);
+useClearErrorsOnChange(form);
 watch(
     () => form.debtor_id,
     (id) => {
         personId.value = id ? Number(id) : null;
-        form.clearErrors('debtor_id', 'amount');
+        form.clearErrors('amount');
     },
-);
-watch(
-    () => form.amount,
-    () => form.clearErrors('amount'),
-);
-watch(
-    () => form.received_on,
-    () => form.clearErrors('received_on'),
 );
 
 const person = computed(
@@ -69,7 +77,7 @@ const submit = () =>
 
 <template>
     <section
-        id="repayment-form"
+        ref="root"
         class="rounded-xl border border-border bg-card shadow-sm"
     >
         <div class="px-6 pt-6">

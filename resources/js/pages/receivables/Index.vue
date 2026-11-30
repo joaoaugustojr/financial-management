@@ -8,7 +8,7 @@ import {
     Plus,
     Users,
 } from '@lucide/vue';
-import { computed, nextTick, ref } from 'vue';
+import { computed, ref } from 'vue';
 import IconTile from '@/components/IconTile.vue';
 import DebtorCard from '@/components/receivables/DebtorCard.vue';
 import LoanEditor from '@/components/receivables/LoanEditor.vue';
@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { formatDay, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { isSettled } from '@/lib/receivables';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type {
@@ -45,7 +46,7 @@ const shownDebtors = computed(() =>
     showAll.value
         ? props.debtors
         : props.debtors.filter((person) =>
-              person.items.some((item) => item.status !== 'received'),
+              person.items.some((item) => !isSettled(item)),
           ),
 );
 
@@ -63,13 +64,6 @@ const setOpen = (id: number, open: boolean) => {
 };
 
 const receivingPersonId = ref<number | null>(null);
-const receiveFrom = async (id: number) => {
-    receivingPersonId.value = id;
-    await nextTick();
-    const form = document.getElementById('repayment-form');
-    form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    form?.querySelector<HTMLElement>('#repayment-amount')?.focus();
-};
 
 const loans = computed(() =>
     props.debtors.flatMap((person) =>
@@ -262,7 +256,7 @@ const overdueFoot = computed(() => {
                     :show-all="showAll"
                     :open="!collapsed.has(person.id)"
                     @update:open="setOpen(person.id, $event)"
-                    @receive="receiveFrom(person.id)"
+                    @receive="receivingPersonId = person.id"
                     @edit-loan="loanEditor.openEdit"
                 />
 

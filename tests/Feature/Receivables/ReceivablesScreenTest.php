@@ -83,16 +83,18 @@ test('installments, card months and loans are paid off oldest first', function (
     expect($debtors['Pessoa A']['openCents'])->toBe(21340 + 18000);
     expect($debtors['Pessoa A']['receivedCents'])->toBe(81340);
     expect($lines('Pessoa A'))->toBe([
-        ['Óculos', '3/3', '2027-08-01', 18000, 0, 'expected'],
-        ['Óculos', '2/3', '2027-07-01', 18000, 0, 'expected'],
-        ['Óculos', '1/3', '2027-06-01', 18000, 0, 'pending'],
-        ['Conserto do carro', '10/10', '2027-05-01', 51340, 30000, 'partial'],
         ['Conserto do carro', '9/10', '2027-04-01', 51340, 51340, 'received'],
+        ['Conserto do carro', '10/10', '2027-05-01', 51340, 30000, 'partial'],
+        ['Óculos', '1/3', '2027-06-01', 18000, 0, 'pending'],
+        ['Óculos', '2/3', '2027-07-01', 18000, 0, 'expected'],
+        ['Óculos', '3/3', '2027-08-01', 18000, 0, 'expected'],
     ]);
+    expect(collect($debtors['Pessoa A']['items'])->pluck('openCents')->all())->toBe([0, 21340, 18000, 0, 0]);
     expect($lines('Pessoa B'))->toBe([
+        [null, null, '2027-05-01', 8890, 8890, 'received'],
         ['Farmácia', null, '2027-06-01', 4660, 0, 'pending'],
-        ['2 lançamentos no cartão', null, '2027-05-01', 8890, 8890, 'received'],
     ]);
+    expect($debtors['Pessoa B']['items'][0]['transactionsCount'])->toBe(2);
     expect($lines('Pessoa C'))->toBe([['Empréstimo', null, null, 100000, 40000, 'overdue']]);
     expect($debtors['Pessoa C']['items'][0]['loan']['dueOn'])->toBe('2027-05-30');
 });

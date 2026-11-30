@@ -8,7 +8,8 @@ use Carbon\CarbonImmutable;
 /**
  * Spreads what a person paid back over their debts, oldest first. Repayments point to
  * no debt in particular, so this is recalculated every time and follows any change
- * in the debts (a reimport, a new "reembolsado por", a loan edited).
+ * in the debts (a reimport, a new "reembolsado por", a loan edited). The panel's
+ * preview (`repaymentPreview` in resources/js/lib/receivables.ts) walks the same way.
  */
 final class RepaymentAllocation
 {

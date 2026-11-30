@@ -2,6 +2,7 @@
 import RepaymentController from '@/actions/App/Http/Controllers/RepaymentController';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
 import { formatDay } from '@/lib/dates';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/initials';
 import { formatMoney } from '@/lib/money';
 import type { RepaymentData } from '@/types/generated';
@@ -24,11 +25,17 @@ defineProps<{ repayments: RepaymentData[] }>();
                 class="flex items-center justify-between gap-3 border-b border-border py-2 pr-3 pl-6 last:border-b-0"
             >
                 <span class="flex min-w-0 items-center gap-3">
-                    <span
-                        class="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold ring-1 ring-border"
+                    <Avatar
+                        class="size-8 shrink-0 ring-1 ring-border"
                         aria-hidden="true"
-                        >{{ getInitials(repayment.personName) }}</span
                     >
+                        <AvatarFallback
+                            class="bg-secondary text-xs font-semibold text-foreground"
+                            >{{
+                                getInitials(repayment.personName)
+                            }}</AvatarFallback
+                        >
+                    </Avatar>
                     <span class="min-w-0">
                         <span class="block truncate font-medium">{{
                             repayment.personName

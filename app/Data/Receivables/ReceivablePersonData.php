@@ -7,7 +7,7 @@ use Spatie\LaravelData\Data;
 class ReceivablePersonData extends Data
 {
     /**
-     * @param  list<ReceivableItemData>  $items  newest first
+     * @param  list<ReceivableItemData>  $items  oldest first
      */
     public function __construct(
         public int $id,
