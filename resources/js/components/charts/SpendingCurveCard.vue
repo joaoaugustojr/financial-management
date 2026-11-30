@@ -9,19 +9,18 @@ import {
     VisTooltip,
     VisXYContainer,
 } from '@unovis/vue';
-import { computed, h, ref, render } from 'vue';
-import SpendingTooltip from '@/components/charts/SpendingTooltip.vue';
-import type {
-    SpendingPoint as Point,
-    TooltipContent,
-} from '@/components/charts/SpendingTooltip.vue';
+import { computed, ref } from 'vue';
+import type { TooltipContent } from '@/components/charts/ChartTooltip.vue';
 import { Button } from '@/components/ui/button';
 import { ChartContainer } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { tooltipTemplate } from '@/lib/chartTooltip';
 import { formatMonthTitle, monthName } from '@/lib/dates';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import type { SpendingMonthData, SpendingSeriesData } from '@/types/generated';
+
+type Point = SpendingMonthData & { index: number };
 
 const props = defineProps<{
     months: SpendingMonthData[];
@@ -110,16 +109,8 @@ const categoriesTooltip = (point: Point): TooltipContent => ({
     total: { label: 'Total', cents: categoriesTotal(point) },
 });
 
-const tooltip =
-    (content: (point: Point) => TooltipContent) => (point: Point) => {
-        const element = document.createElement('div');
-        render(h(SpendingTooltip, { payload: point, content }), element);
-
-        return element.innerHTML;
-    };
-
-const totalTemplate = tooltip(totalTooltip);
-const categoriesTemplate = tooltip(categoriesTooltip);
+const totalTemplate = tooltipTemplate(totalTooltip);
+const categoriesTemplate = tooltipTemplate(categoriesTooltip);
 
 const monthTick = (tick: number | Date) => {
     const point = points.value[Number(tick)];

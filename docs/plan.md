@@ -61,7 +61,8 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Comparação com o mês anterior: o que subiu e o que caiu, por categoria e por conta.
 - [x] Contas e lançamentos mais caros do mês.
 - [x] Onde economizar: categorias acima da própria média dos últimos meses (por subcategoria, como no mockup).
-- [ ] Gráfico da projeção: saldo previsto dos próximos 5 meses.
+- [x] Gráfico da projeção: saldo previsto dos próximos 5 meses (na tela de Projeção).
+- [x] Gráficos: seletores de período e mês e linha de destaques do mockup.
 
 ## Fase 4 — A receber
 

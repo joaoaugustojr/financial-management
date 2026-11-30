@@ -98,7 +98,10 @@ test('another account\'s months never reach the charts', function () {
             ->where('series', [])
             ->where('comparison', null)
             ->where('expensiveItems', [])
-            ->where('savings', null));
+            ->where('savings', null)
+            ->where('topCategory', null)
+            ->where('month', null)
+            ->where('openedMonths', []));
 });
 
 test('the latest month is compared with the one before, by category and by subcategory', function () {
@@ -229,4 +232,56 @@ test('with only one opened month there is nothing to save against', function () 
     $this->actingAs($this->user)
         ->get(route('charts.index'))
         ->assertInertia(fn (Assert $page) => $page->where('savings', null));
+});
+
+test('the period and the month come from the query string', function () {
+    foreach (['2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-04'] as $month) {
+        PaymentMonth::factory()->create([...$this->mine, 'payment_month' => "{$month}-01"]);
+    }
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index', ['period' => 3, 'month' => '2026-12']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period', 3)
+            ->where('month', '2026-12')
+            ->where('openedMonths', ['2027-04', '2027-01', '2026-12', '2026-11', '2026-10', '2026-09', '2026-08'])
+            ->where('months', fn ($months) => collect($months)->pluck('month')->all() === ['2026-10', '2026-11', '2026-12'])
+            ->where('comparison.previousMonth', '2026-11')
+            ->where('savings.historyMonthsCount', 3));
+
+    $this->get(route('charts.index', ['month' => '2027-04']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('period', 6)
+            ->where('month', '2027-04'));
+});
+
+test('a month the account has not opened falls back to the latest one up to today', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
+    PaymentMonth::factory()->create(['account_id' => User::factory()->create()->account_id, 'payment_month' => '2027-01-01']);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index', ['month' => '2027-01']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('month', '2027-02')
+            ->where('openedMonths', ['2027-02']));
+});
+
+test('an unknown period or a malformed month is refused', function (array $query, string $field) {
+    $this->actingAs($this->user)
+        ->get(route('charts.index', $query))
+        ->assertSessionHasErrors($field);
+})->with([
+    'period' => [['period' => 5], 'period'],
+    'month' => [['month' => '2027-13'], 'month'],
+]);
+
+test('the highlights name the category that cost the most in the month', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    $category = fn (string $name, int $cents) => Bill::factory()->create([...$this->mine, 'payment_month' => '2027-03-01', 'expected_cents' => $cents, 'subcategory_id' => Subcategory::factory()->create(['category_id' => Category::factory()->create([...$this->mine, 'name' => $name])->id])->id]);
+    $category('Casa', 300000);
+    $category('Lazer', 50000);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('topCategory', ['name' => 'Casa', 'cents' => 300000]));
 });

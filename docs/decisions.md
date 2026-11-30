@@ -279,6 +279,20 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Entra quem gastou mais que a própria média**, ordenado pelo valor acima dela, até 5 contas. "Economize" é a diferença para a média. Lançamentos sem subcategoria ficam de fora.
 - Mesmos valores da curva: contas e minha parte do cartão, sem terceiros.
 
+### Período, mês de referência e destaques nos gráficos (2026-11-30)
+
+- **Substitui o "seletor entra depois" da comparação:** a página tem os seletores do mockup. **Período** de 3, 6 ou 12 meses (padrão 6) e **mês** entre os meses abertos (padrão: o último aberto até hoje). Os dois ficam na URL (`/charts?period=12&month=2026-10`), então dá para voltar ou compartilhar a visão.
+- **O mês escolhido manda em tudo:** a curva termina nele, e a comparação, as contas mais caras e "onde economizar" olham para ele. Pode ser um mês aberto no futuro, se escolhido.
+- **"Onde economizar" usa sempre os 3 meses antes do mês escolhido**, qualquer que seja o período da curva.
+- **Mês não aberto pela conta** volta para o padrão; período fora da lista ou mês mal escrito é recusado na validação.
+- **Destaques (os 4 cards do topo do mockup):** gasto do mês com a variação em relação ao mês anterior (só se ele estiver aberto; caiu em verde, subiu em vermelho), média do período, maior categoria com a fatia nos gastos do mês, e economia possível = soma do "economize" de "onde economizar".
+
+### Gráfico da projeção (2026-11-30)
+
+- **Fica na tela de Projeção**, entre o alerta e as parcelas que terminam, e não na página de gráficos: usa os mesmos números da projeção e fica ao lado deles. Os mockups não tinham esse gráfico.
+- **Barras com o saldo de cada mês** (verde quando sobra, vermelho quando falta) e **linha com o saldo acumulado**, no mesmo eixo (dinheiro), com o rótulo só no último acumulado.
+- **A visão em tabela é a própria tabela mês a mês** da tela, que já traz saldo do mês e acumulado; o gráfico não repete a tabela.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

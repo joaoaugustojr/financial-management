@@ -2,6 +2,7 @@
 
 namespace App\Actions\Charts;
 
+use App\Data\Charts\ChartsFilterData;
 use App\Data\Charts\ExpensiveItemData;
 use App\Data\Charts\SavingData;
 use App\Data\Charts\SavingsData;
@@ -9,6 +10,7 @@ use App\Data\Charts\SpendingChangeData;
 use App\Data\Charts\SpendingComparisonData;
 use App\Data\Charts\SpendingMonthData;
 use App\Data\Charts\SpendingSeriesData;
+use App\Data\Charts\TopCategoryData;
 use App\Models\Bill;
 use App\Models\CardStatement;
 use App\Models\CardTransaction;
@@ -22,8 +24,6 @@ use Illuminate\Support\Collection;
 
 class ShowChartsAction
 {
-    private const MONTHS = 6;
-
     /**
      * The chart palette has five colors: the biggest categories get four, the rest share "Outras".
      */
@@ -40,23 +40,27 @@ class ShowChartsAction
     private const UNCATEGORIZED = 'uncategorized';
 
     /**
-     * The spending curve over the last six opened months up to the current one, the latest
-     * of them against the month before, its most expensive bills and card charges, and where
-     * it went over its own recent average.
+     * The spending curve over the chosen number of opened months up to the selected one
+     * (by default the latest opened up to today), that month against the month before, its
+     * most expensive bills and card charges, and where it went over its own recent average.
      *
-     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null, expensiveItems: list<ExpensiveItemData>, savings: SavingsData|null}
+     * @return array{period: int, month: string|null, openedMonths: list<string>, months: list<SpendingMonthData>, series: list<SpendingSeriesData>, topCategory: TopCategoryData|null, comparison: SpendingComparisonData|null, expensiveItems: list<ExpensiveItemData>, savings: SavingsData|null}
      */
-    public function handle(CarbonImmutable $today): array
+    public function handle(ChartsFilterData $filter, CarbonImmutable $today): array
     {
-        $months = PaymentMonth::query()
-            ->where('payment_month', '<=', $today->startOfMonth())
-            ->orderByDesc('payment_month')
-            ->limit(self::MONTHS)
-            ->pluck('payment_month')
+        $opened = PaymentMonth::query()->orderByDesc('payment_month')->pluck('payment_month');
+        $selected = $opened->first(fn (CarbonImmutable $month) => $filter->month !== null && $month->eq($filter->month))
+            ?? $opened->first(fn (CarbonImmutable $month) => $month->lte($today->startOfMonth()));
+
+        // The cards also need the three months before the selected one, whatever the period.
+        $loaded = $selected === null ? collect() : $opened
+            ->filter(fn (CarbonImmutable $month) => $month->lte($selected))
+            ->take(max($filter->period, self::HISTORY_MONTHS + 1))
             ->reverse()
             ->values();
+        $months = $loaded->take(-$filter->period)->values();
 
-        $spending = $this->spendingBySubcategory($months);
+        $spending = $this->spendingBySubcategory($loaded);
         $subcategories = Subcategory::query()
             ->whereKey(collect($spending)->flatMap(fn (array $month) => array_keys($month))->unique()->reject(fn (string $key) => $key === self::UNCATEGORIZED)->map(self::id(...)))
             ->with('category')
@@ -65,11 +69,14 @@ class ShowChartsAction
         $byCategory = array_map(fn (array $month) => $this->byCategory($month, $subcategories), $spending);
         $categories = $subcategories->pluck('category')->keyBy(fn (Category $category) => self::categoryKey($category->id));
 
-        $series = $this->series($byCategory, $categories);
+        $series = $this->series(array_intersect_key($byCategory, array_flip($months->map(Month::format(...))->all())), $categories);
         $incomes = $this->incomes($months);
         $deferred = CardStatement::deferredCentsByMonth($months);
 
         return [
+            'period' => $filter->period,
+            'month' => $selected === null ? null : Month::format($selected),
+            'openedMonths' => array_values($opened->map(Month::format(...))->all()),
             'months' => array_values($months->map(function (CarbonImmutable $month) use ($byCategory, $series, $incomes, $deferred): SpendingMonthData {
                 $key = Month::format($month);
                 $monthCategories = $byCategory[$key] ?? [];
@@ -85,9 +92,10 @@ class ShowChartsAction
                 );
             })->all()),
             'series' => array_map(fn (array $entry) => $entry['data'], $series),
-            'comparison' => $this->comparison($months, $spending, $byCategory, $subcategories, $categories),
+            'topCategory' => $selected === null ? null : $this->topCategory($byCategory[Month::format($selected)] ?? [], $categories),
+            'comparison' => $this->comparison($loaded, $spending, $byCategory, $subcategories, $categories),
             'expensiveItems' => $months->isEmpty() ? [] : $this->expensiveItems($months->last()),
-            'savings' => $this->savings($months, $spending, $subcategories),
+            'savings' => $this->savings($loaded, $spending, $subcategories),
         ];
     }
 
@@ -178,6 +186,18 @@ class ShowChartsAction
         }
 
         return $series;
+    }
+
+    /**
+     * @param  array<string, int>  $spending  category key → cents
+     * @param  Collection<string, Category>  $categories
+     */
+    private function topCategory(array $spending, Collection $categories): ?TopCategoryData
+    {
+        arsort($spending);
+        $key = array_key_first(array_filter($spending));
+
+        return $key === null ? null : new TopCategoryData(self::categoryName((string) $key, $categories), $spending[$key]);
     }
 
     /**

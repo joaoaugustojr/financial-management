@@ -4,6 +4,7 @@ import { TrendingUp } from '@lucide/vue';
 import { ref } from 'vue';
 import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
+import ProjectionChart from '@/components/projection/ProjectionChart.vue';
 import ProjectionTable from '@/components/projection/ProjectionTable.vue';
 import ShortfallAlert from '@/components/projection/ShortfallAlert.vue';
 import { Label } from '@/components/ui/label';
@@ -109,6 +110,8 @@ const monthNote = (month: ProjectionMonthData) => {
         </section>
 
         <ShortfallAlert :months="months" />
+
+        <ProjectionChart :months="months" />
 
         <section
             v-if="endingInstallments.length > 0"

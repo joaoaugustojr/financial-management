@@ -1,13 +1,10 @@
 <script lang="ts">
-import type { SpendingMonthData } from '@/types/generated';
-
-export type SpendingPoint = SpendingMonthData & { index: number };
-
 export type TooltipLine = {
     label: string;
     cents: number;
     color?: string;
     dashed?: boolean;
+    signed?: boolean;
 };
 
 export type TooltipContent = {
@@ -17,14 +14,14 @@ export type TooltipContent = {
 };
 </script>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 import { computed } from 'vue';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
 const props = defineProps<{
-    payload?: SpendingPoint;
-    content: (point: SpendingPoint) => TooltipContent;
+    payload?: T;
+    content: (datum: T) => TooltipContent;
 }>();
 
 const tooltip = computed(() =>
@@ -62,7 +59,9 @@ const tooltip = computed(() =>
                 {{ line.label }}
             </span>
             <span class="font-medium tabular-nums">{{
-                formatMoney(line.cents)
+                line.signed
+                    ? formatSignedMoney(line.cents)
+                    : formatMoney(line.cents)
             }}</span>
         </div>
         <div class="flex justify-between gap-4 border-t border-border pt-1.5">

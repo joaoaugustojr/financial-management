@@ -67,6 +67,10 @@ archived: boolean,
 subcategories: SubcategoryData[],
 };
 export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift' | 'tag';
+export type ChartsFilterData = {
+period: number,
+month: string | null,
+};
 export type ClassificationData = {
 subcategoryId: number,
 subcategoryName: string,
@@ -368,6 +372,10 @@ export type ThirdPartyShareData = {
 personName: string,
 totalCents: number,
 transactionsCount: number,
+};
+export type TopCategoryData = {
+name: string,
+cents: number,
 };
 export type TransactionGroupData = {
 key: string,
