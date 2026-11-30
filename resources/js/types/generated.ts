@@ -182,6 +182,14 @@ to: number | null,
 },
 };
 export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
+export type LoanData = {
+id: number,
+personId: number,
+description: string,
+amountCents: number,
+lentOn: string,
+dueOn: string | null,
+};
 export type MonthSummaryData = {
 incomeCents: number,
 receivedCents: number,
@@ -237,6 +245,35 @@ name: string,
 personName: string | null,
 cells: ProjectionCellData[],
 };
+export type ReceivableItemData = {
+key: string,
+name: string,
+installment: string | null,
+month: string | null,
+cardName: string | null,
+transactionsCount: number | null,
+loan: LoanData | null,
+amountCents: number,
+receivedCents: number,
+status: ReceivableStatus,
+};
+export type ReceivablePersonData = {
+id: number,
+name: string,
+openCents: number,
+receivedCents: number,
+items: ReceivableItemData[],
+};
+export type ReceivableStatus = 'received' | 'partial' | 'pending' | 'overdue' | 'expected';
+export type ReceivablesSummaryData = {
+month: string,
+openCents: number,
+debtorsCount: number,
+overdueCents: number,
+receivedThisMonthCents: number,
+repaymentsThisMonthCount: number,
+onCardsThisMonthCents: number,
+};
 export type RecurringBillData = {
 id: number,
 name: string,
@@ -258,6 +295,12 @@ isActive: boolean,
 };
 export type ReorderData = {
 ids: number[],
+};
+export type RepaymentData = {
+id: number,
+personName: string,
+amountCents: number,
+receivedOn: string,
 };
 export type SaveBillData = {
 name: string,

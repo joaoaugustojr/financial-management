@@ -14,6 +14,7 @@ use App\Http\Controllers\MonthController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\ProjectionController;
+use App\Http\Controllers\ReceivablesController;
 use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\RepaymentController;
@@ -74,6 +75,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('projection', [ProjectionController::class, 'index'])->name('projection.index');
     Route::get('charts', [ChartsController::class, 'index'])->name('charts.index');
+    Route::get('receivables', [ReceivablesController::class, 'index'])->name('receivables.index');
 
     Route::patch('card-transactions/classification', [CardTransactionController::class, 'categorize'])->name('card-transactions.categorize');
 

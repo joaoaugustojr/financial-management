@@ -7,12 +7,14 @@ import {
     SlidersHorizontal,
     TrendingUp,
     Upload,
+    Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import ChartsController from '@/actions/App/Http/Controllers/ChartsController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import ProjectionController from '@/actions/App/Http/Controllers/ProjectionController';
+import ReceivablesController from '@/actions/App/Http/Controllers/ReceivablesController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import AppLogo from '@/components/AppLogo.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -62,6 +64,11 @@ const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
         title: 'Gráficos',
         href: ChartsController.index(),
         icon: ChartColumn,
+    },
+    {
+        title: 'A receber',
+        href: ReceivablesController.index(),
+        icon: Users,
     },
     {
         title: 'Cadastros',

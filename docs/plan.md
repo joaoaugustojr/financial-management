@@ -67,7 +67,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 ## Fase 4 — A receber
 
 - [x] A receber gerado pela soma dos lançamentos "reembolsado por" de cada pessoa no mês, mais empréstimos manuais. O reembolso recebido entra no saldo realizado. Previsto, recebido e pagamentos parciais. (Rotas e regras, e o card "A receber neste mês"; o abatimento do mais antigo com os status Parcial/Vencido/Previsto entra com o painel.)
-- [ ] Painel "A receber": saldo em aberto por pessoa, somando os meses.
+- [x] Painel "A receber": saldo em aberto por pessoa, somando os meses.
 
 ## Fase 5 — Outros bancos
 

@@ -302,6 +302,17 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Saldo realizado do mês:** entra o que as pessoas devolveram com data dentro do mês e sai o que eu emprestei com data dentro do mês. Realizado = recebido + devolvido − pago − emprestado. O saldo previsto não muda.
 - **Card "A receber neste mês"** na tela do mês: o que cada pessoa pôs nas faturas daquele mês, somando os cartões.
 
+### Painel "A receber" (2026-11-30)
+
+- **Rota `/receivables`, item "A receber" no menu.** Uma seção por pessoa, somando todos os meses: em aberto, recebido e os itens de cada uma, do mais novo para o mais antigo. O filtro "Em aberto" esconde o que já foi recebido; "Tudo" mostra também.
+- **Itens:** uma linha por fatura com os lançamentos avulsos da pessoa ("2 lançamentos no cartão", ou a descrição quando é um só), uma linha por parcela ("Óculos 1/3") e uma por empréstimo. Clicar no empréstimo abre a edição.
+- **Abatimento do mais antigo, calculado na hora** (`RepaymentAllocation`): a ordem é o vencimento da fatura (cartão) ou a data do empréstimo. Um mês com saldo negativo (estorno) vira crédito para os outros itens. Status: **Recebido**, **Parcial**, **Pendente** e **Vencido** (empréstimo com data combinada passada e saldo em aberto, mesmo parcial).
+- **Previsto:** as parcelas que ainda vão chegar de um parcelamento de cartão cuja última parcela importada tem "reembolsado por". Não entram no "em aberto" nem recebem abatimento.
+- **Resumo no topo:** em aberto (e quantas pessoas devem), recebido no mês corrente, vencido e o que os terceiros puseram nas faturas do mês corrente.
+- **Registrar recebimento:** pessoa, valor e data, com o aviso do que será quitado antes de confirmar ("Quita maio (R$ 213,40) e abate R$ 86,60 de junho. Restam R$ 93,40."). O botão do card da pessoa já a escolhe no formulário. Os 5 recebimentos mais recentes aparecem ao lado, com "Excluir" (com confirmação) para corrigir um engano.
+- **Sem forma de pagamento no recebimento** (o mockup mostrava "PIX"): fica como decidido em 2026-11-26, só valor e data.
+- **"Copiar resumo"** copia um texto com cada item em aberto e o total, para mandar por mensagem.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
