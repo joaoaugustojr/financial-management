@@ -153,7 +153,7 @@ O que hoje está escrito dentro do texto da linha vira campo.
 
 - **A produção local** (imagem, compose com o agendador, backup e a conferência com a planilha) **sai da fase 1 e vira a fase 6**, depois de todas as outras. O sistema só passa a guardar dados reais quando estiver completo (cartão, projeção, gráficos, a receber e outros bancos).
 - **Substitui "começa do zero em janeiro de 2027":** o começo passa a ser o mês corrente quando a fase 6 terminar. Até lá, a planilha continua sendo usada.
-- **Consequência:** migrations e seeders continuam editados no lugar (`migrate:fresh --seed`) até a primeira subida da produção.
+- **Consequência:** migrations e seeders continuam editados no lugar (`migrate:fresh --seed`) até a primeira subida da produção. A primeira subida foi em 2026-11-30: daí em diante, só migrations novas.
 
 ### Sobras do starter kit removidas (2026-11-28)
 
@@ -325,6 +325,8 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Pasta de produção** (fora do repositório): `.env` real (modelo em `deploy/.env.example`) e `compose.override.yaml` (modelo em `deploy/compose.override.example.yaml`, porta só em `127.0.0.1`). O `.env` define `COMPOSE_FILE` com o override **primeiro**, para os caminhos relativos saírem da pasta de produção; assim basta `docker compose up -d` lá dentro.
 - **Usuário inicial:** `docker compose exec app php artisan db:seed --force` uma vez, na primeira subida. O seeder não roda sozinho a cada subida, para que trocar o e-mail no `.env` não crie outra conta.
 - **Logs** vão para `docker compose logs` (`LOG_CHANNEL=stderr`).
+- **Deploy:** `deploy/deploy.sh <pasta-de-backup>`, rodado da pasta de produção: gera a imagem com a tag da data e hora, faz o backup, troca o `APP_IMAGE_TAG` no `.env` e sobe de novo (as migrations rodam na subida). Voltar atrás: a tag anterior no `.env` e `docker compose up -d`. A imagem é gerada da pasta do repositório como ela estiver, então o deploy vem depois do commit.
+- **Migrations só novas a partir da primeira subida da produção (2026-11-30):** encerra o "migrations e seeders editados no lugar" da decisão "Produção local só no fim". Toda mudança no banco é uma migration nova, porque a produção nunca roda `migrate:fresh`.
 - **Backup:** `deploy/backup.sh <pasta>`, rodado da pasta de produção: `pg_dump -Fc` num arquivo temporário, que só vira backup se o dump terminar; mantém os 30 mais novos. A cópia do `.env` de produção fica junto dos backups, porque o `APP_KEY` é necessário para os segredos de 2FA.
 
 ### Status e cores

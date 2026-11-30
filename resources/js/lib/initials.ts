@@ -7,7 +7,12 @@ export function getInitials(fullName?: string): string {
         return '';
     }
 
-    const names = fullName.trim().split(/\s+/u).filter(Boolean);
+    // A note in parentheses ("Aline Prata (Esposa)") is not part of the name.
+    const names = fullName
+        .replace(/\([^)]*\)?/gu, ' ')
+        .trim()
+        .split(/\s+/u)
+        .filter(Boolean);
 
     if (names.length === 0) {
         return '';
