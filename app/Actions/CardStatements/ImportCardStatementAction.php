@@ -17,13 +17,17 @@ use InvalidArgumentException;
 
 class ImportCardStatementAction
 {
-    public function __construct(private NubankStatementParser $parser) {}
+    public function __construct(
+        private NubankStatementParser $parser,
+        private AttachCardInstallmentAction $attachInstallment,
+    ) {}
 
     /**
      * Adds the file's transactions to the card's invoice of the month, creating the
      * invoice on the first import. Rows already imported are skipped, so the same
      * file (or a fuller export of it) can be sent again and never overwrites a
-     * categorization. New rows whose description has a link arrive categorized.
+     * categorization. New rows whose description has a link arrive categorized, and
+     * installment lines are tied to their card installment plan.
      *
      * @return array{imported: int, linked: int, duplicates: int}
      */
@@ -63,8 +67,13 @@ class ImportCardStatementAction
                     'is_from_link' => $link !== null,
                 ]);
 
-                $imported += (int) $transaction->wasRecentlyCreated;
-                $linked += (int) ($transaction->wasRecentlyCreated && $link !== null);
+                if (! $transaction->wasRecentlyCreated) {
+                    continue;
+                }
+
+                $this->attachInstallment->handle($transaction, $statement);
+                $imported++;
+                $linked += (int) $transaction->is_from_link;
             }
 
             return ['imported' => $imported, 'linked' => $linked, 'duplicates' => count($lines) - $imported];

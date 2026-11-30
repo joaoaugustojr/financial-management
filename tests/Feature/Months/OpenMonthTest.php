@@ -99,7 +99,7 @@ test('installments are copied from the first to the last parcel, across the year
 ]);
 
 test('card and invoice-split installments do not become bills', function (InstallmentOrigin $origin) {
-    InstallmentPlan::factory()->create([...$this->mine, 'origin' => $origin, 'first_month' => '2027-01-01']);
+    InstallmentPlan::factory()->card()->create([...$this->mine, 'origin' => $origin, 'first_month' => '2027-01-01']);
 
     openMonth('2027-01');
 

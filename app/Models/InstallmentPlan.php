@@ -11,6 +11,7 @@ use Database\Factories\InstallmentPlanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property int $installments_count
  * @property CarbonImmutable $first_month
  * @property int|null $due_day
+ * @property string|null $description_key
+ * @property int|null $subcategory_id null only on card plans not categorized yet
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -37,6 +40,16 @@ class InstallmentPlan extends Model
     public function schedule(): InstallmentSchedule
     {
         return new InstallmentSchedule($this->first_month, $this->installments_count);
+    }
+
+    /**
+     * The invoice lines of a card plan, one per parcel imported.
+     *
+     * @return HasMany<CardTransaction, $this>
+     */
+    public function cardTransactions(): HasMany
+    {
+        return $this->hasMany(CardTransaction::class);
     }
 
     /**

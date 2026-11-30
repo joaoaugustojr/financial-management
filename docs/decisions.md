@@ -189,6 +189,15 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Teclado:** ↑/↓ movem entre os grupos, Espaço seleciona, Enter abre a subcategoria, P "para quem" e R "reembolsado por". Escolher a subcategoria leva o foco ao próximo grupo sem subcategoria. Com grupos selecionados, a escolha vale para todos eles (também pela barra "Aplicar aos selecionados").
 - **Criar sem sair da tela:** "Criar subcategoria 'X'" pede a categoria, que pode ser uma existente ou "Nova categoria…". "Criar pessoa 'X'" existe nos dois campos de pessoa. A categoria criada assim recebe o ícone **"tag" (Outros)**, novo na lista de ícones, e pode ser trocada em Cadastros.
 
+### Parcelamento de cartão (2026-11-30)
+
+- **Criado sozinho na importação** quando a linha traz ` - Parcela k/n`. O primeiro mês é o mês de pagamento da fatura menos k − 1 meses, então um parcelamento visto pela primeira vez em 2/5 começa um mês antes e importar faturas fora de ordem funciona.
+- **Ligação nas importações seguintes:** mesma chave de descrição, mesmo cartão, mesmo número de parcelas, mesmo primeiro mês e **valor com diferença menor que 1 centavo por parcela** (o banco arredonda: 101,47 na 1ª e 101,45 nas outras). Entre os candidatos, vale o de valor mais próximo, e um parcelamento recebe no máximo uma parcela por fatura. Isso separa duas compras diferentes na mesma loja com a mesma parcela, e duas compras iguais viram dois parcelamentos. Substitui a regra "descrição normalizada + `k/n` + cartão" de 2026-11-26. Conferido nas faturas reais: outubro gera 13 parcelamentos e, em novembro, 9 parcelas se ligam a eles e 5 compras são novas, sem nenhuma ambiguidade.
+- **Sem conta a pagar própria** (já era assim ao abrir o mês). Estornos com "Parcela k/n" e mais de 600 parcelas não geram parcelamento.
+- **Classificação:** o parcelamento nasce com a subcategoria e a pessoa do lançamento (pode nascer **sem subcategoria**; só o manual exige). Categorizar a parcela na tela de importação atualiza a subcategoria e a pessoa do parcelamento. A parcela seguinte de um parcelamento conhecido copia a classificação da parcela anterior, inclusive "reembolsado por", em vez do vínculo da loja, porque uma loja pode ter vários parcelamentos ao mesmo tempo, cada um categorizado de um jeito.
+- **"Desfazer abertura"** apaga os parcelamentos de cartão que ficaram sem nenhuma parcela; reimportar a fatura os cria de novo.
+- **Cadastros → Parcelamentos** mostra os de cartão sem categoria como "Sem categoria".
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

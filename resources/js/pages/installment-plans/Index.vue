@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Pencil, Plus } from '@lucide/vue';
+import { CircleDashed, Pencil, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import InstallmentPlanEditor from '@/components/installment-plans/InstallmentPlanEditor.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
@@ -118,7 +118,11 @@ const progress = (plan: InstallmentPlanData) =>
                 :selected="isEditing(plan.id)"
             >
                 <IconTile
-                    :icon="categoryIcon(plan.classification.categoryIcon)"
+                    :icon="
+                        plan.classification
+                            ? categoryIcon(plan.classification.categoryIcon)
+                            : CircleDashed
+                    "
                 />
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 font-medium">
@@ -132,7 +136,10 @@ const progress = (plan: InstallmentPlanData) =>
                             >{{ originLabel[plan.origin] }}</Badge
                         >
                     </div>
-                    <div class="text-sm text-muted-foreground">
+                    <div
+                        v-if="plan.classification"
+                        class="text-sm text-muted-foreground"
+                    >
                         {{ plan.classification.categoryName }} ·
                         {{ plan.classification.subcategoryName }} ·
                         {{ plan.classification.paymentSourceName
@@ -140,6 +147,9 @@ const progress = (plan: InstallmentPlanData) =>
                             · para
                             {{ plan.classification.personName }}</template
                         >
+                    </div>
+                    <div v-else class="text-sm text-pending">
+                        Sem categoria · categorize na importação
                     </div>
                 </div>
                 <div class="flex w-48 items-center gap-2">

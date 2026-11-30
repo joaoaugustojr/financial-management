@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $installments_count
  * @property int $occurrence
  * @property bool $is_from_link
+ * @property int|null $installment_plan_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -43,6 +44,14 @@ class CardTransaction extends Model
     public function statement(): BelongsTo
     {
         return $this->belongsTo(CardStatement::class, 'card_statement_id');
+    }
+
+    /**
+     * @return BelongsTo<InstallmentPlan, $this>
+     */
+    public function installmentPlan(): BelongsTo
+    {
+        return $this->belongsTo(InstallmentPlan::class);
     }
 
     /**

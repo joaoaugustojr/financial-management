@@ -87,7 +87,7 @@ export type InstallmentPlanData = {
 id: number,
 origin: InstallmentOrigin,
 name: string,
-classification: ClassificationData,
+classification: ClassificationData | null,
 installmentCents: number,
 installmentsCount: number,
 dueCount: number,

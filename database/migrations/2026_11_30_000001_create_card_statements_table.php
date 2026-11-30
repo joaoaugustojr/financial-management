@@ -43,6 +43,7 @@ return new class extends Migration
             $table->unsignedBigInteger('subcategory_id')->nullable();
             $table->unsignedBigInteger('person_id')->nullable();
             $table->unsignedBigInteger('reimbursed_by_id')->nullable();
+            $table->unsignedBigInteger('installment_plan_id')->nullable();
             // Set when the import categorized it from a remembered link, not by hand.
             $table->boolean('is_from_link')->default(false);
             $table->timestamps();
@@ -56,6 +57,7 @@ return new class extends Migration
 
         DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_installment_check CHECK (installment_number IS NULL AND installments_count IS NULL OR installment_number BETWEEN 1 AND installments_count)');
         DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_occurrence_check CHECK (occurrence >= 1)');
+        DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_installment_plan_foreign FOREIGN KEY (installment_plan_id, account_id) REFERENCES installment_plans (id, account_id) ON DELETE SET NULL (installment_plan_id)');
         DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_link_check CHECK (NOT is_from_link OR subcategory_id IS NOT NULL)');
     }
 

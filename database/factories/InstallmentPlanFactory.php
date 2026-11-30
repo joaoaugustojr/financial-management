@@ -31,4 +31,16 @@ class InstallmentPlanFactory extends Factory
             'due_day' => 12,
         ];
     }
+
+    /**
+     * A plan detected on a card invoice: matched by its description key, no due day of its own.
+     */
+    public function card(?string $descriptionKey = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'origin' => InstallmentOrigin::Card,
+            'description_key' => $descriptionKey ?? mb_strtolower($attributes['name']),
+            'due_day' => null,
+        ]);
+    }
 }

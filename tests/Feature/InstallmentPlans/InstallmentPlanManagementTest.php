@@ -89,12 +89,11 @@ test('manual plans are edited and deleted, never across accounts', function () {
 });
 
 test('card plans cannot be edited or deleted from the registry', function () {
-    $plan = InstallmentPlan::factory()->create([
+    $plan = InstallmentPlan::factory()->card()->create([
         'account_id' => $this->user->account_id,
         'subcategory_id' => $this->subcategory->id,
         'payment_source_id' => $this->source->id,
     ]);
-    $plan->forceFill(['origin' => InstallmentOrigin::Card, 'due_day' => null])->save();
 
     $this->actingAs($this->user)
         ->patch(route('installment-plans.update', $plan), $this->payload)
