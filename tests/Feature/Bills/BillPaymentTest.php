@@ -10,13 +10,13 @@ beforeEach(function () {
 
 test('a bill is marked as paid with the real amount and date, and back to unpaid', function () {
     $this->actingAs($this->user)
-        ->patch(route('bills.paid', $this->bill), ['paid' => '1.234,56', 'paid_on' => '2027-01-09'])
+        ->patch(route('bills.paid', $this->bill), ['amount' => '1.234,56', 'date' => '2027-01-09'])
         ->assertSessionHasNoErrors();
     $this->bill->refresh();
     expect($this->bill->paid_cents)->toBe(123456);
     expect($this->bill->paid_on->toDateString())->toBe('2027-01-09');
 
-    $this->patch(route('bills.paid', $this->bill), ['paid' => null, 'paid_on' => null])
+    $this->patch(route('bills.paid', $this->bill), ['amount' => null, 'date' => null])
         ->assertSessionHasNoErrors();
     $this->bill->refresh();
     expect($this->bill->paid_cents)->toBeNull();
@@ -30,15 +30,15 @@ test('paying needs both the amount and the date', function (array $payload, stri
 
     expect($this->bill->refresh()->paid_on)->toBeNull();
 })->with([
-    'amount without date' => [['paid' => '100,00', 'paid_on' => null], 'paid_on'],
-    'date without amount' => [['paid' => null, 'paid_on' => '2027-01-09'], 'paid'],
-    'bad money' => [['paid' => '100.00', 'paid_on' => '2027-01-09'], 'paid'],
-    'nothing sent' => [[], 'paid'],
-    'bad date' => [['paid' => '100,00', 'paid_on' => '09/01/2027'], 'paid_on'],
+    'amount without date' => [['amount' => '100,00', 'date' => null], 'date'],
+    'date without amount' => [['amount' => null, 'date' => '2027-01-09'], 'amount'],
+    'bad money' => [['amount' => '100.00', 'date' => '2027-01-09'], 'amount'],
+    'nothing sent' => [[], 'amount'],
+    'bad date' => [['amount' => '100,00', 'date' => '09/01/2027'], 'date'],
 ]);
 
 test('guests are sent to login', function () {
-    $this->patch(route('bills.paid', $this->bill), ['paid' => '1,00', 'paid_on' => '2027-01-09'])
+    $this->patch(route('bills.paid', $this->bill), ['amount' => '1,00', 'date' => '2027-01-09'])
         ->assertRedirect(route('login'));
 
     expect($this->bill->refresh()->paid_on)->toBeNull();
@@ -48,7 +48,7 @@ test('another account\'s bill is not found', function () {
     $foreign = Bill::factory()->create();
 
     $this->actingAs($this->user)
-        ->patch(route('bills.paid', $foreign), ['paid' => '1,00', 'paid_on' => '2027-01-09'])
+        ->patch(route('bills.paid', $foreign), ['amount' => '1,00', 'date' => '2027-01-09'])
         ->assertNotFound();
 
     expect($foreign->refresh()->paid_on)->toBeNull();

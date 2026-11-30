@@ -3,10 +3,9 @@ import { useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 
 /**
- * The side-editor form of a registry page: it reloads from the selected record
- * (or blank for "new"), creates or updates, and clears itself after a create.
- * A field's error clears as soon as that field changes. It reloads only when the selection changes: every Inertia visit hands back new
- * prop objects, and watching those would wipe what the user is typing.
+ * The editor form of a registry dialog. It reloads only when the selected record
+ * changes: every Inertia visit hands back new prop objects, and watching those
+ * would wipe what the user is typing.
  */
 export function useRegistryForm<
     TRecord extends { id: number },

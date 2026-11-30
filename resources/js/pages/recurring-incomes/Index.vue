@@ -16,8 +16,9 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { formatMoney } from '@/lib/money';
-import { formatPeriod } from '@/lib/months';
+import { formatPeriod } from '@/lib/dates';
 import type { RecurringIncomeData } from '@/types/generated';
+import RegistryRow from '@/components/registry/RegistryRow.vue';
 
 const props = defineProps<{ incomes: RecurringIncomeData[] }>();
 
@@ -61,14 +62,11 @@ const toggle = (income: RecurringIncomeData, active: boolean) =>
             </CardDescription>
         </CardHeader>
         <ul class="border-t border-border">
-            <li
+            <RegistryRow
                 v-for="income in incomes"
                 :key="income.id"
-                :class="[
-                    'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 last:border-b-0',
-                    isEditing(income.id) ? 'bg-accent' : 'hover:bg-muted',
-                    !income.isActive && 'opacity-60',
-                ]"
+                :selected="isEditing(income.id)"
+                :dimmed="!income.isActive"
             >
                 <span
                     class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-positive-soft text-positive"
@@ -102,7 +100,7 @@ const toggle = (income: RecurringIncomeData, active: boolean) =>
                         <Pencil />
                     </Button>
                 </div>
-            </li>
+            </RegistryRow>
             <li
                 v-if="incomes.length === 0"
                 class="px-6 py-10 text-center text-muted-foreground"

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { formatDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { IncomeData } from '@/types/generated';
+import IconTile from '@/components/IconTile.vue';
 
 defineProps<{ incomes: IncomeData[] }>();
 defineEmits<{ add: []; edit: [id: number] }>();
@@ -33,11 +34,10 @@ const meta = (income: IncomeData) => {
             <h2
                 class="flex items-center gap-2 text-base font-semibold tracking-tight"
             >
-                <span
-                    class="flex size-8 items-center justify-center rounded-lg bg-positive-soft text-positive"
-                >
-                    <ArrowDownCircle class="size-4" aria-hidden="true" />
-                </span>
+                <IconTile
+                    :icon="ArrowDownCircle"
+                    class="size-8 bg-positive-soft text-positive"
+                />
                 Receitas
             </h2>
             <Button variant="ghost" size="sm" @click="$emit('add')">
@@ -67,12 +67,10 @@ const meta = (income: IncomeData) => {
                     </span>
                     <span class="flex shrink-0 flex-col items-end gap-1">
                         <span class="font-medium tabular-nums">{{
-                            formatMoney(
-                                income.receivedCents ?? income.expectedCents,
-                            )
+                            formatMoney(income.amountCents)
                         }}</span>
                         <StatusBadge
-                            :status="income.receivedOn ? 'paid' : 'pending'"
+                            :tone="income.receivedOn ? 'positive' : 'pending'"
                             :label="income.receivedOn ? 'Recebida' : 'Prevista'"
                         />
                     </span>

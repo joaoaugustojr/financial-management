@@ -8,7 +8,6 @@ use Database\Factories\IncomeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -36,11 +35,11 @@ class Income extends Model
     use HasFactory;
 
     /**
-     * @return BelongsTo<RecurringIncome, $this>
+     * What the month counts: the real amount once settled, the expected one until then.
      */
-    public function recurringIncome(): BelongsTo
+    public function amountCents(): int
     {
-        return $this->belongsTo(RecurringIncome::class);
+        return $this->received_cents ?? $this->expected_cents;
     }
 
     /**

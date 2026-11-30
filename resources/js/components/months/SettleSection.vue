@@ -13,7 +13,6 @@ import { centsToInput, formatMoney } from '@/lib/money';
 
 const props = defineProps<{
     url: string;
-    fields: { amount: string; date: string };
     labels: {
         title: string;
         amount: string;
@@ -21,7 +20,6 @@ const props = defineProps<{
         settle: string;
         save: string;
         settled: string;
-        undo: string;
     };
     expectedCents: number;
     settledCents: number | null;
@@ -37,25 +35,17 @@ const form = useForm({
 });
 
 const settle = () =>
-    form
-        .transform((data) => ({
-            [props.fields.amount]: data.amount,
-            [props.fields.date]: data.date,
-        }))
-        .patch(props.url, {
-            preserveScroll: true,
-            onSuccess: () => emit('done'),
-        });
+    form.patch(props.url, {
+        preserveScroll: true,
+        onSuccess: () => emit('done'),
+    });
 
 const undo = () =>
     router.patch(
         props.url,
-        { [props.fields.amount]: null, [props.fields.date]: null },
+        { amount: null, date: null },
         { preserveScroll: true, onSuccess: () => emit('done') },
     );
-
-const errorFor = (field: string) =>
-    (form.errors as Record<string, string | undefined>)[field];
 </script>
 
 <template>
@@ -89,7 +79,7 @@ const errorFor = (field: string) =>
                 </Button>
                 <Button type="button" variant="outline" size="sm" @click="undo">
                     <Undo2 />
-                    {{ labels.undo }}
+                    Desfazer
                 </Button>
             </div>
         </div>
@@ -101,18 +91,18 @@ const errorFor = (field: string) =>
                     <MoneyInput
                         id="settle-amount"
                         v-model="form.amount"
-                        :invalid="!!errorFor(fields.amount)"
+                        :invalid="!!form.errors.amount"
                     />
-                    <InputError :message="errorFor(fields.amount)" />
+                    <InputError :message="form.errors.amount" />
                 </div>
                 <div class="grid content-start gap-2">
                     <Label for="settle-date">{{ labels.date }}</Label>
                     <DatePicker
                         id="settle-date"
                         v-model="form.date"
-                        :invalid="!!errorFor(fields.date)"
+                        :invalid="!!form.errors.date"
                     />
-                    <InputError :message="errorFor(fields.date)" />
+                    <InputError :message="form.errors.date" />
                 </div>
             </div>
             <Button

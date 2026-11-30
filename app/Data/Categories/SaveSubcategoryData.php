@@ -14,8 +14,6 @@ class SaveSubcategoryData extends Data
     ) {}
 
     /**
-     * Unique inside the parent category.
-     *
      * @return array<string, mixed>
      */
     public static function rules(): array

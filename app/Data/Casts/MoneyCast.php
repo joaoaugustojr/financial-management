@@ -19,6 +19,6 @@ class MoneyCast implements Cast
      */
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): int
     {
-        return is_int($value) ? $value : Money::toCents((string) $value);
+        return Money::toCents((string) $value);
     }
 }

@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('installment_plans', function (Blueprint $table) {
@@ -44,9 +41,6 @@ return new class extends Migration
         DB::statement("ALTER TABLE installment_plans ADD CONSTRAINT installment_plans_due_day_check CHECK ((origin <> '{$manual}' OR due_day IS NOT NULL) AND (due_day IS NULL OR due_day BETWEEN 1 AND 31))");
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('installment_plans');

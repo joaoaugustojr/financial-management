@@ -53,7 +53,7 @@ const { form, submit } = useRegistryForm(
                 ? `${bill.name}${bill.isRecurring ? ' · recorrente' : ''}. As mudanças valem só para este mês.`
                 : 'Uma conta avulsa, só deste mês.'
         "
-        :is-editing="!!bill"
+        :record-id="bill?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -119,9 +119,9 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.boleto_line" />
         </div>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <DeleteRecordButton
-                :url="BillController.destroy.url(bill!.id)"
+                :url="BillController.destroy.url(id)"
                 title="Excluir conta?"
                 description="A conta sai deste mês. Os cadastros não mudam."
                 @deleted="emit('done')"
@@ -133,7 +133,6 @@ const { form, submit } = useRegistryForm(
         v-if="bill"
         :key="bill.id"
         :url="BillController.paid.url(bill.id)"
-        :fields="{ amount: 'paid', date: 'paid_on' }"
         :labels="{
             title: 'Pagamento',
             amount: 'Valor pago',
@@ -141,7 +140,6 @@ const { form, submit } = useRegistryForm(
             settle: 'Marcar como paga',
             save: 'Salvar pagamento',
             settled: 'Paga',
-            undo: 'Desfazer',
         }"
         :expected-cents="bill.expectedCents"
         :settled-cents="bill.paidCents"

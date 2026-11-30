@@ -30,7 +30,7 @@ const { form, submit } = useRegistryForm(
     <EditorForm
         :title="category ? 'Editar categoria' : 'Nova categoria'"
         :description="category?.name ?? 'Nome e ícone'"
-        :is-editing="!!category"
+        :record-id="category?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -78,9 +78,9 @@ const { form, submit } = useRegistryForm(
             <InputError :message="form.errors.icon" />
         </fieldset>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <ArchiveRecordButton
-                :url="CategoryController.archived.url(category!.id)"
+                :url="CategoryController.archived.url(id)"
                 @archived="emit('done')"
             />
         </template>

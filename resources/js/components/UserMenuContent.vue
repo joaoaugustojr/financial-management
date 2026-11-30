@@ -10,10 +10,10 @@ import {
 import UserInfo from '@/components/UserInfo.vue';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
-import type { User } from '@/types';
+import type { UserData } from '@/types/generated';
 
 type Props = {
-    user: User;
+    user: UserData;
 };
 
 const handleLogout = () => {

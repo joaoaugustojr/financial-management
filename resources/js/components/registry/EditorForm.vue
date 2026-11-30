@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 defineProps<{
     title: string;
     description: string;
-    isEditing: boolean;
+    recordId: number | null;
     processing: boolean;
 }>();
 defineEmits<{ submit: [] }>();
@@ -28,12 +28,12 @@ defineEmits<{ submit: [] }>();
             <slot />
         </div>
         <DialogFooter class="flex-row justify-between gap-2 sm:justify-between">
-            <slot v-if="isEditing" name="secondary" />
+            <slot v-if="recordId !== null" name="secondary" :id="recordId" />
             <span v-else></span>
             <Button type="submit" :disabled="processing">
                 <Spinner v-if="processing" />
-                <component :is="isEditing ? Check : Plus" v-else />
-                {{ isEditing ? 'Salvar' : 'Criar' }}
+                <component :is="recordId !== null ? Check : Plus" v-else />
+                {{ recordId !== null ? 'Salvar' : 'Criar' }}
             </Button>
         </DialogFooter>
     </form>

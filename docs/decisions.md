@@ -155,6 +155,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Substitui "começa do zero em janeiro de 2027":** o começo passa a ser o mês corrente quando a fase 6 terminar. Até lá, a planilha continua sendo usada.
 - **Consequência:** migrations e seeders continuam editados no lugar (`migrate:fresh --seed`) até a primeira subida da produção.
 
+### Sobras do starter kit removidas (2026-11-28)
+
+- **Sem "Excluir conta" em Configurações → Perfil.** Apagava só o usuário e deixava a conta (tenant) e os dados financeiros no banco, sem ninguém para entrar. Excluir uma conta inteira volta quando existir a gestão de contas da venda.
+- **Sem a página Configurações → Aparência.** O seletor Sistema/Claro/Escuro fica só no topo de todas as telas.
+- **Sem o layout com sidebar** e os layouts de login alternativos do kit; o app usa só o menu no topo.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

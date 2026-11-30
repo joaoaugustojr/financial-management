@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { cn } from '@/lib/utils';
-import type { BillStatus } from '@/types/generated';
 
-const props = defineProps<{ status: BillStatus; label: string }>();
+const props = defineProps<{
+    tone: 'positive' | 'pending' | 'negative';
+    label: string;
+}>();
 
 const toneClass = computed(
     () =>
         ({
-            paid: 'bg-positive-soft text-positive',
+            positive: 'bg-positive-soft text-positive',
             pending: 'bg-pending-soft text-pending',
-            overdue: 'bg-negative-soft text-negative',
-        })[props.status],
+            negative: 'bg-negative-soft text-negative',
+        })[props.tone],
 );
 </script>
 

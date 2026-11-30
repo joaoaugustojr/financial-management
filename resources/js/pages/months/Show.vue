@@ -24,7 +24,7 @@ import EditorDialog from '@/components/registry/EditorDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
-import { monthName, parseMonth } from '@/lib/dates';
+import { formatMonthTitle, monthName } from '@/lib/dates';
 import type {
     BillData,
     CategoryData,
@@ -47,13 +47,7 @@ const props = defineProps<{
     paymentSources: PaymentSourceData[];
 }>();
 
-const title = computed(() => {
-    const { year, month } = parseMonth(props.month);
-
-    const name = monthName(month);
-
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`;
-});
+const title = computed(() => formatMonthTitle(props.month));
 const selectedMonth = computed({
     get: () => props.month,
     set: (month: string) => {
@@ -63,9 +57,7 @@ const selectedMonth = computed({
     },
 });
 
-const purchasesOf = computed(() =>
-    monthName(parseMonth(props.previousMonth).month),
-);
+const purchasesOf = computed(() => monthName(props.previousMonth));
 
 const groups = computed(() => {
     const byCategory = new Map<
@@ -140,7 +132,7 @@ const openMonth = () =>
                 </p>
                 <div class="mt-1 flex flex-wrap items-center gap-4">
                     <h1>
-                        <MonthPicker id="month-switch" v-model="selectedMonth">
+                        <MonthPicker v-model="selectedMonth">
                             <template #trigger>
                                 <button
                                     type="button"

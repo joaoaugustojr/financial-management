@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
 import { classificationForm } from '@/lib/classification';
 import { centsToInput } from '@/lib/money';
-import { currentMonthInput, monthToInput } from '@/lib/months';
+import { currentMonthInput, monthToInput } from '@/lib/dates';
 import type {
     CategoryData,
     PaymentSourceData,
@@ -52,7 +52,7 @@ const { form, submit } = useRegistryForm(
     <EditorForm
         :title="bill ? 'Editar conta recorrente' : 'Nova conta recorrente'"
         :description="bill?.name ?? 'Entra sozinha em todo mês aberto.'"
-        :is-editing="!!bill"
+        :record-id="bill?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -83,7 +83,7 @@ const { form, submit } = useRegistryForm(
                     id="bill-due"
                     v-model="form.due_day"
                     :max-digits="2"
-                    :aria-invalid="!!form.errors.due_day"
+                    :invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />
             </div>
@@ -120,9 +120,9 @@ const { form, submit } = useRegistryForm(
             </div>
         </div>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <DeleteRecordButton
-                :url="RecurringBillController.destroy.url(bill!.id)"
+                :url="RecurringBillController.destroy.url(id)"
                 title="Excluir conta recorrente?"
                 description="Ela deixa de entrar nos próximos meses. Meses já abertos não mudam."
                 @deleted="emit('done')"

@@ -14,9 +14,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { getInitials } from '@/composables/useInitials';
+import { getInitials } from '@/lib/initials';
 import { setArchived } from '@/lib/registry';
 import type { PersonData } from '@/types/generated';
+import { plural } from '@/lib/plural';
 
 defineProps<{ people: PersonData[]; showArchived: boolean }>();
 
@@ -46,8 +47,7 @@ const renamingId = ref<number | null>(null);
             <div>
                 <CardTitle>Pessoas</CardTitle>
                 <CardDescription class="mt-1">
-                    {{ people.length }}
-                    {{ people.length === 1 ? 'pessoa' : 'pessoas' }}
+                    {{ plural(people.length, 'pessoa', 'pessoas') }}
                 </CardDescription>
             </div>
             <ShowArchivedSwitch :show-archived="showArchived" />

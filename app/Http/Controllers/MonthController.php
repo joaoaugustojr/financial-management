@@ -8,6 +8,7 @@ use App\Actions\Months\UndoMonthOpeningAction;
 use App\Actions\Registry\ListFormOptionsAction;
 use App\Data\Months\OpenMonthData;
 use App\Models\PaymentMonth;
+use App\Support\Months\Month;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -17,17 +18,17 @@ class MonthController extends Controller
 {
     public function current(): RedirectResponse
     {
-        return to_route('months.show', CarbonImmutable::today()->format('Y-m'));
+        return to_route('months.show', Month::format(CarbonImmutable::today()));
     }
 
     public function show(string $period, ShowMonthAction $action, ListFormOptionsAction $options): Response
     {
-        $month = CarbonImmutable::createFromFormat('!Y-m', $period);
+        $month = Month::parse($period);
 
         return Inertia::render('months/Show', [
             'month' => $period,
-            'previousMonth' => $month->subMonthNoOverflow()->format('Y-m'),
-            'nextMonth' => $month->addMonthNoOverflow()->format('Y-m'),
+            'previousMonth' => Month::format($month->subMonthNoOverflow()),
+            'nextMonth' => Month::format($month->addMonthNoOverflow()),
             ...$action->handle($month, CarbonImmutable::today()),
             ...$options->handle(),
         ]);

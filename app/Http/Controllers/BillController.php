@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\Bills\PayBillData;
 use App\Data\Months\SaveBillData;
+use App\Data\Months\SettleData;
 use App\Models\Bill;
 use App\Models\PaymentMonth;
 use Illuminate\Http\RedirectResponse;
@@ -24,12 +24,9 @@ class BillController extends Controller
         return back();
     }
 
-    /**
-     * Also undoes an auto-debit that did not happen: empty amount and date set the bill back to unpaid.
-     */
-    public function paid(Bill $bill, PayBillData $data): RedirectResponse
+    public function paid(Bill $bill, SettleData $data): RedirectResponse
     {
-        $bill->update($data->toArray());
+        $bill->update(['paid_cents' => $data->amountCents, 'paid_on' => $data->on]);
 
         return back();
     }

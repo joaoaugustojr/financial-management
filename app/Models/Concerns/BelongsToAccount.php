@@ -5,7 +5,6 @@ namespace App\Models\Concerns;
 use App\Models\Account;
 use App\Support\Tenancy\CurrentAccount;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
@@ -32,13 +31,5 @@ trait BelongsToAccount
             $model->setAttribute('account_id', app(CurrentAccount::class)->id()
                 ?? throw new LogicException('Cannot create '.static::class.' without a current account.'));
         });
-    }
-
-    /**
-     * @return BelongsTo<Account, $this>
-     */
-    public function account(): BelongsTo
-    {
-        return $this->belongsTo(Account::class);
     }
 }

@@ -54,13 +54,13 @@ test('an income is edited, received, set back to expected and deleted', function
         ->assertSessionHasNoErrors();
     expect($income->refresh()->expected_cents)->toBe(1300000);
 
-    $this->patch(route('incomes.received', $income), ['received' => '12.800,50', 'received_on' => '2027-01-06'])
+    $this->patch(route('incomes.received', $income), ['amount' => '12.800,50', 'date' => '2027-01-06'])
         ->assertSessionHasNoErrors();
     $income->refresh();
     expect($income->received_cents)->toBe(1280050);
     expect($income->received_on->toDateString())->toBe('2027-01-06');
 
-    $this->patch(route('incomes.received', $income), ['received' => null, 'received_on' => null])
+    $this->patch(route('incomes.received', $income), ['amount' => null, 'date' => null])
         ->assertSessionHasNoErrors();
     $income->refresh();
     expect($income->received_cents)->toBeNull();
@@ -79,16 +79,16 @@ test('receiving needs both the amount and the date', function (array $payload, s
 
     expect($income->refresh()->received_on)->toBeNull();
 })->with([
-    'amount without date' => [['received' => '100,00', 'received_on' => null], 'received_on'],
-    'date without amount' => [['received' => null, 'received_on' => '2027-01-06'], 'received'],
-    'bad money' => [['received' => '100.00', 'received_on' => '2027-01-06'], 'received'],
+    'amount without date' => [['amount' => '100,00', 'date' => null], 'date'],
+    'date without amount' => [['amount' => null, 'date' => '2027-01-06'], 'amount'],
+    'bad money' => [['amount' => '100.00', 'date' => '2027-01-06'], 'amount'],
 ]);
 
 test('guests are sent to login', function () {
     $income = Income::factory()->create(['account_id' => $this->user->account_id]);
 
     $this->post(route('incomes.store', $this->month), $this->payload)->assertRedirect(route('login'));
-    $this->patch(route('incomes.received', $income), ['received' => '1,00', 'received_on' => '2027-01-06'])->assertRedirect(route('login'));
+    $this->patch(route('incomes.received', $income), ['amount' => '1,00', 'date' => '2027-01-06'])->assertRedirect(route('login'));
 
     expect(Income::withoutGlobalScopes()->count())->toBe(1);
 });
@@ -102,7 +102,7 @@ test('another account\'s months and incomes are not found', function () {
 
     $this->post(route('incomes.store', $foreignMonth), $this->payload)->assertNotFound();
     $this->patch(route('incomes.update', $foreign), $this->payload)->assertNotFound();
-    $this->patch(route('incomes.received', $foreign), ['received' => '1,00', 'received_on' => '2027-01-06'])->assertNotFound();
+    $this->patch(route('incomes.received', $foreign), ['amount' => '1,00', 'date' => '2027-01-06'])->assertNotFound();
     $this->delete(route('incomes.destroy', $foreign))->assertNotFound();
 
     expect(Income::withoutGlobalScopes()->whereKey($foreign->id)->value('received_on'))->toBeNull();

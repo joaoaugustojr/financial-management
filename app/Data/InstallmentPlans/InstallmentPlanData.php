@@ -34,7 +34,7 @@ class InstallmentPlanData extends Data
             classification: ClassificationData::fromModel($plan),
             installmentCents: $plan->installment_cents,
             installmentsCount: $plan->installments_count,
-            dueCount: $schedule->dueUpTo($today),
+            dueCount: $schedule->dueUpTo($today->startOfMonth()),
             firstMonth: $plan->first_month->toDateString(),
             lastMonth: $schedule->lastMonth()->toDateString(),
             dueDay: $plan->due_day,

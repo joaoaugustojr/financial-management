@@ -40,35 +40,7 @@ class ShowMonthAction
             'isOpen' => PaymentMonth::where('payment_month', $month)->exists(),
             'bills' => array_values($bills->all()),
             'incomes' => array_values($incomes->all()),
-            'summary' => $this->summary($month, $today),
+            'summary' => MonthSummaryData::fromRows($bills, $incomes),
         ];
-    }
-
-    private function summary(CarbonImmutable $month, CarbonImmutable $today): MonthSummaryData
-    {
-        $bills = Bill::query()
-            ->where('payment_month', $month)
-            ->toBase()
-            ->selectRaw('coalesce(sum(coalesce(paid_cents, expected_cents)), 0) as expenses')
-            ->selectRaw('coalesce(sum(paid_cents), 0) as paid')
-            ->selectRaw('count(*) filter (where paid_on is null and due_date >= ?) as pending', [$today->toDateString()])
-            ->selectRaw('count(*) filter (where paid_on is null and due_date < ?) as overdue', [$today->toDateString()])
-            ->first();
-
-        $incomes = Income::query()
-            ->where('payment_month', $month)
-            ->toBase()
-            ->selectRaw('coalesce(sum(coalesce(received_cents, expected_cents)), 0) as income')
-            ->selectRaw('coalesce(sum(received_cents), 0) as received')
-            ->first();
-
-        return new MonthSummaryData(
-            incomeCents: (int) $incomes->income,
-            receivedCents: (int) $incomes->received,
-            expensesCents: (int) $bills->expenses,
-            paidCents: (int) $bills->paid,
-            pendingCount: (int) $bills->pending,
-            overdueCount: (int) $bills->overdue,
-        );
     }
 }

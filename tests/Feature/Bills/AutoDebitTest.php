@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Bills\PayDueAutoDebitsAction;
+use App\Actions\Months\PayDueAutoDebitsAction;
 use App\Enums\PaymentKind;
 use App\Models\Bill;
 use App\Models\PaymentSource;
@@ -56,7 +56,7 @@ test('an undone auto-debit is not paid again the next day', function () {
     $this->artisan('bills:pay-auto-debits');
 
     $this->actingAs($this->user)
-        ->patch(route('bills.paid', $bill), ['paid' => null, 'paid_on' => null])
+        ->patch(route('bills.paid', $bill), ['amount' => null, 'date' => null])
         ->assertSessionHasNoErrors();
     $this->travelTo('2027-01-11 06:00:00');
     $this->artisan('bills:pay-auto-debits');

@@ -4,6 +4,7 @@ name: string,
 classification: ClassificationData,
 expectedCents: number,
 paidCents: number | null,
+amountCents: number,
 dueDate: string,
 paidOn: string | null,
 boletoLine: string | null,
@@ -54,6 +55,7 @@ id: number,
 name: string,
 expectedCents: number,
 receivedCents: number | null,
+amountCents: number,
 expectedOn: string | null,
 receivedOn: string | null,
 isRecurring: boolean,
@@ -105,10 +107,6 @@ export type OpenMonthData = {
 month: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
-export type PayBillData = {
-paid_cents: number | null,
-paid_on: string | null,
-};
 export type PaymentKind = 'credit_card' | 'boleto' | 'pix' | 'auto_debit' | 'cash';
 export type PaymentSourceData = {
 id: number,
@@ -122,10 +120,6 @@ export type PersonData = {
 id: number,
 name: string,
 archived: boolean,
-};
-export type ReceiveIncomeData = {
-received_cents: number | null,
-received_on: string | null,
 };
 export type RecurringBillData = {
 id: number,
@@ -206,8 +200,17 @@ ends_month: string | null,
 export type SaveSubcategoryData = {
 name: string,
 };
+export type SettleData = {
+amountCents: number | null,
+on: string | null,
+};
 export type SubcategoryData = {
 id: number,
 name: string,
 archived: boolean,
+};
+export type UserData = {
+id: number,
+name: string,
+email: string,
 };

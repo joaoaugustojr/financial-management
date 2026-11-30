@@ -16,7 +16,7 @@ import {
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatMoney } from '@/lib/money';
-import { formatMonth } from '@/lib/months';
+import { formatMonth } from '@/lib/dates';
 import type {
     CategoryData,
     InstallmentOrigin,
@@ -24,6 +24,8 @@ import type {
     PaymentSourceData,
     PersonData,
 } from '@/types/generated';
+import IconTile from '@/components/IconTile.vue';
+import RegistryRow from '@/components/registry/RegistryRow.vue';
 
 const props = defineProps<{
     plans: InstallmentPlanData[];
@@ -110,23 +112,14 @@ const progress = (plan: InstallmentPlanData) =>
             </div>
         </CardHeader>
         <ul class="border-t border-border">
-            <li
+            <RegistryRow
                 v-for="plan in visible"
                 :key="plan.id"
-                :class="[
-                    'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 last:border-b-0',
-                    isEditing(plan.id) ? 'bg-accent' : 'hover:bg-muted',
-                ]"
+                :selected="isEditing(plan.id)"
             >
-                <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
-                >
-                    <component
-                        :is="categoryIcon(plan.classification.categoryIcon)"
-                        class="size-4"
-                        aria-hidden="true"
-                    />
-                </span>
+                <IconTile
+                    :icon="categoryIcon(plan.classification.categoryIcon)"
+                />
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 font-medium">
                         <span class="truncate">{{ plan.name }}</span>
@@ -188,7 +181,7 @@ const progress = (plan: InstallmentPlanData) =>
                     <Pencil />
                 </Button>
                 <span v-else class="size-8" aria-hidden="true"></span>
-            </li>
+            </RegistryRow>
             <li
                 v-if="visible.length === 0"
                 class="px-6 py-10 text-center text-muted-foreground"

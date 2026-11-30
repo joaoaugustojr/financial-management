@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('payment_months', function (Blueprint $table) {
@@ -82,9 +79,6 @@ return new class extends Migration
         DB::statement('ALTER TABLE incomes ADD CONSTRAINT incomes_receipt_check CHECK ((received_cents IS NULL) = (received_on IS NULL))');
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('incomes');

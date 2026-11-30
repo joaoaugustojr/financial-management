@@ -51,11 +51,11 @@ class Bill extends Model
     }
 
     /**
-     * @return BelongsTo<RecurringBill, $this>
+     * What the month counts: the real amount once settled, the expected one until then.
      */
-    public function recurringBill(): BelongsTo
+    public function amountCents(): int
     {
-        return $this->belongsTo(RecurringBill::class);
+        return $this->paid_cents ?? $this->expected_cents;
     }
 
     /**

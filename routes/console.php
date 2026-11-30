@@ -1,16 +1,11 @@
 <?php
 
-use App\Actions\Bills\PayDueAutoDebitsAction;
+use App\Actions\Months\PayDueAutoDebitsAction;
 use App\Models\Account;
 use App\Support\Tenancy\CurrentAccount;
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
 
 Artisan::command('bills:pay-auto-debits', function (CurrentAccount $currentAccount, PayDueAutoDebitsAction $action) {
     $today = CarbonImmutable::today();

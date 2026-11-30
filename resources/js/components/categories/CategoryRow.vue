@@ -17,6 +17,8 @@ import { useReorderable } from '@/composables/useReorderable';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { setArchived } from '@/lib/registry';
 import type { CategoryData, SubcategoryData } from '@/types/generated';
+import { plural } from '@/lib/plural';
+import IconTile from '@/components/IconTile.vue';
 
 const props = defineProps<{ category: CategoryData; isSelected: boolean }>();
 defineEmits<{ edit: [] }>();
@@ -53,15 +55,7 @@ const activeCount = () =>
             ]"
         >
             <slot name="handle" />
-            <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground"
-            >
-                <component
-                    :is="categoryIcon(category.icon)"
-                    class="size-4"
-                    aria-hidden="true"
-                />
-            </span>
+            <IconTile :icon="categoryIcon(category.icon)" />
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 font-semibold">
                     <span class="truncate">{{ category.name }}</span>
@@ -70,8 +64,7 @@ const activeCount = () =>
                     >
                 </div>
                 <div class="text-sm text-muted-foreground">
-                    {{ activeCount() }}
-                    {{ activeCount() === 1 ? 'subcategoria' : 'subcategorias' }}
+                    {{ plural(activeCount(), 'subcategoria', 'subcategorias') }}
                 </div>
             </div>
             <div class="flex items-center gap-1">

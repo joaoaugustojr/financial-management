@@ -12,8 +12,7 @@ use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\SubcategoryController;
 use App\Models\InstallmentPlan;
-use App\Models\PaymentMonth;
-use Carbon\CarbonImmutable;
+use App\Support\Months\Month;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -21,10 +20,9 @@ Route::redirect('/', '/dashboard')->name('home');
 // Card and invoice-split plans come from imports and are not edited here.
 Route::bind('manualInstallmentPlan', fn (string $id) => InstallmentPlan::where('origin', InstallmentOrigin::Manual)->findOrFail($id));
 
-// Months travel in URLs as YYYY-MM: {month} must be opened by the current account, {period} may not be yet.
-Route::pattern('month', '[0-9]{4}-(0[1-9]|1[0-2])');
-Route::pattern('period', '[0-9]{4}-(0[1-9]|1[0-2])');
-Route::bind('month', fn (string $month) => PaymentMonth::where('payment_month', CarbonImmutable::createFromFormat('!Y-m', $month))->firstOrFail());
+// {month} must be opened by the current account; {period} may not be opened yet.
+Route::pattern('month', Month::PATTERN);
+Route::pattern('period', Month::PATTERN);
 
 Route::middleware(['auth'])->group(function () {
     Route::controller(MonthController::class)->group(function () {

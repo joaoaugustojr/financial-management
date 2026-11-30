@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
 import { classificationForm } from '@/lib/classification';
 import { centsToInput } from '@/lib/money';
-import { currentMonthInput, monthToInput } from '@/lib/months';
+import { currentMonthInput, monthToInput } from '@/lib/dates';
 import type {
     CategoryData,
     InstallmentPlanData,
@@ -53,7 +53,7 @@ const { form, submit } = useRegistryForm(
             plan?.name ??
             'Financiamento, boleto, carnê. Cada mês aberto ganha a parcela, com k/n calculado.'
         "
-        :is-editing="!!plan"
+        :record-id="plan?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -84,7 +84,7 @@ const { form, submit } = useRegistryForm(
                     id="plan-count"
                     v-model="form.installments_count"
                     :max-digits="3"
-                    :aria-invalid="!!form.errors.installments_count"
+                    :invalid="!!form.errors.installments_count"
                 />
                 <InputError :message="form.errors.installments_count" />
             </div>
@@ -105,7 +105,7 @@ const { form, submit } = useRegistryForm(
                     id="plan-due"
                     v-model="form.due_day"
                     :max-digits="2"
-                    :aria-invalid="!!form.errors.due_day"
+                    :invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />
             </div>
@@ -120,9 +120,9 @@ const { form, submit } = useRegistryForm(
             :errors="form.errors"
         />
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <DeleteRecordButton
-                :url="InstallmentPlanController.destroy.url(plan!.id)"
+                :url="InstallmentPlanController.destroy.url(id)"
                 title="Excluir parcelamento?"
                 description="As parcelas futuras deixam de entrar nos meses. Meses já abertos não mudam."
                 @deleted="emit('done')"

@@ -18,6 +18,7 @@ import {
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { useReorderable } from '@/composables/useReorderable';
 import type { CategoryData } from '@/types/generated';
+import { plural } from '@/lib/plural';
 
 const props = defineProps<{
     categories: CategoryData[];
@@ -64,12 +65,9 @@ const order = useReorderable(items, (ids) =>
         >
             <div>
                 <CardTitle>Categorias e subcategorias</CardTitle>
-                <CardDescription class="mt-1"
-                    >{{ items.length }}
-                    {{
-                        items.length === 1 ? 'categoria' : 'categorias'
-                    }}</CardDescription
-                >
+                <CardDescription class="mt-1">{{
+                    plural(items.length, 'categoria', 'categorias')
+                }}</CardDescription>
             </div>
             <ShowArchivedSwitch :show-archived="showArchived" />
         </CardHeader>

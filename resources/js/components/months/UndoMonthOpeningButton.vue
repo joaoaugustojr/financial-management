@@ -15,6 +15,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { plural } from '@/lib/plural';
 import type { BillData, IncomeData } from '@/types/generated';
 
 const props = defineProps<{
@@ -23,9 +24,6 @@ const props = defineProps<{
     bills: BillData[];
     incomes: IncomeData[];
 }>();
-
-const plural = (count: number, one: string, many: string) =>
-    `${count} ${count === 1 ? one : many}`;
 
 const description = computed(() => {
     const settled =

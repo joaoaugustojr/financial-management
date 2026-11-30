@@ -17,7 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatMoney } from '@/lib/money';
-import { formatPeriod } from '@/lib/months';
+import { formatPeriod } from '@/lib/dates';
 import { paymentKinds } from '@/lib/paymentKinds';
 import type {
     CategoryData,
@@ -25,6 +25,9 @@ import type {
     PersonData,
     RecurringBillData,
 } from '@/types/generated';
+import { plural } from '@/lib/plural';
+import IconTile from '@/components/IconTile.vue';
+import RegistryRow from '@/components/registry/RegistryRow.vue';
 
 const props = defineProps<{
     bills: RecurringBillData[];
@@ -73,30 +76,20 @@ const toggle = (bill: RecurringBillData, active: boolean) =>
         <CardHeader class="py-5">
             <CardTitle>Contas recorrentes</CardTitle>
             <CardDescription class="mt-1">
-                {{ activeCount }}
-                {{ activeCount === 1 ? 'ativa' : 'ativas' }} ·
+                {{ plural(activeCount, 'ativa', 'ativas') }} ·
                 {{ formatMoney(activeTotal) }} por mês
             </CardDescription>
         </CardHeader>
         <ul class="border-t border-border">
-            <li
+            <RegistryRow
                 v-for="bill in bills"
                 :key="bill.id"
-                :class="[
-                    'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 py-3 last:border-b-0',
-                    isEditing(bill.id) ? 'bg-accent' : 'hover:bg-muted',
-                    !bill.isActive && 'opacity-60',
-                ]"
+                :selected="isEditing(bill.id)"
+                :dimmed="!bill.isActive"
             >
-                <span
-                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
-                >
-                    <component
-                        :is="categoryIcon(bill.classification.categoryIcon)"
-                        class="size-4"
-                        aria-hidden="true"
-                    />
-                </span>
+                <IconTile
+                    :icon="categoryIcon(bill.classification.categoryIcon)"
+                />
                 <div class="min-w-0 flex-1">
                     <div class="truncate font-medium">
                         {{ bill.name }}
@@ -151,7 +144,7 @@ const toggle = (bill: RecurringBillData, active: boolean) =>
                         <Pencil />
                     </Button>
                 </div>
-            </li>
+            </RegistryRow>
             <li
                 v-if="bills.length === 0"
                 class="px-6 py-10 text-center text-muted-foreground"

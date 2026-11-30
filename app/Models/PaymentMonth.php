@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
+use App\Support\Months\Month;
 use Carbon\CarbonImmutable;
 use Database\Factories\PaymentMonthFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * An opened payment month. Its bills and incomes are the month's own copies.
+ * An opened payment month. Its bills and incomes are the month's own copies; they match
+ * on payment_month only and the account scope keeps them per tenant, so never load them unscoped.
  *
  * @property int $id
  * @property int $account_id
@@ -29,7 +31,7 @@ class PaymentMonth extends Model
     use HasFactory;
 
     /**
-     * URLs carry the month as YYYY-MM (resolved in routes/web.php), not the id.
+     * URLs carry the month as YYYY-MM, not the id; Wayfinder types the route parameter from this.
      */
     public function getRouteKeyName(): string
     {
@@ -38,12 +40,19 @@ class PaymentMonth extends Model
 
     public function getRouteKey(): string
     {
-        return $this->payment_month->format('Y-m');
+        return Month::format($this->payment_month);
     }
 
     /**
-     * Matches on payment_month only; the account scope keeps it per tenant, so never load it unscoped.
-     *
+     * @param  string  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return $this->where('payment_month', Month::parse($value))->first();
+    }
+
+    /**
      * @return HasMany<Bill, $this>
      */
     public function bills(): HasMany
@@ -52,8 +61,6 @@ class PaymentMonth extends Model
     }
 
     /**
-     * Matches on payment_month only; the account scope keeps it per tenant, so never load it unscoped.
-     *
      * @return HasMany<Income, $this>
      */
     public function incomes(): HasMany

@@ -26,7 +26,7 @@ final class TenantRule
      * @param  array<string, mixed>  $within
      * @return list<mixed>
      */
-    public static function uniqueName(string $table, string $routeParameter, array $within = [], int $max = 60): array
+    public static function uniqueName(string $table, string $routeParameter, array $within = []): array
     {
         $current = request()->route($routeParameter);
 
@@ -38,6 +38,6 @@ final class TenantRule
             $unique->where($column, $value);
         }
 
-        return ['bail', 'required', 'string', "max:{$max}", $unique];
+        return ['bail', 'required', 'string', 'max:60', $unique];
     }
 }

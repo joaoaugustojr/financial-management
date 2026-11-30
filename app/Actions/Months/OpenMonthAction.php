@@ -10,7 +10,10 @@ use App\Models\PaymentMonth;
 use App\Models\RecurringBill;
 use App\Models\RecurringIncome;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class OpenMonthAction
@@ -24,78 +27,58 @@ class OpenMonthAction
         return DB::transaction(function () use ($month): PaymentMonth {
             $paymentMonth = PaymentMonth::firstOrCreate(['payment_month' => $month]);
 
-            $this->copyRecurringBills($month);
-            $this->copyInstallments($month);
-            $this->copyRecurringIncomes($month);
+            $this->copyMissing($month, Bill::class, 'recurring_bill_id',
+                RecurringBill::query()->where('is_active', true)->where(fn (Builder $query) => $this->activeIn($query, $month))->get(),
+                fn (RecurringBill $recurring) => [
+                    ...$recurring->classificationAttributes(),
+                    'name' => $recurring->name,
+                    'expected_cents' => $recurring->expected_cents,
+                    'due_date' => $this->dayIn($month, $recurring->due_day),
+                ]);
+
+            // Only manual plans become a bill; card and invoice-split parcels live inside the card invoice.
+            $this->copyMissing($month, Bill::class, 'installment_plan_id',
+                InstallmentPlan::query()->where('origin', InstallmentOrigin::Manual)->where('first_month', '<=', $month)->get()
+                    ->filter(fn (InstallmentPlan $plan) => $plan->schedule()->numberIn($month) !== null),
+                fn (InstallmentPlan $plan) => [
+                    ...$plan->classificationAttributes(),
+                    'name' => $plan->name,
+                    'expected_cents' => $plan->installment_cents,
+                    'due_date' => $this->dayIn($month, (int) $plan->due_day),
+                ]);
+
+            $this->copyMissing($month, Income::class, 'recurring_income_id',
+                RecurringIncome::query()->where('is_active', true)->where(fn (Builder $query) => $this->activeIn($query, $month))->get(),
+                fn (RecurringIncome $recurring) => [
+                    'name' => $recurring->name,
+                    'expected_cents' => $recurring->expected_cents,
+                    'expected_on' => $this->dayIn($month, $recurring->day_of_month),
+                ]);
 
             return $paymentMonth;
         });
     }
 
-    private function copyRecurringBills(CarbonImmutable $month): void
-    {
-        $copied = Bill::where('payment_month', $month)->whereNotNull('recurring_bill_id')->pluck('recurring_bill_id');
-
-        RecurringBill::query()
-            ->where('is_active', true)
-            ->where(fn (Builder $query) => $this->activeIn($query, $month))
-            ->whereNotIn('id', $copied)
-            ->each(fn (RecurringBill $recurring) => Bill::create([
-                'payment_month' => $month,
-                'name' => $recurring->name,
-                'subcategory_id' => $recurring->subcategory_id,
-                'person_id' => $recurring->person_id,
-                'payment_source_id' => $recurring->payment_source_id,
-                'expected_cents' => $recurring->expected_cents,
-                'due_date' => $this->dayIn($month, $recurring->due_day),
-                'recurring_bill_id' => $recurring->id,
-            ]));
-    }
-
     /**
-     * Only manual plans become a bill; card and invoice-split parcels live inside the card invoice.
+     * Creates a month row for every source not copied into the month yet.
+     *
+     * @template TSource of Model
+     *
+     * @param  class-string<Bill|Income>  $row
+     * @param  Collection<int, TSource>  $sources
+     * @param  Closure(TSource): array<string, mixed>  $attributes
      */
-    private function copyInstallments(CarbonImmutable $month): void
+    private function copyMissing(CarbonImmutable $month, string $row, string $originColumn, Collection $sources, Closure $attributes): void
     {
-        $copied = Bill::where('payment_month', $month)->whereNotNull('installment_plan_id')->pluck('installment_plan_id');
+        $copied = $row::where('payment_month', $month)->whereNotNull($originColumn)->pluck($originColumn);
 
-        InstallmentPlan::query()
-            ->where('origin', InstallmentOrigin::Manual)
-            ->where('first_month', '<=', $month)
-            ->whereNotIn('id', $copied)
-            ->each(function (InstallmentPlan $plan) use ($month): void {
-                if ($plan->schedule()->numberIn($month) === null) {
-                    return;
-                }
+        foreach ($sources as $source) {
+            if ($copied->contains($source->getKey())) {
+                continue;
+            }
 
-                Bill::create([
-                    'payment_month' => $month,
-                    'name' => $plan->name,
-                    'subcategory_id' => $plan->subcategory_id,
-                    'person_id' => $plan->person_id,
-                    'payment_source_id' => $plan->payment_source_id,
-                    'expected_cents' => $plan->installment_cents,
-                    'due_date' => $this->dayIn($month, (int) $plan->due_day),
-                    'installment_plan_id' => $plan->id,
-                ]);
-            });
-    }
-
-    private function copyRecurringIncomes(CarbonImmutable $month): void
-    {
-        $copied = Income::where('payment_month', $month)->whereNotNull('recurring_income_id')->pluck('recurring_income_id');
-
-        RecurringIncome::query()
-            ->where('is_active', true)
-            ->where(fn (Builder $query) => $this->activeIn($query, $month))
-            ->whereNotIn('id', $copied)
-            ->each(fn (RecurringIncome $recurring) => Income::create([
-                'payment_month' => $month,
-                'name' => $recurring->name,
-                'expected_cents' => $recurring->expected_cents,
-                'expected_on' => $this->dayIn($month, $recurring->day_of_month),
-                'recurring_income_id' => $recurring->id,
-            ]));
+            $row::create([...$attributes($source), 'payment_month' => $month, $originColumn => $source->getKey()]);
+        }
     }
 
     /**

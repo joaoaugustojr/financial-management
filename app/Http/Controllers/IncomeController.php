@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\Incomes\ReceiveIncomeData;
-use App\Data\Incomes\SaveIncomeData;
+use App\Data\Months\SaveIncomeData;
+use App\Data\Months\SettleData;
 use App\Models\Income;
 use App\Models\PaymentMonth;
 use Illuminate\Http\RedirectResponse;
@@ -24,9 +24,9 @@ class IncomeController extends Controller
         return back();
     }
 
-    public function received(Income $income, ReceiveIncomeData $data): RedirectResponse
+    public function received(Income $income, SettleData $data): RedirectResponse
     {
-        $income->update($data->toArray());
+        $income->update(['received_cents' => $data->amountCents, 'received_on' => $data->on]);
 
         return back();
     }

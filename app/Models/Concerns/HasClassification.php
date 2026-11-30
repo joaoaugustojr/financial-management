@@ -19,6 +19,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 trait HasClassification
 {
     /**
+     * The classification columns, to copy them onto another row.
+     *
+     * @return array{subcategory_id: int, person_id: int|null, payment_source_id: int}
+     */
+    public function classificationAttributes(): array
+    {
+        return [
+            'subcategory_id' => $this->subcategory_id,
+            'person_id' => $this->person_id,
+            'payment_source_id' => $this->payment_source_id,
+        ];
+    }
+
+    /**
      * @param  Builder<static>  $query
      */
     public function scopeWithClassification(Builder $query): void

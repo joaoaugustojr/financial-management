@@ -12,8 +12,10 @@ import {
 import { categoryIcon } from '@/lib/categoryIcons';
 import { formatDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type { BillData, CategoryIcon } from '@/types/generated';
+import IconTile from '@/components/IconTile.vue';
 
 const props = defineProps<{
     name: string;
@@ -23,12 +25,14 @@ const props = defineProps<{
 defineEmits<{ edit: [id: number] }>();
 const isOpen = defineModel<boolean>('open', { required: true });
 
-const STATUS_LABELS = { paid: 'Paga', pending: 'Pendente', overdue: 'Vencida' };
-
-const amountOf = (bill: BillData) => bill.paidCents ?? bill.expectedCents;
+const STATUSES = {
+    paid: { label: 'Paga', tone: 'positive' },
+    pending: { label: 'Pendente', tone: 'pending' },
+    overdue: { label: 'Vencida', tone: 'negative' },
+} as const;
 
 const total = computed(() =>
-    props.bills.reduce((sum, bill) => sum + amountOf(bill), 0),
+    props.bills.reduce((sum, bill) => sum + bill.amountCents, 0),
 );
 
 const meta = computed(() => {
@@ -36,16 +40,14 @@ const meta = computed(() => {
         props.bills.filter((bill) => bill.status === status).length;
     const pending = count('pending');
     const overdue = count('overdue');
-    const parts = [
-        `${props.bills.length} ${props.bills.length === 1 ? 'conta' : 'contas'}`,
-    ];
+    const parts = [plural(props.bills.length, 'conta', 'contas')];
 
     if (pending > 0) {
-        parts.push(`${pending} ${pending === 1 ? 'pendente' : 'pendentes'}`);
+        parts.push(plural(pending, 'pendente', 'pendentes'));
     }
 
     if (overdue > 0) {
-        parts.push(`${overdue} ${overdue === 1 ? 'vencida' : 'vencidas'}`);
+        parts.push(plural(overdue, 'vencida', 'vencidas'));
     }
 
     return parts.join(' · ');
@@ -98,15 +100,7 @@ const copyBoleto = async (line: string) => {
                         "
                         aria-hidden="true"
                     />
-                    <span
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
-                    >
-                        <component
-                            :is="categoryIcon(icon)"
-                            class="size-4"
-                            aria-hidden="true"
-                        />
-                    </span>
+                    <IconTile :icon="categoryIcon(icon)" />
                     <span class="flex min-w-0 flex-col">
                         <span class="text-base font-semibold tracking-tight">{{
                             name
@@ -161,12 +155,12 @@ const copyBoleto = async (line: string) => {
                     </Button>
                     <span
                         class="shrink-0 text-right font-medium tabular-nums sm:w-28"
-                        >{{ formatMoney(amountOf(bill)) }}</span
+                        >{{ formatMoney(bill.amountCents) }}</span
                     >
                     <span class="hidden w-24 shrink-0 justify-end sm:flex">
                         <StatusBadge
-                            :status="bill.status"
-                            :label="STATUS_LABELS[bill.status]"
+                            :tone="STATUSES[bill.status].tone"
+                            :label="STATUSES[bill.status].label"
                         />
                     </span>
                 </li>

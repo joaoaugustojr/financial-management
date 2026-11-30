@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('payment_sources', function (Blueprint $table) {
@@ -36,9 +33,6 @@ return new class extends Migration
         DB::statement("ALTER TABLE payment_sources ADD CONSTRAINT payment_sources_card_days_check CHECK ((kind = '{$card}') = (closing_day IS NOT NULL))");
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('payment_sources');

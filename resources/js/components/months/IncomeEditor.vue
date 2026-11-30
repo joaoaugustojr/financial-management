@@ -38,7 +38,7 @@ const { form, submit } = useRegistryForm(
                 ? `${income.name}${income.isRecurring ? ' · recorrente' : ''}. As mudanças valem só para este mês.`
                 : 'Uma receita avulsa, só deste mês.'
         "
-        :is-editing="!!income"
+        :record-id="income?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -84,9 +84,9 @@ const { form, submit } = useRegistryForm(
             </div>
         </div>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <DeleteRecordButton
-                :url="IncomeController.destroy.url(income!.id)"
+                :url="IncomeController.destroy.url(id)"
                 title="Excluir receita?"
                 description="A receita sai deste mês. Os cadastros não mudam."
                 @deleted="emit('done')"
@@ -98,7 +98,6 @@ const { form, submit } = useRegistryForm(
         v-if="income"
         :key="income.id"
         :url="IncomeController.received.url(income.id)"
-        :fields="{ amount: 'received', date: 'received_on' }"
         :labels="{
             title: 'Recebimento',
             amount: 'Valor recebido',
@@ -106,7 +105,6 @@ const { form, submit } = useRegistryForm(
             settle: 'Marcar como recebida',
             save: 'Salvar recebimento',
             settled: 'Recebida',
-            undo: 'Desfazer',
         }"
         :expected-cents="income.expectedCents"
         :settled-cents="income.receivedCents"

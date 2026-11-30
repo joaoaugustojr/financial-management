@@ -49,7 +49,7 @@ const kind = computed({
             source?.name ??
             'Cartões precisam dos dias de fechamento e vencimento.'
         "
-        :is-editing="!!source"
+        :record-id="source?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -80,7 +80,7 @@ const kind = computed({
                     id="source-closing"
                     v-model="form.closing_day"
                     :max-digits="2"
-                    :aria-invalid="!!form.errors.closing_day"
+                    :invalid="!!form.errors.closing_day"
                 />
                 <InputError :message="form.errors.closing_day" />
             </div>
@@ -90,15 +90,15 @@ const kind = computed({
                     id="source-due"
                     v-model="form.due_day"
                     :max-digits="2"
-                    :aria-invalid="!!form.errors.due_day"
+                    :invalid="!!form.errors.due_day"
                 />
                 <InputError :message="form.errors.due_day" />
             </div>
         </div>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <ArchiveRecordButton
-                :url="PaymentSourceController.archived.url(source!.id)"
+                :url="PaymentSourceController.archived.url(id)"
                 @archived="emit('done')"
             />
         </template>

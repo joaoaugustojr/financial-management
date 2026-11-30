@@ -1,61 +1,36 @@
 <script setup lang="ts">
-import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { CalendarDays } from '@lucide/vue';
+import { ref, watch } from 'vue';
+import CalendarPopover from '@/components/forms/CalendarPopover.vue';
+import PickerButton from '@/components/forms/PickerButton.vue';
 import { Button } from '@/components/ui/button';
 import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
-import PickerButton from '@/components/forms/PickerButton.vue';
-import { currentMonthInput } from '@/lib/months';
+    currentMonthInput,
+    formatMonthLong,
+    monthValue,
+    parseMonth,
+    shortMonthName,
+} from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
 const props = defineProps<{
-    id: string;
+    id?: string;
     invalid?: boolean;
     optional?: boolean;
     placeholder?: string;
 }>();
 const model = defineModel<string>({ required: true });
 
-const MONTHS = [
-    'jan',
-    'fev',
-    'mar',
-    'abr',
-    'mai',
-    'jun',
-    'jul',
-    'ago',
-    'set',
-    'out',
-    'nov',
-    'dez',
-];
-const LONG = new Intl.DateTimeFormat('pt-BR', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-});
-
 const isOpen = ref(false);
-const shownYear = ref(new Date().getFullYear());
+const shownYear = ref(parseMonth(currentMonthInput()).year);
 
 watch(isOpen, (open) => {
     if (open) {
-        shownYear.value = Number(
-            (model.value || currentMonthInput()).slice(0, 4),
-        );
+        shownYear.value = parseMonth(model.value || currentMonthInput()).year;
     }
 });
 
-const label = computed(() =>
-    model.value ? LONG.format(new Date(`${model.value}-01T00:00:00Z`)) : '',
-);
-
-const valueFor = (index: number) =>
-    `${shownYear.value}-${String(index + 1).padStart(2, '0')}`;
+const valueFor = (index: number) => monthValue(shownYear.value, index);
 
 const choose = (value: string) => {
     model.value = value;
@@ -64,86 +39,52 @@ const choose = (value: string) => {
 </script>
 
 <template>
-    <Popover v-model:open="isOpen">
-        <PopoverTrigger as-child>
-            <slot name="trigger" :label="label">
+    <CalendarPopover
+        v-model:open="isOpen"
+        :title="String(shownYear)"
+        :step-labels="['Ano anterior', 'Próximo ano']"
+        today-label="Este mês"
+        :optional="optional"
+        @step="shownYear += $event"
+        @clear="choose('')"
+        @today="choose(currentMonthInput())"
+    >
+        <template #trigger>
+            <slot name="trigger">
                 <PickerButton
                     :id="props.id"
                     :aria-invalid="props.invalid"
-                    :is-empty="!label"
+                    :is-empty="!model"
                     :icon="CalendarDays"
                 >
                     <span class="first-letter:uppercase">{{
-                        label || (props.placeholder ?? 'Escolher mês')
+                        model
+                            ? formatMonthLong(model)
+                            : (props.placeholder ?? 'Escolher mês')
                     }}</span>
                 </PickerButton>
             </slot>
-        </PopoverTrigger>
-        <PopoverContent class="w-72 p-3" align="start">
-            <div class="flex items-center justify-between">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Ano anterior"
-                    @click="shownYear--"
-                >
-                    <ChevronLeft />
-                </Button>
-                <span class="text-sm font-semibold tabular-nums">{{
-                    shownYear
-                }}</span>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Próximo ano"
-                    @click="shownYear++"
-                >
-                    <ChevronRight />
-                </Button>
-            </div>
-            <div class="mt-3 grid grid-cols-4 gap-1" role="grid">
-                <Button
-                    v-for="(month, index) in MONTHS"
-                    :key="month"
-                    type="button"
-                    size="sm"
-                    :variant="model === valueFor(index) ? 'default' : 'ghost'"
-                    :class="
-                        cn(
-                            'font-normal',
-                            model !== valueFor(index) &&
-                                valueFor(index) === currentMonthInput() &&
-                                'bg-accent',
-                        )
-                    "
-                    :aria-pressed="model === valueFor(index)"
-                    @click="choose(valueFor(index))"
-                >
-                    {{ month }}
-                </Button>
-            </div>
-            <div class="mt-3 flex justify-between border-t border-border pt-3">
-                <Button
-                    v-if="props.optional"
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    @click="choose('')"
-                >
-                    Limpar
-                </Button>
-                <span v-else></span>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    @click="choose(currentMonthInput())"
-                >
-                    Este mês
-                </Button>
-            </div>
-        </PopoverContent>
-    </Popover>
+        </template>
+        <div class="mt-3 grid grid-cols-4 gap-1">
+            <Button
+                v-for="index in 12"
+                :key="index"
+                type="button"
+                size="sm"
+                :variant="model === valueFor(index - 1) ? 'default' : 'ghost'"
+                :class="
+                    cn(
+                        'font-normal',
+                        model !== valueFor(index - 1) &&
+                            valueFor(index - 1) === currentMonthInput() &&
+                            'bg-accent',
+                    )
+                "
+                :aria-pressed="model === valueFor(index - 1)"
+                @click="choose(valueFor(index - 1))"
+            >
+                {{ shortMonthName(index - 1) }}
+            </Button>
+        </div>
+    </CalendarPopover>
 </template>

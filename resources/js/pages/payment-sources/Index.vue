@@ -13,6 +13,7 @@ import { useRegistryEditor } from '@/composables/useRegistryEditor';
 import { paymentKinds } from '@/lib/paymentKinds';
 import { setArchived } from '@/lib/registry';
 import type { PaymentSourceData } from '@/types/generated';
+import IconTile from '@/components/IconTile.vue';
 
 const props = defineProps<{
     sources: PaymentSourceData[];
@@ -52,21 +53,13 @@ const detail = (source: PaymentSourceData) =>
             :key="source.id"
             :class="[
                 'gap-3 px-6',
-                isEditing(source.id) && 'ring-2 ring-ring',
+                isEditing(source.id) && 'bg-accent',
                 source.archived && 'opacity-60',
             ]"
         >
             <div class="flex items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-3">
-                    <span
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary"
-                    >
-                        <component
-                            :is="paymentKinds[source.kind].icon"
-                            class="size-4"
-                            aria-hidden="true"
-                        />
-                    </span>
+                    <IconTile :icon="paymentKinds[source.kind].icon" />
                     <span class="truncate font-semibold">{{
                         source.name
                     }}</span>

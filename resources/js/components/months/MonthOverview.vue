@@ -2,6 +2,7 @@
 import { ArrowDownCircle, ArrowUpCircle, Target, Wallet } from '@lucide/vue';
 import { computed } from 'vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
+import { plural } from '@/lib/plural';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import type { MonthSummaryData } from '@/types/generated';
@@ -21,8 +22,6 @@ const usedPercent = computed(() =>
               (props.summary.expensesCents / props.summary.incomeCents) * 100,
           ),
 );
-const plural = (count: number, one: string, many: string) =>
-    `${count} ${count === 1 ? one : many}`;
 </script>
 
 <template>
@@ -114,7 +113,7 @@ const plural = (count: number, one: string, many: string) =>
             }}</span>
             <div class="flex flex-wrap gap-2">
                 <StatusBadge
-                    status="paid"
+                    tone="positive"
                     :label="`${formatMoney(summary.receivedCents)} recebido`"
                 />
             </div>
@@ -134,12 +133,12 @@ const plural = (count: number, one: string, many: string) =>
             }}</span>
             <div class="flex flex-wrap gap-2">
                 <StatusBadge
-                    status="pending"
-                    :label="plural(summary.pendingCount, 'a pagar', 'a pagar')"
+                    tone="pending"
+                    :label="`${summary.pendingCount} a pagar`"
                 />
                 <StatusBadge
                     v-if="summary.overdueCount > 0"
-                    status="overdue"
+                    tone="negative"
                     :label="plural(summary.overdueCount, 'vencida', 'vencidas')"
                 />
             </div>

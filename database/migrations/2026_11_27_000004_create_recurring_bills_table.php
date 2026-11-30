@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('recurring_bills', function (Blueprint $table) {
@@ -38,9 +35,6 @@ return new class extends Migration
         DB::statement('ALTER TABLE recurring_bills ADD CONSTRAINT recurring_bills_months_check CHECK (extract(day from starts_month) = 1 AND (ends_month IS NULL OR (extract(day from ends_month) = 1 AND ends_month >= starts_month)))');
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('recurring_bills');

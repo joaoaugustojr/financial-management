@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Input } from '@/components/ui/input';
 
-const props = defineProps<{ maxDigits: number }>();
+const props = defineProps<{ maxDigits: number; invalid?: boolean }>();
 const model = defineModel<string>({ required: true });
 
 const keepDigits = (event: Event) => {
@@ -18,6 +18,7 @@ const keepDigits = (event: Event) => {
         inputmode="numeric"
         autocomplete="off"
         :maxlength="maxDigits"
+        :aria-invalid="invalid"
         @input="keepDigits"
     />
 </template>

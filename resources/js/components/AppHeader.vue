@@ -2,9 +2,10 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { CalendarDays, Menu, SlidersHorizontal } from '@lucide/vue';
 import { computed } from 'vue';
+import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import AppLogo from '@/components/AppLogo.vue';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -20,7 +21,7 @@ import {
 } from '@/components/ui/sheet';
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import { getInitials } from '@/composables/useInitials';
+import { getInitials } from '@/lib/initials';
 import { isRegistryUrl, registrySections } from '@/lib/registry';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -34,7 +35,8 @@ const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
         title: 'Mês',
         href: dashboard(),
         icon: CalendarDays,
-        matches: (path) => path.startsWith('/months'),
+        matches: (path) =>
+            path.startsWith(MonthController.show.definition.url.split('{')[0]),
     },
     {
         title: 'Cadastros',
@@ -142,15 +144,10 @@ const linkClass = (item: (typeof navItems)[number]) => [
                             aria-label="Menu do usuário"
                         >
                             <Avatar class="size-8">
-                                <AvatarImage
-                                    v-if="auth.user.avatar"
-                                    :src="auth.user.avatar"
-                                    :alt="auth.user.name"
-                                />
                                 <AvatarFallback
                                     class="bg-secondary text-xs font-semibold text-foreground"
                                 >
-                                    {{ getInitials(auth.user?.name) }}
+                                    {{ getInitials(auth.user.name) }}
                                 </AvatarFallback>
                             </Avatar>
                         </Button>

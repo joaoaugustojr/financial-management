@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegistryForm } from '@/composables/useRegistryForm';
 import { centsToInput } from '@/lib/money';
-import { currentMonthInput, monthToInput } from '@/lib/months';
+import { currentMonthInput, monthToInput } from '@/lib/dates';
 import type { RecurringIncomeData } from '@/types/generated';
 
 const props = defineProps<{ income: RecurringIncomeData | null }>();
@@ -42,7 +42,7 @@ const { form, submit } = useRegistryForm(
             income?.name ??
             'Entra sozinha em todo mês aberto. Receitas avulsas são lançadas no próprio mês.'
         "
-        :is-editing="!!income"
+        :record-id="income?.id ?? null"
         :processing="form.processing"
         @submit="submit"
     >
@@ -73,7 +73,7 @@ const { form, submit } = useRegistryForm(
                     id="income-day"
                     v-model="form.day_of_month"
                     :max-digits="2"
-                    :aria-invalid="!!form.errors.day_of_month"
+                    :invalid="!!form.errors.day_of_month"
                 />
                 <InputError :message="form.errors.day_of_month" />
             </div>
@@ -101,9 +101,9 @@ const { form, submit } = useRegistryForm(
             </div>
         </div>
 
-        <template #secondary>
+        <template #secondary="{ id }">
             <DeleteRecordButton
-                :url="RecurringIncomeController.destroy.url(income!.id)"
+                :url="RecurringIncomeController.destroy.url(id)"
                 title="Excluir receita recorrente?"
                 description="Ela deixa de entrar nos próximos meses. Meses já abertos não mudam."
                 @deleted="emit('done')"
