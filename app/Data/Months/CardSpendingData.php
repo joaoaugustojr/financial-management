@@ -2,12 +2,15 @@
 
 namespace App\Data\Months;
 
+use App\Enums\BillStatus;
 use App\Models\CardTransaction;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 
 /**
  * My own card spending in the month for one subcategory, card and "para quem":
- * the sum of the invoice's transactions, third parties left out.
+ * the sum of the invoice's transactions, third parties left out. Its status is the
+ * invoice's, since the invoice is what gets paid.
  */
 class CardSpendingData extends Data
 {
@@ -22,6 +25,7 @@ class CardSpendingData extends Data
         public ?string $personName,
         public int $totalCents,
         public int $transactionsCount,
+        public BillStatus $status,
         public array $transactions,
     ) {}
 
@@ -32,7 +36,7 @@ class CardSpendingData extends Data
      *
      * @param  list<CardSpendingTransactionData>  $transactions
      */
-    public static function fromAggregate(CardTransaction $row, array $transactions): self
+    public static function fromAggregate(CardTransaction $row, array $transactions, CarbonImmutable $today): self
     {
         return new self(
             key: self::keyOf($row),
@@ -42,6 +46,7 @@ class CardSpendingData extends Data
             personName: $row->person?->name,
             totalCents: (int) $row->getAttribute('total_cents'),
             transactionsCount: (int) $row->getAttribute('transactions_count'),
+            status: $row->statement->status($today),
             transactions: $transactions,
         );
     }

@@ -220,9 +220,21 @@ const copyBoleto = async (line: string) => {
                         @click="toggleRow(row.key)"
                     >
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate font-medium">{{
-                                row.subcategoryName ?? 'Sem categoria'
-                            }}</span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="truncate font-medium">{{
+                                    row.subcategoryName ?? 'Sem categoria'
+                                }}</span>
+                                <ChevronDown
+                                    :class="
+                                        cn(
+                                            'size-4 shrink-0 text-muted-foreground transition-transform',
+                                            !expanded.has(row.key) &&
+                                                '-rotate-90',
+                                        )
+                                    "
+                                    aria-hidden="true"
+                                />
+                            </span>
                             <span class="block text-sm text-muted-foreground">{{
                                 spendingMeta(row)
                             }}</span>
@@ -232,14 +244,9 @@ const copyBoleto = async (line: string) => {
                             >{{ formatMoney(row.totalCents) }}</span
                         >
                         <span class="hidden w-24 shrink-0 justify-end sm:flex">
-                            <ChevronDown
-                                :class="
-                                    cn(
-                                        'size-4 text-muted-foreground transition-transform',
-                                        !expanded.has(row.key) && '-rotate-90',
-                                    )
-                                "
-                                aria-hidden="true"
+                            <StatusBadge
+                                :tone="billStatuses[row.status].tone"
+                                :label="billStatuses[row.status].label"
                             />
                         </span>
                     </button>

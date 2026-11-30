@@ -21,6 +21,7 @@ subcategoryName: string | null,
 personName: string | null,
 totalCents: number,
 transactionsCount: number,
+status: BillStatus,
 transactions: CardSpendingTransactionData[],
 };
 export type CardSpendingTransactionData = {

@@ -145,7 +145,7 @@ class ShowMonthAction
     private function group(string $key, string $name, ?CategoryIcon $icon, Collection $bills, Collection $spending, array $transactions, CarbonImmutable $today): ExpenseGroupData
     {
         $billData = $bills->map(fn (Bill $bill) => BillData::fromModel($bill, $today));
-        $spendingData = $spending->map(fn (CardTransaction $row) => CardSpendingData::fromAggregate($row, $transactions[CardSpendingData::keyOf($row)] ?? []));
+        $spendingData = $spending->map(fn (CardTransaction $row) => CardSpendingData::fromAggregate($row, $transactions[CardSpendingData::keyOf($row)] ?? [], $today));
 
         return new ExpenseGroupData(
             key: $key,
