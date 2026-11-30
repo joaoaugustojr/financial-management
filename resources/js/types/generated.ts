@@ -103,6 +103,13 @@ subcategoryId: number,
 personId: number | null,
 reimbursedById: number | null,
 };
+export type EndingInstallmentData = {
+id: number,
+name: string,
+lastMonth: string,
+installment: string,
+cents: number,
+};
 export type ExpenseGroupData = {
 key: string,
 name: string,
@@ -189,6 +196,32 @@ export type PersonData = {
 id: number,
 name: string,
 archived: boolean,
+};
+export type ProjectionCellData = {
+cents: number,
+isEstimated: boolean,
+installment: string | null,
+};
+export type ProjectionGroupData = {
+key: string,
+name: string,
+icon: CategoryIcon | null,
+rows: ProjectionRowData[],
+totals: number[],
+};
+export type ProjectionMonthData = {
+month: string,
+isOpen: boolean,
+incomeCents: number,
+expensesCents: number,
+balanceCents: number,
+accumulatedCents: number,
+};
+export type ProjectionRowData = {
+key: string,
+name: string,
+personName: string | null,
+cells: ProjectionCellData[],
 };
 export type RecurringBillData = {
 id: number,

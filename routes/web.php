@@ -11,6 +11,7 @@ use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\MonthController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\ProjectionController;
 use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\SubcategoryController;
@@ -56,6 +57,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('card-statements/{cardStatement}/split', 'split')->name('card-statements.split');
         Route::delete('card-statements/{cardStatement}/split', 'unsplit')->name('card-statements.unsplit');
     });
+
+    Route::get('projection', [ProjectionController::class, 'index'])->name('projection.index');
 
     Route::patch('card-transactions/classification', [CardTransactionController::class, 'categorize'])->name('card-transactions.categorize');
 

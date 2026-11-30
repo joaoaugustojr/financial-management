@@ -234,6 +234,18 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **O segundo parcelamento de fatura em diante usa a subcategoria do anterior**, em vez de procurar "Encargos financeiros" pelo nome. Assim, renomear ou mover essa categoria em Cadastros não cria outra igual. "Encargos financeiros → Parcelamento de fatura" só é criada no primeiro parcelamento. A linha "Parcelado para os próximos meses" mostra o nome dessa subcategoria.
 - **As regras de quando uma fatura pode ser parcelada ficam no servidor** (já parcelada, já paga, sem valor); a tela só mostra o botão quando o servidor permite.
 
+### Projeção dos próximos 5 meses (2026-11-30)
+
+- **Rota `/projection`** (item "Projeção" do menu). Mostra os 5 meses depois do mês atual. O mês atual também é calculado, só para servir de ponto de partida do saldo acumulado.
+- **Linhas por subcategoria e "para quem"**, como os blocos da tela do mês, nos blocos por categoria. Receitas, uma linha por receita recorrente (ou avulsa, num mês aberto).
+- **Certo:** contas recorrentes ativas (inclusive as pagas no cartão), receitas recorrentes e as parcelas de todos os parcelamentos (manual, cartão e fatura), com `k/n` quando a linha tem uma parcela só.
+- **Estimado:** a média dos lançamentos do cartão por subcategoria e "para quem", **sem parcelas e sem terceiros**, nas **3 últimas faturas importadas até o mês atual**. A soma é dividida pelo número de meses de histórico, mesmo se a linha não apareceu em todos (uma compra única fica diluída). Com menos de 3 meses, usa os que houver; sem nenhum, não há estimativa e a tela avisa "sem histórico do cartão". Uma célula com qualquer parte estimada é mostrada como estimada.
+- **Recorrente paga no cartão conta uma vez só:** o valor dela sai da média daquela linha (a assinatura também aparece nos lançamentos do cartão). Se a média for menor, a linha fica só com o valor certo.
+- **Parcelamento de cartão de terceiros fica fora:** vale o "reembolsado por" da última parcela importada.
+- **Mês já aberto usa só os valores reais**, iguais aos da tela do mês: contas, minha parte do cartão e, como linha negativa, o que uma fatura parcelada deixa para os meses seguintes. Um mês aberto antes de a fatura chegar fica sem os gastos do cartão até a importação.
+- **"Parcelas que terminam":** parcelamentos (sem terceiros) cuja última parcela cai entre o mês atual e o penúltimo mês projetado, com o valor liberado no mês seguinte. O card de cada mês cita os que terminam nele.
+- **Em aberto:** um parcelamento manual cadastrado com forma de pagamento cartão também vira parcelamento de cartão na importação e conta duas vezes na projeção. Decidir quando aparecer um caso real.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

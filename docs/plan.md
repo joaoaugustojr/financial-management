@@ -56,7 +56,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 
 ## Fase 3 — Projeção e gráficos
 
-- [ ] Projeção dos próximos 5 meses: recorrentes, receitas, parcelas restantes (parcelamentos e cartão), média de 3 meses para variáveis; cada valor marcado certo/estimado; saldo por mês em verde/vermelho. Testes (parcela que termina no meio, virada de ano, menos de 3 meses de histórico, terceiros fora).
+- [x] Projeção dos próximos 5 meses: recorrentes, receitas, parcelas restantes (parcelamentos e cartão), média de 3 meses para variáveis; cada valor marcado certo/estimado; saldo por mês em verde/vermelho. Testes (parcela que termina no meio, virada de ano, menos de 3 meses de histórico, terceiros fora).
 - [ ] Página de gráficos: curva de gastos mês a mês (total e por categoria).
 - [ ] Comparação com o mês anterior: o que subiu e o que caiu, por categoria e por conta.
 - [ ] Contas e lançamentos mais caros do mês.

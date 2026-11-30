@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarDays, Menu, SlidersHorizontal, Upload } from '@lucide/vue';
+import {
+    CalendarDays,
+    Menu,
+    SlidersHorizontal,
+    TrendingUp,
+    Upload,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
+import ProjectionController from '@/actions/App/Http/Controllers/ProjectionController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import AppLogo from '@/components/AppLogo.vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -43,6 +50,11 @@ const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
         title: 'Importar',
         href: CardStatementController.create(),
         icon: Upload,
+    },
+    {
+        title: 'Projeção',
+        href: ProjectionController.index(),
+        icon: TrendingUp,
     },
     {
         title: 'Cadastros',
