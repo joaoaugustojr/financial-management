@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
+use App\Models\Concerns\HasCardClassification;
 use Carbon\CarbonImmutable;
 use Database\Factories\CardTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,13 +24,15 @@ use Illuminate\Support\Carbon;
  * @property int|null $installment_number
  * @property int|null $installments_count
  * @property int $occurrence
+ * @property bool $is_from_link
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['card_statement_id', 'posted_on', 'description', 'amount_cents', 'installment_number', 'installments_count', 'occurrence'])]
+#[Fillable(['card_statement_id', 'posted_on', 'description', 'amount_cents', 'installment_number', 'installments_count', 'occurrence', 'subcategory_id', 'person_id', 'reimbursed_by_id', 'is_from_link'])]
 class CardTransaction extends Model
 {
     use BelongsToAccount;
+    use HasCardClassification;
 
     /** @use HasFactory<CardTransactionFactory> */
     use HasFactory;
@@ -49,6 +52,7 @@ class CardTransaction extends Model
     {
         return [
             'posted_on' => 'immutable_date',
+            'is_from_link' => 'boolean',
         ];
     }
 }

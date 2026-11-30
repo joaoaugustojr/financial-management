@@ -34,7 +34,11 @@ const page = usePage();
 const result = computed(
     () =>
         page.flash.import as
-            | { imported: number; duplicates: number }
+            | {
+                  imported: number;
+                  linked: number;
+                  duplicates: number;
+              }
             | undefined,
 );
 
@@ -212,7 +216,8 @@ const submit = () => {
                         >{{ result.imported }}</span
                     >
                     <span class="text-sm text-muted-foreground"
-                        >lançamentos novos</span
+                        >lançamentos novos · {{ result.linked }} categorizados
+                        pelo vínculo</span
                     >
                 </div>
                 <div

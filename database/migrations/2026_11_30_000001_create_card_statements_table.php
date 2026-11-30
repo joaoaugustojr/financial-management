@@ -40,14 +40,23 @@ return new class extends Migration
             $table->unsignedSmallInteger('installments_count')->nullable();
             // Position among identical rows of the same file, so two equal purchases on one day stay two and a reimport adds nothing.
             $table->unsignedSmallInteger('occurrence');
+            $table->unsignedBigInteger('subcategory_id')->nullable();
+            $table->unsignedBigInteger('person_id')->nullable();
+            $table->unsignedBigInteger('reimbursed_by_id')->nullable();
+            // Set when the import categorized it from a remembered link, not by hand.
+            $table->boolean('is_from_link')->default(false);
             $table->timestamps();
 
             $table->foreign(['card_statement_id', 'account_id'])->references(['id', 'account_id'])->on('card_statements')->cascadeOnDelete();
+            $table->foreign(['subcategory_id', 'account_id'])->references(['id', 'account_id'])->on('subcategories')->restrictOnDelete();
+            $table->foreign(['person_id', 'account_id'])->references(['id', 'account_id'])->on('people')->restrictOnDelete();
+            $table->foreign(['reimbursed_by_id', 'account_id'])->references(['id', 'account_id'])->on('people')->restrictOnDelete();
             $table->unique(['card_statement_id', 'posted_on', 'description', 'amount_cents', 'occurrence']);
         });
 
         DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_installment_check CHECK (installment_number IS NULL AND installments_count IS NULL OR installment_number BETWEEN 1 AND installments_count)');
         DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_occurrence_check CHECK (occurrence >= 1)');
+        DB::statement('ALTER TABLE card_transactions ADD CONSTRAINT card_transactions_link_check CHECK (NOT is_from_link OR subcategory_id IS NOT NULL)');
     }
 
     public function down(): void

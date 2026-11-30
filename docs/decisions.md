@@ -172,6 +172,14 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Resolve o "em aberto para a fase 2" de 2026-11-27:** contas recorrentes e parcelamentos manuais cuja forma de pagamento é cartão de crédito **não viram conta ao abrir o mês**; o valor chega pela fatura. O cadastro continua valendo para a projeção.
 - **Para o passo dos parcelamentos de cartão:** descrição normalizada + `k/n` + cartão não identifica um parcelamento sozinho. Numa fatura real aparecem duas compras diferentes com a mesma descrição e a mesma parcela, com valores diferentes. A ligação vai precisar do valor também, com tolerância de alguns centavos, porque a última parcela costuma diferir por arredondamento.
 
+### Vínculos: memória de categorização (2026-11-30)
+
+- **Chave do vínculo:** a descrição do banco sem o sufixo ` - Parcela k/n`, sem acentos, em minúsculas, com pontuação virando espaço e sem palavras só de números ("Loja X - Parcela 2/3", "LOJA  X" e "Loja* X 1234" viram `loja x`). Números dentro de uma palavra ficam (`99express`). Uma descrição só de números não gera vínculo. Conferido nas faturas reais: só se juntam variações da mesma loja (parcelas e compra à vista).
+- **Sem semelhança aproximada:** nomes que o banco corta de jeitos diferentes ("…Primaver" e "…Primavera") continuam sendo vínculos diferentes.
+- **Um vínculo por chave e por conta** (`description_links`), com subcategoria (obrigatória), "para quem" e "reembolsado por". **Categorizar cria ou substitui o vínculo:** vale a última escolha. Categorizar não muda outros lançamentos já gravados; a tela manda todos os lançamentos do grupo de uma vez.
+- **O vínculo só age na importação:** lançamentos novos com vínculo chegam categorizados e marcados como "pelo vínculo". Reimportar não toca lançamentos que já existem, então uma categorização feita à mão nunca é desfeita por um vínculo.
+- **Rota:** `PATCH /card-transactions/classification` (`ids`, `subcategory_id`, `person_id`, `reimbursed_by_id`). A tela de categorização rápida é o próximo passo.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

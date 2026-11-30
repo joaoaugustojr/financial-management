@@ -3,6 +3,7 @@
 use App\Enums\InstallmentOrigin;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CardStatementController;
+use App\Http\Controllers\CardTransactionController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
@@ -52,6 +53,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('months/{month}/card-statements', 'store')->middleware('throttle:10,1')->name('card-statements.store');
         Route::patch('card-statements/{cardStatement}/paid', 'paid')->name('card-statements.paid');
     });
+
+    Route::patch('card-transactions/classification', [CardTransactionController::class, 'categorize'])->name('card-transactions.categorize');
 
     Route::controller(CategoryController::class)->group(function () {
         Route::get('categories', 'index')->name('categories.index');

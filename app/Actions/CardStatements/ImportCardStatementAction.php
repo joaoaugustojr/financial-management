@@ -4,9 +4,12 @@ namespace App\Actions\CardStatements;
 
 use App\Data\CardStatements\ImportCardStatementData;
 use App\Models\CardStatement;
+use App\Models\DescriptionLink;
 use App\Models\PaymentMonth;
 use App\Models\PaymentSource;
+use App\Support\CardStatements\DescriptionKey;
 use App\Support\CardStatements\NubankStatementParser;
+use App\Support\CardStatements\StatementLine;
 use App\Support\Months\Month;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,9 +22,10 @@ class ImportCardStatementAction
     /**
      * Adds the file's transactions to the card's invoice of the month, creating the
      * invoice on the first import. Rows already imported are skipped, so the same
-     * file (or a fuller export of it) can be sent again.
+     * file (or a fuller export of it) can be sent again and never overwrites a
+     * categorization. New rows whose description has a link arrive categorized.
      *
-     * @return array{imported: int, duplicates: int}
+     * @return array{imported: int, linked: int, duplicates: int}
      */
     public function handle(PaymentMonth $month, ImportCardStatementData $data): array
     {
@@ -39,9 +43,14 @@ class ImportCardStatementAction
                 ['due_date' => Month::dayIn($month->payment_month, (int) $card->due_day)],
             );
 
+            $keys = array_map(fn (StatementLine $line) => DescriptionKey::from($line->description), $lines);
+            $links = DescriptionLink::whereIn('description', array_filter($keys))->get()->keyBy('description');
             $imported = 0;
+            $linked = 0;
 
-            foreach ($lines as $line) {
+            foreach ($lines as $index => $line) {
+                $link = $links->get((string) $keys[$index]);
+
                 $transaction = $statement->transactions()->firstOrCreate([
                     'posted_on' => $line->postedOn,
                     'description' => $line->description,
@@ -50,12 +59,15 @@ class ImportCardStatementAction
                 ], [
                     'installment_number' => $line->installmentNumber,
                     'installments_count' => $line->installmentsCount,
+                    ...($link?->cardClassificationAttributes() ?? []),
+                    'is_from_link' => $link !== null,
                 ]);
 
                 $imported += (int) $transaction->wasRecentlyCreated;
+                $linked += (int) ($transaction->wasRecentlyCreated && $link !== null);
             }
 
-            return ['imported' => $imported, 'duplicates' => count($lines) - $imported];
+            return ['imported' => $imported, 'linked' => $linked, 'duplicates' => count($lines) - $imported];
         });
     }
 }

@@ -25,6 +25,12 @@ dueDate: string,
 paidOn: string | null,
 status: BillStatus,
 };
+export type CategorizeTransactionsData = {
+ids: number[],
+subcategory_id: number,
+person_id: number | null,
+reimbursed_by_id: number | null,
+};
 export type CategoryData = {
 id: number,
 name: string,

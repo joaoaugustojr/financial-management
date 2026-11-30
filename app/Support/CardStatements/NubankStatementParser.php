@@ -19,7 +19,7 @@ final class NubankStatementParser
     /** The previous invoice being paid; it is not a charge of this one. */
     private const PAYMENT_TITLE = 'Pagamento recebido';
 
-    private const INSTALLMENT_PATTERN = '/ - Parcela (\d{1,3})\/(\d{1,3})$/';
+    public const INSTALLMENT_PATTERN = '/ - Parcela (\d{1,3})\/(\d{1,3})$/';
 
     /**
      * @return list<StatementLine>
