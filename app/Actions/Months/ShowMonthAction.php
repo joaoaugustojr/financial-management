@@ -38,7 +38,7 @@ class ShowMonthAction
 
         $spending = CardTransaction::query()
             ->whereHas('statement', fn ($query) => $query->where('payment_month', $month))
-            ->whereNull('reimbursed_by_id')
+            ->mine()
             ->with(['statement.paymentSource', 'subcategory.category', 'person'])
             ->orderByDesc('posted_on')
             ->orderByDesc('id')
@@ -76,7 +76,7 @@ class ShowMonthAction
 
         $shares = CardTransaction::query()
             ->whereIn('card_statement_id', $statements->modelKeys())
-            ->whereNotNull('reimbursed_by_id')
+            ->thirdParty()
             ->selectRaw('card_statement_id, reimbursed_by_id, sum(amount_cents) as total_cents, count(*) as transactions_count')
             ->groupBy('card_statement_id', 'reimbursed_by_id')
             ->get()

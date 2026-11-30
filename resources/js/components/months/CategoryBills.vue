@@ -15,6 +15,7 @@ import { billStatuses } from '@/lib/billStatus';
 import { statementImportUrl } from '@/lib/cardStatements';
 import { formatDay, formatShortDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { forPerson } from '@/lib/names';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type {
@@ -76,9 +77,7 @@ const billMeta = (bill: BillData) => {
         pending: `vence ${formatDay(bill.dueDate)}`,
         overdue: `venceu ${formatDay(bill.dueDate)}`,
     }[bill.status];
-    const person = bill.classification.personName
-        ? ` · para ${bill.classification.personName}`
-        : '';
+    const person = forPerson(bill.classification.personName);
 
     const expected =
         bill.paidCents !== null && bill.paidCents !== bill.expectedCents
@@ -89,7 +88,7 @@ const billMeta = (bill: BillData) => {
 };
 
 const spendingMeta = (row: CardSpendingData) => {
-    const person = row.personName ? ` · para ${row.personName}` : '';
+    const person = forPerson(row.personName);
 
     return `${row.cardName} · ${plural(row.transactionsCount, 'lançamento', 'lançamentos')}${person}`;
 };

@@ -30,8 +30,6 @@ class BillData extends Data
      */
     public static function fromModel(Bill $bill, CarbonImmutable $today): self
     {
-        $number = $bill->installmentPlan?->schedule()->numberIn($bill->payment_month);
-
         return new self(
             id: $bill->id,
             name: $bill->name,
@@ -43,7 +41,7 @@ class BillData extends Data
             paidOn: $bill->paid_on?->toDateString(),
             boletoLine: $bill->boleto_line,
             status: $bill->status($today),
-            installment: $number === null ? null : "{$number}/{$bill->installmentPlan->installments_count}",
+            installment: $bill->installmentPlan?->schedule()->labelIn($bill->payment_month),
             isRecurring: $bill->recurring_bill_id !== null,
         );
     }

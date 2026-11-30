@@ -38,11 +38,4 @@ final readonly class ProjectedCharge
     {
         return $month->gte($this->from) && ($this->until === null || $month->lte($this->until));
     }
-
-    public function installmentIn(CarbonImmutable $month): ?string
-    {
-        $number = $this->schedule?->numberIn($month);
-
-        return $number === null ? null : "{$number}/{$this->schedule->count}";
-    }
 }

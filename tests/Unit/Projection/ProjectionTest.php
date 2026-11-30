@@ -30,6 +30,16 @@ test('an installment plan ending mid-window across the year stops after its last
         ->and($cells['car'])->not->toHaveKey(2);
 });
 
+test('a row mixing a recurring bill and one plan keeps the plan\'s k/n', function () {
+    $recurring = new ProjectedCharge('house', 20000, projectionMonth('2027-01'));
+    $plan = ProjectedCharge::installments('house', 95000, new InstallmentSchedule(projectionMonth('2027-01'), 3));
+
+    $cells = Projection::cells(projectionMonths('2027-01', 1), [$recurring, $plan]);
+
+    expect($cells['house'][0]->cents)->toBe(115000)
+        ->and($cells['house'][0]->installment)->toBe('1/3');
+});
+
 test('a recurring charge only counts inside its active range', function () {
     $charge = new ProjectedCharge('gym', 10000, projectionMonth('2027-02'), projectionMonth('2027-03'));
 

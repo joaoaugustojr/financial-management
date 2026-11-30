@@ -27,11 +27,9 @@ use Illuminate\Support\Collection;
 
 class ShowProjectionAction
 {
-    public const MONTHS = 5;
+    private const MONTHS = 5;
 
-    public const HISTORY_MONTHS = 3;
-
-    private const DEFERRED_ROW = 'deferred';
+    private const HISTORY_MONTHS = 3;
 
     /**
      * The next five months after the current one. The current month is computed too, as
@@ -43,6 +41,7 @@ class ShowProjectionAction
     {
         $current = $today->startOfMonth();
         $months = array_map(fn (int $offset) => $current->addMonthsNoOverflow($offset), range(0, self::MONTHS));
+        $window = array_slice($months, 1, preserve_keys: true);
         $opened = array_values(PaymentMonth::whereIn('payment_month', $months)->pluck('payment_month')->all());
         $plans = $this->plans();
 
@@ -66,13 +65,13 @@ class ShowProjectionAction
 
         return [
             'currentMonth' => Month::format($current),
-            'months' => $this->months($months, $opened, $incomeCells, $expenseCells),
+            'months' => $this->months($months, $window, $opened, $incomeCells, $expenseCells),
             'incomes' => array_values(collect($incomeCells)
-                ->map(fn (array $cells, string $key) => $this->row($key, $incomeNames[$key], null, $cells))
+                ->map(fn (array $cells, string $key) => $this->row($key, $incomeNames[$key], null, $cells, $window))
                 ->filter(fn (ProjectionRowData $row) => $this->hasAmounts($row))
                 ->sortBy('name')
                 ->all()),
-            'expenseGroups' => $this->groups($expenseCells),
+            'expenseGroups' => $this->groups($expenseCells, $window),
             'endingInstallments' => array_values($plans
                 ->filter(fn (InstallmentPlan $plan) => $plan->schedule()->lastMonth()->between($current, $months[self::MONTHS - 1]))
                 ->sortBy(fn (InstallmentPlan $plan) => Month::format($plan->schedule()->lastMonth()).$plan->name)
@@ -80,7 +79,7 @@ class ShowProjectionAction
                     id: $plan->id,
                     name: $plan->name,
                     lastMonth: Month::format($plan->schedule()->lastMonth()),
-                    installment: "{$plan->installments_count}/{$plan->installments_count}",
+                    installment: (string) $plan->schedule()->labelIn($plan->schedule()->lastMonth()),
                     cents: $plan->installment_cents,
                 ))
                 ->all()),
@@ -131,8 +130,7 @@ class ShowProjectionAction
     }
 
     /**
-     * Opened months count what the month screen counts: bills, my own card spending and,
-     * as a negative row, what split invoices leave for the next months.
+     * Opened months count what the month screen counts: bills and my own card spending.
      *
      * @param  list<CarbonImmutable>  $opened
      * @return list<ProjectedCharge>
@@ -147,29 +145,38 @@ class ShowProjectionAction
                 $bill->installmentPlan?->schedule(),
             ));
 
-        $statements = CardStatement::query()->whereIn('payment_month', $opened)->withSum('transactions', 'amount_cents')->get()->keyBy('id');
-
         $spending = CardTransaction::query()
-            ->whereIn('card_statement_id', $statements->keys())
-            ->whereNull('reimbursed_by_id')
-            ->selectRaw('card_statement_id, subcategory_id, person_id, sum(amount_cents) as total_cents')
-            ->groupBy('card_statement_id', 'subcategory_id', 'person_id')
+            ->mine()
+            ->join('card_statements', 'card_statements.id', '=', 'card_transactions.card_statement_id')
+            ->whereIn('card_statements.payment_month', $opened)
+            ->selectRaw('card_statements.payment_month, card_transactions.subcategory_id, card_transactions.person_id, sum(card_transactions.amount_cents) as total_cents')
+            ->groupBy('card_statements.payment_month', 'card_transactions.subcategory_id', 'card_transactions.person_id')
             ->get()
             ->map(fn (CardTransaction $row) => ProjectedCharge::actual(
                 self::expenseRow($row->subcategory_id, $row->person_id),
                 (int) $row->getAttribute('total_cents'),
-                $statements[$row->card_statement_id]->payment_month,
+                CarbonImmutable::parse($row->getAttribute('payment_month')),
             ));
 
-        $deferred = $statements
-            ->map(fn (CardStatement $statement) => ProjectedCharge::actual(
-                self::DEFERRED_ROW,
-                -$statement->deferredCents((int) $statement->getAttribute('transactions_sum_amount_cents')),
-                $statement->payment_month,
-            ))
-            ->filter(fn (ProjectedCharge $charge) => $charge->cents !== 0);
+        return [...$bills->all(), ...$spending->all()];
+    }
 
-        return [...$bills->all(), ...$spending->all(), ...$deferred->values()->all()];
+    /**
+     * @param  list<CarbonImmutable>  $opened
+     * @return array<string, int> month ("2027-01") → cents split invoices leave for the next months
+     */
+    private function deferredByMonth(array $opened): array
+    {
+        return CardStatement::query()
+            ->whereIn('payment_month', $opened)
+            ->whereNotNull('down_payment_cents')
+            ->withSum('transactions', 'amount_cents')
+            ->get()
+            ->groupBy(fn (CardStatement $statement) => Month::format($statement->payment_month))
+            ->map(fn (Collection $statements) => (int) $statements->sum(
+                fn (CardStatement $statement) => $statement->deferredCents((int) $statement->getAttribute('transactions_sum_amount_cents')),
+            ))
+            ->all();
     }
 
     /**
@@ -182,9 +189,9 @@ class ShowProjectionAction
     private function cardSpendingTotals(Collection $historyMonths): array
     {
         return CardTransaction::query()
+            ->mine()
             ->whereHas('statement', fn ($query) => $query->whereIn('payment_month', $historyMonths))
             ->whereNull('installment_plan_id')
-            ->whereNull('reimbursed_by_id')
             ->selectRaw('subcategory_id, person_id, sum(amount_cents) as total_cents')
             ->groupBy('subcategory_id', 'person_id')
             ->get()
@@ -216,33 +223,34 @@ class ShowProjectionAction
     }
 
     /**
-     * @param  list<CarbonImmutable>  $months
+     * @param  list<CarbonImmutable>  $months  the current month first, then the window
+     * @param  array<int, CarbonImmutable>  $window
      * @param  list<CarbonImmutable>  $opened
      * @param  array<string, array<int, ProjectionCellData>>  $incomeCells
      * @param  array<string, array<int, ProjectionCellData>>  $expenseCells
      * @return list<ProjectionMonthData>
      */
-    private function months(array $months, array $opened, array $incomeCells, array $expenseCells): array
+    private function months(array $months, array $window, array $opened, array $incomeCells, array $expenseCells): array
     {
-        $sum = fn (array $cells, int $index) => array_sum(array_map(fn (array $row) => isset($row[$index]) ? $row[$index]->cents : 0, $cells));
-        $accumulated = 0;
+        $deferred = $this->deferredByMonth($opened);
+        $total = fn (array $cells, int $index) => array_sum(array_map(fn (array $row) => isset($row[$index]) ? $row[$index]->cents : 0, $cells));
+        $deferredIn = fn (int $index) => $deferred[Month::format($months[$index])] ?? 0;
+        $expenses = fn (int $index) => $total($expenseCells, $index) - $deferredIn($index);
+        $accumulated = $total($incomeCells, 0) - $expenses(0);
         $result = [];
 
-        foreach ($months as $index => $month) {
-            $income = $sum($incomeCells, $index);
-            $expenses = $sum($expenseCells, $index);
-            $accumulated += $income - $expenses;
-
-            if ($index === 0) {
-                continue;
-            }
+        foreach ($window as $index => $month) {
+            $income = $total($incomeCells, $index);
+            $balance = $income - $expenses($index);
+            $accumulated += $balance;
 
             $result[] = new ProjectionMonthData(
                 month: Month::format($month),
                 isOpen: collect($opened)->contains(fn (CarbonImmutable $opened) => $opened->eq($month)),
                 incomeCents: $income,
-                expensesCents: $expenses,
-                balanceCents: $income - $expenses,
+                deferredCents: $deferredIn($index),
+                expensesCents: $expenses($index),
+                balanceCents: $balance,
                 accumulatedCents: $accumulated,
             );
         }
@@ -252,23 +260,24 @@ class ShowProjectionAction
 
     /**
      * Expense rows in category blocks, in category order; card spending without a
-     * subcategory goes in "Sem categoria", and deferred split invoices come last.
+     * subcategory goes in a last "Sem categoria" block.
      *
      * @param  array<string, array<int, ProjectionCellData>>  $cells
+     * @param  array<int, CarbonImmutable>  $window
      * @return list<ProjectionGroupData>
      */
-    private function groups(array $cells): array
+    private function groups(array $cells, array $window): array
     {
-        $keys = collect($cells)->except(self::DEFERRED_ROW)->keys()->map(fn (string $key) => explode('-', $key));
-        $subcategories = Subcategory::query()->whereKey($keys->pluck(0)->filter())->with('category')->get()->keyBy('id');
-        $people = Person::query()->whereKey($keys->pluck(1)->filter())->pluck('name', 'id');
+        $ids = collect($cells)->keys()->map(fn (string $key) => self::expenseRowIds($key));
+        $subcategories = Subcategory::query()->whereKey($ids->pluck(0)->filter())->with('category')->get()->keyBy('id');
+        $people = Person::query()->whereKey($ids->pluck(1)->filter())->pluck('name', 'id');
 
-        $rows = collect($cells)->except(self::DEFERRED_ROW)
-            ->map(function (array $rowCells, string $key) use ($subcategories, $people): array {
-                [$subcategoryId, $personId] = explode('-', $key);
-                $subcategory = $subcategories->get((int) $subcategoryId);
+        $rows = collect($cells)
+            ->map(function (array $rowCells, string $key) use ($subcategories, $people, $window): array {
+                [$subcategoryId, $personId] = self::expenseRowIds($key);
+                $subcategory = $subcategories->get($subcategoryId);
 
-                return [$subcategory, $this->row($key, $subcategory->name ?? 'Sem categoria', $people->get((int) $personId), $rowCells)];
+                return [$subcategory, $this->row($key, $subcategory->name ?? 'Sem categoria', $people->get($personId), $rowCells, $window)];
             })
             ->filter(fn (array $pair) => $this->hasAmounts($pair[1]))
             ->sortBy([fn (array $pair) => $pair[0]->position ?? 0, fn (array $pair) => $pair[1]->personName ?? '']);
@@ -290,12 +299,6 @@ class ShowProjectionAction
             $groups->push($this->group('uncategorized', 'Sem categoria', $uncategorized->all()));
         }
 
-        $deferred = $this->row(self::DEFERRED_ROW, 'Parcelado para os próximos meses', null, $cells[self::DEFERRED_ROW] ?? []);
-
-        if ($this->hasAmounts($deferred)) {
-            $groups->push($this->group(self::DEFERRED_ROW, $deferred->name, [$deferred]));
-        }
-
         return array_values($groups->all());
     }
 
@@ -312,24 +315,23 @@ class ShowProjectionAction
             icon: $icon,
             rows: $rows,
             totals: array_map(
-                fn (int $index) => array_sum(array_map(fn (ProjectionRowData $row) => $row->cells[$index]->cents, $rows)),
-                range(0, self::MONTHS - 1),
+                fn (int $column) => array_sum(array_map(fn (ProjectionRowData $row) => $row->cells[$column]->cents, $rows)),
+                array_keys($rows[0]->cells),
             ),
         );
     }
 
     /**
-     * Keeps only the projected months (the current month, index 0, is left out).
-     *
      * @param  array<int, ProjectionCellData>  $cells
+     * @param  array<int, CarbonImmutable>  $window
      */
-    private function row(string $key, string $name, ?string $personName, array $cells): ProjectionRowData
+    private function row(string $key, string $name, ?string $personName, array $cells, array $window): ProjectionRowData
     {
         return new ProjectionRowData(
             key: $key,
             name: $name,
             personName: $personName,
-            cells: array_map(fn (int $index) => $cells[$index] ?? new ProjectionCellData(0, false, null), range(1, self::MONTHS)),
+            cells: array_map(fn (int $index) => $cells[$index] ?? new ProjectionCellData(0, false, null), array_keys($window)),
         );
     }
 
@@ -341,5 +343,15 @@ class ShowProjectionAction
     private static function expenseRow(?int $subcategoryId, ?int $personId): string
     {
         return "{$subcategoryId}-{$personId}";
+    }
+
+    /**
+     * @return array{0: int|null, 1: int|null}
+     */
+    private static function expenseRowIds(string $row): array
+    {
+        [$subcategoryId, $personId] = explode('-', $row, 2);
+
+        return [$subcategoryId === '' ? null : (int) $subcategoryId, $personId === '' ? null : (int) $personId];
     }
 }

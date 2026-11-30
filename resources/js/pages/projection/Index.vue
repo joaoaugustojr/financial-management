@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { AlertCircle, TrendingUp } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { TrendingUp } from '@lucide/vue';
+import { ref } from 'vue';
 import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
 import ProjectionTable from '@/components/projection/ProjectionTable.vue';
+import ShortfallAlert from '@/components/projection/ShortfallAlert.vue';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { formatMonthTitle, monthName } from '@/lib/dates';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
-import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type {
     EndingInstallmentData,
@@ -41,41 +41,6 @@ const monthNote = (month: ProjectionMonthData) => {
 
     return month.isOpen ? 'Mês já aberto: valores reais' : '';
 };
-
-const shortMonths = computed(() =>
-    props.months.filter((month) => month.balanceCents < 0),
-);
-
-const worstMonth = computed(() =>
-    shortMonths.value.reduce<ProjectionMonthData | null>(
-        (worst, month) =>
-            worst === null || month.balanceCents < worst.balanceCents
-                ? month
-                : worst,
-        null,
-    ),
-);
-
-const firstNegativeAccumulated = computed(() =>
-    props.months.find((month) => month.accumulatedCents < 0),
-);
-
-const listMonths = (months: ProjectionMonthData[]) => {
-    const names = months.map((month) => monthName(month.month));
-
-    return names.length === 1
-        ? names[0]
-        : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
-};
-
-const capitalize = (text: string) =>
-    `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
-const historyLabel = computed(() =>
-    props.historyMonthsCount === 0
-        ? `sem faturas até ${monthName(props.currentMonth)}`
-        : `média de ${plural(props.historyMonthsCount, 'mês', 'meses')}`,
-);
 </script>
 
 <template>
@@ -143,44 +108,7 @@ const historyLabel = computed(() =>
             </div>
         </section>
 
-        <section
-            v-if="worstMonth"
-            role="alert"
-            class="flex flex-wrap items-center gap-4 rounded-xl border border-negative/35 bg-card px-6 py-4 shadow-sm"
-        >
-            <h2 class="flex items-center gap-3 font-semibold">
-                <IconTile
-                    :icon="AlertCircle"
-                    class="size-7 bg-negative-soft text-negative"
-                />
-                Atenção
-            </h2>
-            <p class="min-w-64 flex-1">
-                {{ capitalize(listMonths(shortMonths)) }}
-                {{ shortMonths.length === 1 ? 'fica' : 'ficam' }} no vermelho.
-                <template v-if="shortMonths.length > 1">
-                    O pior é {{ monthName(worstMonth.month) }}, com
-                </template>
-                <template v-else>Falta</template>
-                <strong class="font-semibold text-negative tabular-nums">{{
-                    formatSignedMoney(worstMonth.balanceCents)
-                }}</strong
-                >.
-                <template v-if="firstNegativeAccumulated">
-                    O acumulado fica negativo em
-                    <strong class="font-semibold">{{
-                        monthName(firstNegativeAccumulated.month)
-                    }}</strong
-                    >.
-                </template>
-                <template v-else>
-                    Com o que sobra dos outros meses, o
-                    <strong class="font-semibold"
-                        >acumulado segue positivo</strong
-                    >.
-                </template>
-            </p>
-        </section>
+        <ShortfallAlert :months="months" />
 
         <section
             v-if="endingInstallments.length > 0"
@@ -220,47 +148,17 @@ const historyLabel = computed(() =>
             </ul>
         </section>
 
-        <section class="rounded-xl border border-border bg-card shadow-sm">
-            <div
-                class="flex flex-wrap items-center justify-between gap-4 px-6 py-5"
-            >
-                <div>
-                    <h2 class="font-semibold">Mês a mês</h2>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        Receitas, despesas por categoria e saldo
-                    </p>
-                </div>
-                <div class="flex flex-wrap gap-4 text-xs text-muted-foreground">
-                    <span
-                        ><span class="font-medium text-foreground tabular-nums"
-                            >Valor</span
-                        >
-                        certo</span
-                    >
-                    <span
-                        ><span
-                            class="border-b border-dashed border-input italic tabular-nums"
-                            >≈ Valor</span
-                        >
-                        estimado · {{ historyLabel }}</span
-                    >
-                </div>
-            </div>
-            <ProjectionTable
-                :current-month="currentMonth"
-                :months="months"
-                :incomes="incomes"
-                :expense-groups="expenseGroups"
-                :show-details="showDetails"
-            />
-        </section>
+        <ProjectionTable
+            :current-month="currentMonth"
+            :months="months"
+            :incomes="incomes"
+            :expense-groups="expenseGroups"
+            :history-months-count="historyMonthsCount"
+            :show-details="showDetails"
+        />
 
         <p class="text-sm text-muted-foreground">
             Gastos de terceiros (reembolsados) ficam fora da projeção.
-            <template v-if="historyMonthsCount === 0">
-                Sem faturas importadas até {{ monthName(currentMonth) }}, os
-                gastos variáveis do cartão ainda não entram.
-            </template>
         </p>
     </div>
 </template>

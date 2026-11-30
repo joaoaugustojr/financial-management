@@ -50,7 +50,7 @@ class CardStatement extends Model
     {
         $query->with(['paymentSource', 'splitPlan.subcategory'])
             ->withSum('transactions', 'amount_cents')
-            ->withSum(['transactions as third_party_cents' => fn (Builder $query) => $query->whereNotNull('reimbursed_by_id')], 'amount_cents')
+            ->withSum(['transactions as third_party_cents' => fn ($query) => $query->thirdParty()], 'amount_cents')
             ->withCount('transactions');
     }
 

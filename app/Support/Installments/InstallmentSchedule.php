@@ -30,6 +30,21 @@ final readonly class InstallmentSchedule
         return $number >= 1 && $number <= $this->count ? $number : null;
     }
 
+    /**
+     * "k/n" of the installment that falls in the month, or null outside the plan.
+     */
+    public function labelIn(CarbonImmutable $month): ?string
+    {
+        $number = $this->numberIn($month);
+
+        return $number === null ? null : self::label($number, $this->count);
+    }
+
+    public static function label(int $number, int $count): string
+    {
+        return "{$number}/{$count}";
+    }
+
     public function dueUpTo(CarbonImmutable $month): int
     {
         return max(0, min($this->count, $this->ordinal($month)));

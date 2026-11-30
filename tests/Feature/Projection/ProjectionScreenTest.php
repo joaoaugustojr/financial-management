@@ -104,7 +104,7 @@ test('an opened month shows the same balance as the month screen', function () {
             ->where('months.0.isOpen', true)
             ->where('months.0.incomeCents', $summary['incomeCents'])
             ->where('months.0.expensesCents', $summary['expensesCents'])
-            ->where('expenseGroups', fn ($groups) => collect($groups)->last()['key'] === 'deferred'));
+            ->where('months.0.deferredCents', 120000 - 30000));
 });
 
 test('another account\'s registry never reaches the projection', function () {

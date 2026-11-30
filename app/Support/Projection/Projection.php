@@ -35,7 +35,12 @@ final class Projection
                 }
 
                 $certain[$charge->row] = ($certain[$charge->row] ?? 0) + $charge->cents;
-                $labels[$charge->row][] = $charge->installmentIn($month);
+                $label = $charge->schedule?->labelIn($month);
+
+                if ($label !== null) {
+                    $labels[$charge->row][] = $label;
+                }
+
                 $onCard[$charge->row] = ($onCard[$charge->row] ?? 0) + ($charge->isOnCard ? $charge->cents : 0);
             }
 

@@ -213,6 +213,7 @@ export type ProjectionMonthData = {
 month: string,
 isOpen: boolean,
 incomeCents: number,
+deferredCents: number,
 expensesCents: number,
 balanceCents: number,
 accumulatedCents: number,

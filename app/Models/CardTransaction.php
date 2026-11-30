@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
 use App\Models\Concerns\HasCardClassification;
+use App\Support\Installments\InstallmentSchedule;
 use Carbon\CarbonImmutable;
 use Database\Factories\CardTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,9 +40,29 @@ class CardTransaction extends Model
     /** @use HasFactory<CardTransactionFactory> */
     use HasFactory;
 
+    /**
+     * My own spending: charges nobody pays back.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeMine(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('reimbursed_by_id'));
+    }
+
+    /**
+     * Charges someone else put on my card and pays back.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeThirdParty(Builder $query): void
+    {
+        $query->whereNotNull($query->qualifyColumn('reimbursed_by_id'));
+    }
+
     public function installmentLabel(): ?string
     {
-        return $this->installment_number === null ? null : "{$this->installment_number}/{$this->installments_count}";
+        return $this->installment_number === null ? null : InstallmentSchedule::label($this->installment_number, (int) $this->installments_count);
     }
 
     /**
