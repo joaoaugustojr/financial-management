@@ -313,6 +313,20 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Sem forma de pagamento no recebimento** (o mockup mostrava "PIX"): fica como decidido em 2026-11-26, só valor e data.
 - **"Copiar resumo"** copia um texto com cada item em aberto e o total, para mandar por mensagem.
 
+### Outros bancos ficam para depois (2026-11-30)
+
+- **A antiga fase 5 (Mercado Pago, Santander, Porto) vai para "Depois (sem data)".** A produção local passa a ser a fase 5 e não espera mais pelos outros bancos: o sistema começa a guardar dados reais só com o Nubank. Substitui, na decisão "Produção local só no fim" (2026-11-28), a lista do que precisa estar pronto antes: cartão, projeção, gráficos e a receber, sem outros bancos.
+
+### Imagem e compose da produção local (2026-11-30)
+
+- **Imagem:** `Dockerfile` na raiz, gerada com `docker build -t financial-management:<tag> .` (tag por data, ex.: `2026.12.01`). O build dos assets precisa de PHP também, porque o plugin do Wayfinder roda `php artisan wayfinder:generate`; por isso a etapa de build é `serversideup/php:8.5-cli` com o Node copiado da imagem oficial. A imagem final é `serversideup/php:8.5-fpm-nginx` (porta 8080 no container), sem dependências de dev, com OPcache e a extensão **`intl`** (não vem na imagem base e o `Number::currency` precisa dela).
+- **Sem SSR na produção:** sem o bundle de SSR, o Inertia renderiza só no navegador, sem precisar mudar `config/inertia.php`.
+- **`deploy/compose.production.yaml`:** `app` (roda migrations, `storage:link` e `optimize` na subida), `scheduler` (mesma imagem, `schedule:work`, sem migrations) e `pgsql` com volume próprio. Sem worker de fila: nada é enfileirado. A porta do banco não é publicada.
+- **Pasta de produção** (fora do repositório): `.env` real (modelo em `deploy/.env.example`) e `compose.override.yaml` (modelo em `deploy/compose.override.example.yaml`, porta só em `127.0.0.1`). O `.env` define `COMPOSE_FILE` com o override **primeiro**, para os caminhos relativos saírem da pasta de produção; assim basta `docker compose up -d` lá dentro.
+- **Usuário inicial:** `docker compose exec app php artisan db:seed --force` uma vez, na primeira subida. O seeder não roda sozinho a cada subida, para que trocar o e-mail no `.env` não crie outra conta.
+- **Logs** vão para `docker compose logs` (`LOG_CHANNEL=stderr`).
+- **Backup:** `deploy/backup.sh <pasta>`, rodado da pasta de produção: `pg_dump -Fc` num arquivo temporário, que só vira backup se o dump terminar; mantém os 30 mais novos. A cópia do `.env` de produção fica junto dos backups, porque o `APP_KEY` é necessário para os segredos de 2FA.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

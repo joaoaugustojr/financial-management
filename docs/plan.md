@@ -69,21 +69,17 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] A receber gerado pela soma dos lançamentos "reembolsado por" de cada pessoa no mês, mais empréstimos manuais. O reembolso recebido entra no saldo realizado. Previsto, recebido e pagamentos parciais. (Rotas e regras, e o card "A receber neste mês"; o abatimento do mais antigo com os status Parcial/Vencido/Previsto entra com o painel.)
 - [x] Painel "A receber": saldo em aberto por pessoa, somando os meses.
 
-## Fase 5 — Outros bancos
-
-- [ ] **(você)** Um arquivo real de cada: Mercado Pago, Santander, Porto.
-- [ ] Um leitor por banco, com o mesmo fluxo de importação e categorização.
-
-## Fase 6 — Produção local
+## Fase 5 — Produção local
 
 Só quando as fases anteriores estiverem prontas. Até lá, a planilha continua sendo a fonte, e migrations e seeders seguem editados no lugar.
 
-- [ ] **Produção local:** Dockerfile (`serversideup/php`), `deploy/compose.production.yaml` (com o agendador `schedule:work` rodando, para o débito automático), migrations na subida e script de backup (`pg_dump` diário, mantém 30).
+- [x] **Produção local:** Dockerfile (`serversideup/php`), `deploy/compose.production.yaml` (com o agendador `schedule:work` rodando, para o débito automático), migrations na subida e script de backup (`pg_dump` diário, mantém 30).
 - [ ] **(você)** Criar a pasta de produção local fora do repositório (`.env` real, override com a porta), subir e agendar o backup (cron no WSL ou Agendador do Windows). Restaurar um backup uma vez para provar que funciona.
 - [ ] **(você) Conferência:** lançar o mês corrente **na produção local** e confirmar que receitas, despesas, fatura e saldo batem com o que a planilha daria.
 
 ## Depois (sem data)
 
+- Outros bancos: um arquivo real de cada (Mercado Pago, Santander, Porto) e um leitor por banco, com o mesmo fluxo de importação e categorização.
 - Orçamento (limite) por subcategoria, com alerta.
 - Lembretes de vencimento (e-mail / push).
 - Resumo anual e relatórios entre anos.

@@ -1,0 +1,50 @@
+# Local production. Run from a folder outside the repo that holds the real `.env`
+# (see deploy/.env.example) and a compose.override.yaml publishing the port.
+# No queue worker: nothing is queued.
+name: financial-management-production
+
+services:
+    app:
+        image: 'financial-management:${APP_IMAGE_TAG:?set APP_IMAGE_TAG in .env}'
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            AUTORUN_ENABLED: 'true'
+        depends_on:
+            pgsql:
+                condition: service_healthy
+
+    scheduler:
+        image: 'financial-management:${APP_IMAGE_TAG:?set APP_IMAGE_TAG in .env}'
+        restart: unless-stopped
+        command: ['php', '/var/www/html/artisan', 'schedule:work']
+        stop_signal: SIGTERM
+        env_file: .env
+        healthcheck:
+            test: ['CMD', 'healthcheck-schedule']
+            start_period: 10s
+        depends_on:
+            app:
+                condition: service_healthy
+
+    pgsql:
+        image: 'postgres:18-alpine'
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:?}'
+            POSTGRES_USER: '${DB_USERNAME:?}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:?}'
+        volumes:
+            - 'pgsql:/var/lib/postgresql'
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -q -d "$$POSTGRES_DB" -U "$$POSTGRES_USER"',
+                ]
+            interval: 5s
+            retries: 10
+            timeout: 5s
+
+volumes:
+    pgsql:
