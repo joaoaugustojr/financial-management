@@ -5,6 +5,7 @@ use App\Http\Controllers\BillController;
 use App\Http\Controllers\CardStatementController;
 use App\Http\Controllers\CardTransactionController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ChartsController;
 use App\Http\Controllers\DescriptionLinkController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
@@ -59,6 +60,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::get('projection', [ProjectionController::class, 'index'])->name('projection.index');
+    Route::get('charts', [ChartsController::class, 'index'])->name('charts.index');
 
     Route::patch('card-transactions/classification', [CardTransactionController::class, 'categorize'])->name('card-transactions.categorize');
 

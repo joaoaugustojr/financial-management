@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
 use App\Models\Concerns\HasPaymentStatus;
+use App\Support\Months\Month;
 use Carbon\CarbonImmutable;
 use Database\Factories\CardStatementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * One credit card's invoice in a payment month. It is paid like a bill; its amount is
@@ -86,6 +88,26 @@ class CardStatement extends Model
     public function deferredCents(int $totalCents): int
     {
         return $this->down_payment_cents === null ? 0 : $totalCents - $this->down_payment_cents;
+    }
+
+    /**
+     * What split invoices leave for the next months, per payment month.
+     *
+     * @param  iterable<CarbonImmutable>  $months
+     * @return array<string, int> month ("2027-01") → cents
+     */
+    public static function deferredCentsByMonth(iterable $months): array
+    {
+        return static::query()
+            ->whereIn('payment_month', $months)
+            ->whereNotNull('down_payment_cents')
+            ->withSum('transactions', 'amount_cents')
+            ->get()
+            ->groupBy(fn (self $statement) => Month::format($statement->payment_month))
+            ->map(fn (Collection $statements) => (int) $statements->sum(
+                fn (self $statement) => $statement->deferredCents((int) $statement->transactions_sum_amount_cents),
+            ))
+            ->all();
     }
 
     /**

@@ -54,6 +54,12 @@
     --hero-muted: #a8a29e;
     --hero-positive: #6ee7b7;
     --hero-negative: #fda4af;
+
+    --chart-1: #257de0;
+    --chart-2: #f47230;
+    --chart-3: #00b894;
+    --chart-4: #f2a600;
+    --chart-5: #ee7fac;
 }
 
 .dark {
@@ -87,6 +93,12 @@
     --hero-muted: #a8a29e;
     --hero-positive: #6ee7b7;
     --hero-negative: #fda4af;
+
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-5: #e24d8b;
 }
 
 /* The mockups set 14px as the app's base size; text without a size class follows it. */

@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
+    ChartColumn,
     Menu,
     SlidersHorizontal,
     TrendingUp,
@@ -9,6 +10,7 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
+import ChartsController from '@/actions/App/Http/Controllers/ChartsController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import ProjectionController from '@/actions/App/Http/Controllers/ProjectionController';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
@@ -55,6 +57,11 @@ const navItems: (NavItem & { matches?: (path: string) => boolean })[] = [
         title: 'Projeção',
         href: ProjectionController.index(),
         icon: TrendingUp,
+    },
+    {
+        title: 'Gráficos',
+        href: ChartsController.index(),
+        icon: ChartColumn,
     },
     {
         title: 'Cadastros',

@@ -162,24 +162,6 @@ class ShowProjectionAction
     }
 
     /**
-     * @param  list<CarbonImmutable>  $opened
-     * @return array<string, int> month ("2027-01") → cents split invoices leave for the next months
-     */
-    private function deferredByMonth(array $opened): array
-    {
-        return CardStatement::query()
-            ->whereIn('payment_month', $opened)
-            ->whereNotNull('down_payment_cents')
-            ->withSum('transactions', 'amount_cents')
-            ->get()
-            ->groupBy(fn (CardStatement $statement) => Month::format($statement->payment_month))
-            ->map(fn (Collection $statements) => (int) $statements->sum(
-                fn (CardStatement $statement) => $statement->deferredCents((int) $statement->getAttribute('transactions_sum_amount_cents')),
-            ))
-            ->all();
-    }
-
-    /**
      * My own card spending per row over the history months, installments out (they are
      * projected as certain from their plans).
      *
@@ -232,7 +214,7 @@ class ShowProjectionAction
      */
     private function months(array $months, array $window, array $opened, array $incomeCells, array $expenseCells): array
     {
-        $deferred = $this->deferredByMonth($opened);
+        $deferred = CardStatement::deferredCentsByMonth($opened);
         $total = fn (array $cells, int $index) => array_sum(array_map(fn (array $row) => isset($row[$index]) ? $row[$index]->cents : 0, $cells));
         $deferredIn = fn (int $index) => $deferred[Month::format($months[$index])] ?? 0;
         $expenses = fn (int $index) => $total($expenseCells, $index) - $deferredIn($index);

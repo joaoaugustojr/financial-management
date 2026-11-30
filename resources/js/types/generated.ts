@@ -312,6 +312,16 @@ export type SettleData = {
 amountCents: number | null,
 on: string | null,
 };
+export type SpendingMonthData = {
+month: string,
+incomeCents: number,
+expensesCents: number,
+seriesCents: number[],
+};
+export type SpendingSeriesData = {
+key: string,
+name: string,
+};
 export type SplitCardStatementData = {
 downPaymentCents: number,
 installmentsCount: number,

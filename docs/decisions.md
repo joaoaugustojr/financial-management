@@ -246,6 +246,16 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Parcelas que terminam":** parcelamentos (sem terceiros) cuja última parcela cai entre o mês atual e o penúltimo mês projetado, com o valor liberado no mês seguinte. O card de cada mês cita os que terminam nele.
 - **Em aberto:** um parcelamento manual cadastrado com forma de pagamento cartão também vira parcelamento de cartão na importação e conta duas vezes na projeção. Decidir quando aparecer um caso real.
 
+### Curva de gastos (2026-11-30)
+
+- **Rota `/charts`** (item "Gráficos" do menu, entre Projeção e Cadastros). A página começa com a curva de gastos; os outros gráficos entram nela depois.
+- **Meses:** os 6 últimos meses de pagamento **abertos** até o mês atual. Mês aberto antes da hora (no futuro) fica de fora, porque ainda é projeção. Sem mês aberto, a tela pede para abrir um.
+- **Valores iguais aos da tela do mês:** despesas = contas + minha parte do cartão (sem terceiros), menos o que uma fatura parcelada deixa para os meses seguintes; receitas = recebido ou previsto. Categorias e subcategorias arquivadas continuam contando.
+- **Total:** linha de despesas com a de receitas tracejada e o saldo no tooltip. Rótulos só no mês mais caro e no último.
+- **Por categoria:** colunas empilhadas. As 4 categorias mais caras do período ganham cor própria e o resto vira **"Outras"** (a paleta tem 5 cores). Com até 5 categorias, cada uma tem a sua. Lançamento sem subcategoria entra como "Sem categoria".
+- **Fatura parcelada por categoria** entra inteira, como nos blocos do mês. Por isso, num mês com fatura parcelada, a soma das categorias passa do total, e a tela avisa.
+- **Gráficos com shadcn-vue chart** (`@unovis/vue` e `@unovis/ts`). O tooltip é montado por nós, sem `componentToString` do kit, que gerava ids diferentes no SSR e no navegador. A paleta vem dos tokens `--chart-1` a `--chart-5` em `brand.css`.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

@@ -1,0 +1,99 @@
+<?php
+
+use App\Enums\InstallmentOrigin;
+use App\Models\Bill;
+use App\Models\CardStatement;
+use App\Models\CardTransaction;
+use App\Models\Category;
+use App\Models\Income;
+use App\Models\InstallmentPlan;
+use App\Models\PaymentMonth;
+use App\Models\Person;
+use App\Models\Subcategory;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->mine = ['account_id' => $this->user->account_id];
+    $this->travelTo('2027-03-10 10:00:00');
+});
+
+test('guests are redirected to login', function () {
+    $this->get(route('charts.index'))->assertRedirect(route('login'));
+});
+
+test('each month shows the same expenses and income as the month screen', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
+    $home = Subcategory::factory()->create(['category_id' => Category::factory()->create([...$this->mine, 'name' => 'Casa'])->id]);
+    Bill::factory()->paid(15000, '2027-02-05')->create([...$this->mine, 'payment_month' => '2027-02-01', 'expected_cents' => 14000, 'subcategory_id' => $home->id]);
+    Income::factory()->create([...$this->mine, 'payment_month' => '2027-02-01', 'expected_cents' => 800000]);
+    $split = InstallmentPlan::factory()->create([...$this->mine, 'origin' => InstallmentOrigin::InvoiceSplit, 'first_month' => '2027-03-01', 'installments_count' => 3, 'installment_cents' => 32000, 'due_day' => null]);
+    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-02-01', 'down_payment_cents' => 30000, 'split_plan_id' => $split->id]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 100000, 'subcategory_id' => $home->id]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 5000, 'subcategory_id' => null]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 20000, 'reimbursed_by_id' => Person::factory()->create($this->mine)->id]);
+
+    $summary = null;
+    $this->actingAs($this->user)
+        ->get(route('months.show', '2027-02'))
+        ->assertInertia(function (Assert $page) use (&$summary) {
+            $summary = $page->toArray()['props']['summary'];
+        });
+
+    $this->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('charts/Index')
+            ->where('series', [
+                ['key' => "category-{$home->category_id}", 'name' => 'Casa'],
+                ['key' => 'uncategorized', 'name' => 'Sem categoria'],
+            ])
+            ->where('months', [[
+                'month' => '2027-02',
+                'incomeCents' => $summary['incomeCents'],
+                'expensesCents' => $summary['expensesCents'],
+                'seriesCents' => [115000, 5000],
+            ]]));
+});
+
+test('the curve covers the last six opened months up to the current one', function () {
+    foreach (['2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03', '2027-04'] as $month) {
+        PaymentMonth::factory()->create([...$this->mine, 'payment_month' => "{$month}-01"]);
+    }
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('months', fn ($months) => collect($months)->pluck('month')->all() === ['2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03']));
+});
+
+test('past the four biggest categories the rest share "Outras", archived ones included', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    $amounts = [60000, 50000, 40000, 30000, 20000, 10000];
+
+    foreach ($amounts as $index => $cents) {
+        $category = Category::factory()->create([...$this->mine, 'name' => "Categoria {$index}"]);
+        Bill::factory()->create([...$this->mine, 'payment_month' => '2027-03-01', 'expected_cents' => $cents, 'subcategory_id' => Subcategory::factory()->create(['category_id' => $category->id])->id]);
+    }
+
+    $category->update(['archived_at' => now()]);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('series', fn ($series) => collect($series)->pluck('name')->all() === ['Categoria 0', 'Categoria 1', 'Categoria 2', 'Categoria 3', 'Outras'])
+            ->where('months.0.seriesCents', [60000, 50000, 40000, 30000, 30000])
+            ->where('months.0.expensesCents', array_sum($amounts)));
+});
+
+test('another account\'s months never reach the charts', function () {
+    $other = User::factory()->create();
+    PaymentMonth::factory()->create(['account_id' => $other->account_id, 'payment_month' => '2027-03-01']);
+    Income::factory()->create(['account_id' => $other->account_id, 'payment_month' => '2027-03-01']);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('months', [])
+            ->where('series', []));
+});
