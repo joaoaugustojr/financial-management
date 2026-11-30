@@ -34,9 +34,7 @@ class CardStatementController extends Controller
 
     public function store(PaymentMonth $month, ImportCardStatementData $data, ImportCardStatementAction $action): RedirectResponse
     {
-        $result = $action->handle($month, $data);
-
-        Inertia::flash('import', $result);
+        Inertia::flash('import', $action->handle($month, $data)->toArray());
 
         return to_route('card-statements.create', ['month' => $month->getRouteKey(), 'card' => $data->paymentSourceId]);
     }

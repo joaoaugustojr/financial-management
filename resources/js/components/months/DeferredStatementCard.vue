@@ -33,20 +33,14 @@ const undo = () =>
                     >Fatura {{ statement.cardName }} ·
                     {{ statement.splitInstallmentsCount }} ×
                     {{ formatMoney(statement.splitInstallmentCents ?? 0) }} em
-                    Encargos financeiros · juros de
+                    {{ statement.splitSubcategoryName }} · juros de
                     {{ formatMoney(statement.splitInterestCents ?? 0) }}</span
                 >
             </span>
         </span>
         <span class="flex shrink-0 items-center justify-end gap-2">
             <span class="text-base font-semibold tracking-tight tabular-nums"
-                >−
-                {{
-                    formatMoney(
-                        statement.totalCents -
-                            (statement.downPaymentCents ?? 0),
-                    )
-                }}</span
+                >− {{ formatMoney(statement.deferredCents) }}</span
             >
             <Button variant="ghost" size="sm" @click="undo">
                 <Undo2 />

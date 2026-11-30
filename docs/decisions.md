@@ -229,6 +229,11 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Não há linhas separadas de juros nem de IOF do parcelamento:** os juros já estão dentro do valor da parcela. Resolve o "em aberto" de "Parcelar fatura".
 - **OFX × CSV:** o OFX do Nubank traz as mesmas descrições e um id por lançamento (`FITID`), mas o id não é único: o IOF de uma compra internacional repete o id da compra, e a parcela e o crédito do parcelamento dividem o mesmo id. Continuamos com o CSV no Nubank; para os outros bancos, decide-se olhando o CSV e o OFX de cada um.
 
+### Parcelamento de fatura reaproveita a subcategoria anterior (2026-11-30)
+
+- **O segundo parcelamento de fatura em diante usa a subcategoria do anterior**, em vez de procurar "Encargos financeiros" pelo nome. Assim, renomear ou mover essa categoria em Cadastros não cria outra igual. "Encargos financeiros → Parcelamento de fatura" só é criada no primeiro parcelamento. A linha "Parcelado para os próximos meses" mostra o nome dessa subcategoria.
+- **As regras de quando uma fatura pode ser parcelada ficam no servidor** (já parcelada, já paga, sem valor); a tela só mostra o botão quando o servidor permite.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

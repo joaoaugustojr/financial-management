@@ -32,7 +32,7 @@ test('importing creates the card invoice of the month with every transaction of 
     $this->actingAs($this->user)
         ->post(route('card-statements.store', '2027-02'), ['payment_source_id' => $this->card->id, 'file' => statementFile()])
         ->assertRedirect(route('card-statements.create', ['month' => '2027-02', 'card' => $this->card->id]))
-        ->assertInertiaFlash('import', ['imported' => 8, 'linked' => 0, 'duplicates' => 0]);
+        ->assertInertiaFlash('import', ['imported' => 8, 'duplicates' => 0]);
 
     $statement = CardStatement::sole();
     expect($statement->payment_month->toDateString())->toBe('2027-02-01');
@@ -49,10 +49,10 @@ test('importing the same file again adds nothing, and a fuller export adds only 
     $this->actingAs($this->user);
     importStatement();
 
-    importStatement()->assertInertiaFlash('import', ['imported' => 0, 'linked' => 0, 'duplicates' => 8]);
+    importStatement()->assertInertiaFlash('import', ['imported' => 0, 'duplicates' => 8]);
 
     $fuller = file_get_contents(__DIR__.'/../../Fixtures/nubank-statement.csv')."2027-01-07,Padaria Exemplo,\"12,00\"\n2027-01-08,Farmacia Exemplo,\"25,00\"\n";
-    importStatement(['file' => statementFile($fuller)])->assertInertiaFlash('import', ['imported' => 2, 'linked' => 0, 'duplicates' => 8]);
+    importStatement(['file' => statementFile($fuller)])->assertInertiaFlash('import', ['imported' => 2, 'duplicates' => 8]);
 
     expect(CardStatement::count())->toBe(1);
     expect(CardTransaction::where('description', 'Padaria Exemplo')->count())->toBe(3);

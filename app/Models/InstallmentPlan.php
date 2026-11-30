@@ -31,6 +31,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'subcategory_id', 'person_id', 'payment_source_id', 'installment_cents', 'installments_count', 'first_month', 'due_day'])]
 class InstallmentPlan extends Model
 {
+    public const MAX_INSTALLMENTS = 600;
+
     use BelongsToAccount;
     use HasClassification;
 

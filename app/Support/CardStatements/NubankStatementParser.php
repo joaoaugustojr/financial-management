@@ -19,15 +19,6 @@ final class NubankStatementParser
     /** The previous invoice being paid; it is not a charge of this one. */
     private const PAYMENT_TITLE = 'Pagamento recebido';
 
-    public const INSTALLMENT_PATTERN = '/ - Parcela (\d{1,3})\/(\d{1,3})$/';
-
-    /**
-     * An invoice paid in installments ("Parcelamento de Fatura (15/Janeiro) - 1/3"). The
-     * bank writes it twice on the next invoice: the parcel as a charge, and the balance
-     * carried from the split invoice as a credit that only cancels that balance.
-     */
-    private const INVOICE_SPLIT_PATTERN = '/^Parcelamento de Fatura \(.*\) - (\d{1,3})\/(\d{1,3})$/';
-
     /**
      * @return list<StatementLine>
      *
@@ -88,21 +79,17 @@ final class NubankStatementParser
 
         $description = mb_substr($title, 0, 255);
         $amountCents = $this->cents($amount, $lineNumber);
-        $isInvoiceSplit = preg_match(self::INVOICE_SPLIT_PATTERN, $description, $match) === 1;
 
-        if ($isInvoiceSplit && $amountCents < 0) {
+        if ($amountCents < 0 && CardDescription::isInvoiceSplit($description)) {
             return null;
         }
 
-        $installment = ($isInvoiceSplit || preg_match(self::INSTALLMENT_PATTERN, $description, $match) === 1)
-            && (int) $match[1] >= 1 && (int) $match[1] <= (int) $match[2]
-            ? [(int) $match[1], (int) $match[2]]
-            : [null, null];
+        [$installmentNumber, $installmentsCount] = CardDescription::installment($description) ?? [null, null];
 
         $key = "{$date}|{$description}|{$amountCents}";
         $seen[$key] = ($seen[$key] ?? 0) + 1;
 
-        return new StatementLine($postedOn, $description, $amountCents, $installment[0], $installment[1], $seen[$key]);
+        return new StatementLine($postedOn, $description, $amountCents, $installmentNumber, $installmentsCount, $seen[$key]);
     }
 
     private function cents(string $amount, int $lineNumber): int

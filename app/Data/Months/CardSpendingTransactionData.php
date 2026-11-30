@@ -3,7 +3,7 @@
 namespace App\Data\Months;
 
 use App\Models\CardTransaction;
-use App\Support\CardStatements\NubankStatementParser;
+use App\Support\CardStatements\CardDescription;
 use Spatie\LaravelData\Data;
 
 class CardSpendingTransactionData extends Data
@@ -21,9 +21,9 @@ class CardSpendingTransactionData extends Data
         return new self(
             id: $transaction->id,
             postedOn: $transaction->posted_on->toDateString(),
-            description: trim((string) preg_replace(NubankStatementParser::INSTALLMENT_PATTERN, '', $transaction->description)),
+            description: CardDescription::name($transaction->description),
             amountCents: $transaction->amount_cents,
-            installment: $transaction->installment_number === null ? null : "{$transaction->installment_number}/{$transaction->installments_count}",
+            installment: $transaction->installmentLabel(),
         );
     }
 }

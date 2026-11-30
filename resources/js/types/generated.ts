@@ -38,7 +38,6 @@ cardName: string,
 totalCents: number,
 transactionsCount: number,
 paidCents: number | null,
-amountCents: number,
 dueDate: string,
 paidOn: string | null,
 status: BillStatus,
@@ -48,10 +47,10 @@ splitInstallmentsCount: number | null,
 splitInstallmentCents: number | null,
 splitFirstMonth: string | null,
 splitInterestCents: number | null,
-thirdPartyCents: number,
 mineCents: number,
 deferredCents: number,
-monthExpenseCents: number,
+canSplit: boolean,
+splitSubcategoryName: string | null,
 thirdParties: ThirdPartyShareData[],
 };
 export type CategorizeTransactionsData = {
@@ -115,6 +114,10 @@ totalCents: number,
 export type ImportCardStatementData = {
 payment_source_id: number,
 file: File,
+};
+export type ImportResultData = {
+imported: number,
+duplicates: number,
 };
 export type IncomeData = {
 id: number,

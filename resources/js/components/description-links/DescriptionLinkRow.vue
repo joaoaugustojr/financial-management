@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
 import { ref } from 'vue';
 import DescriptionLinkController from '@/actions/App/Http/Controllers/DescriptionLinkController';
-import PersonPicker from '@/components/card-statements/PersonPicker.vue';
-import SubcategoryPicker from '@/components/card-statements/SubcategoryPicker.vue';
-import type { NewSubcategory } from '@/components/card-statements/SubcategoryPicker.vue';
+import PersonPicker from '@/components/forms/PersonPicker.vue';
+import SubcategoryPicker from '@/components/forms/SubcategoryPicker.vue';
+import type { NewSubcategory } from '@/components/forms/SubcategoryPicker.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
-import { useCategorize } from '@/composables/useCategorize';
+import { useCreateOptions } from '@/composables/useCreateOptions';
+import { showFirstError } from '@/lib/flashToast';
 import type {
     CategoryData,
     DescriptionLinkData,
     PersonData,
+    SaveDescriptionLinkData,
 } from '@/types/generated';
 
 const props = defineProps<{
@@ -20,17 +21,13 @@ const props = defineProps<{
     people: PersonData[];
 }>();
 
-const { createSubcategory, createPerson } = useCategorize();
+const { createSubcategory, createPerson } = useCreateOptions();
 
 const isSubcategoryOpen = ref(false);
 const isPersonOpen = ref(false);
 const isReimbursedOpen = ref(false);
 
-const save = (changes: {
-    subcategory_id?: number;
-    person_id?: number | null;
-    reimbursed_by_id?: number | null;
-}) =>
+const save = (changes: Partial<SaveDescriptionLinkData>) =>
     router.patch(
         DescriptionLinkController.update.url(props.link.id),
         {
@@ -42,15 +39,9 @@ const save = (changes: {
         {
             preserveScroll: true,
             preserveState: true,
-            onError: (errors) =>
-                toast.error(
-                    Object.values(errors)[0] ?? 'Não foi possível salvar.',
-                ),
+            onError: showFirstError,
         },
     );
-
-const saveNewSubcategory = (subcategory: NewSubcategory) =>
-    createSubcategory(subcategory, (id) => save({ subcategory_id: id }));
 </script>
 
 <template>
@@ -66,7 +57,12 @@ const saveNewSubcategory = (subcategory: NewSubcategory) =>
                 :categories="categories"
                 :subcategory-id="link.subcategoryId"
                 @pick="(id) => save({ subcategory_id: id })"
-                @create="saveNewSubcategory"
+                @create="
+                    (sub: NewSubcategory) =>
+                        createSubcategory(sub, (id) =>
+                            save({ subcategory_id: id }),
+                        )
+                "
             />
             <PersonPicker
                 v-model:open="isPersonOpen"

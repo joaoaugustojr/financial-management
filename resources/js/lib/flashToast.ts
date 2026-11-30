@@ -14,3 +14,8 @@ export function initializeFlashToast(): void {
         toast[data.type](data.message);
     });
 }
+
+/** Validation errors of a background save (no form on screen to show them under a field). */
+export function showFirstError(errors: Record<string, string>): void {
+    toast.error(Object.values(errors)[0] ?? 'Não foi possível salvar.');
+}

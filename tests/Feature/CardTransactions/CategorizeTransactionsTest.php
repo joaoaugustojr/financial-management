@@ -114,7 +114,7 @@ test('the next import, in any month or card, arrives categorized by the link', f
     $card = PaymentSource::factory()->creditCard()->create($this->mine);
 
     importInto('2027-02', $card->id, "2027-01-20,Loja Exemplo - Parcela 2/3,\"50,00\"\n2027-01-21,Padaria Exemplo,\"9,00\"\n")
-        ->assertInertiaFlash('import', ['imported' => 2, 'linked' => 1, 'duplicates' => 0]);
+        ->assertInertiaFlash('import', ['imported' => 2, 'duplicates' => 0]);
 
     $statement = CardStatement::where('payment_source_id', $card->id)->sole();
     expect($statement->transactions()->where('description', 'Loja Exemplo - Parcela 2/3')->sole())
@@ -135,7 +135,7 @@ test('reimporting keeps a categorization made by hand', function () {
     DescriptionLink::sole()->update(['subcategory_id' => $this->groceries->id]);
 
     importInto('2027-01', $card->id, "2027-01-02,Loja Exemplo,\"10,00\"\n")
-        ->assertInertiaFlash('import', ['imported' => 0, 'linked' => 0, 'duplicates' => 1]);
+        ->assertInertiaFlash('import', ['imported' => 0, 'duplicates' => 1]);
 
     expect($transaction->refresh()->subcategory_id)->toBe($this->pharmacy->id);
 });
@@ -172,7 +172,7 @@ test('another account\'s link never categorizes my import', function () {
     $card = PaymentSource::factory()->creditCard()->create($this->mine);
 
     importInto('2027-01', $card->id, "2027-01-02,Loja Exemplo,\"10,00\"\n")
-        ->assertInertiaFlash('import', ['imported' => 1, 'linked' => 0, 'duplicates' => 0]);
+        ->assertInertiaFlash('import', ['imported' => 1, 'duplicates' => 0]);
 
     expect(CardTransaction::where('description', 'Loja Exemplo')->sole()->subcategory_id)->toBeNull();
 });

@@ -104,7 +104,7 @@ test('categorizing a parcel categorizes its plan, and the next parcel follows th
     expect(InstallmentPlan::sole()->subcategory_id)->toBe($subcategory->id);
 
     importParcels('2027-02', "2027-01-08,Loja Exemplo - Parcela 2/3,\"50,00\"\n")
-        ->assertInertiaFlash('import', ['imported' => 1, 'linked' => 1, 'duplicates' => 0]);
+        ->assertInertiaFlash('import', ['imported' => 1, 'duplicates' => 0]);
 
     expect(CardTransaction::where('posted_on', '2027-01-08')->sole())
         ->subcategory_id->toBe($subcategory->id)

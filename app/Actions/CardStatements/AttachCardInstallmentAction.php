@@ -6,9 +6,8 @@ use App\Enums\InstallmentOrigin;
 use App\Models\CardStatement;
 use App\Models\CardTransaction;
 use App\Models\InstallmentPlan;
+use App\Support\CardStatements\CardDescription;
 use App\Support\CardStatements\CardInstallment;
-use App\Support\CardStatements\DescriptionKey;
-use App\Support\CardStatements\NubankStatementParser;
 use Carbon\CarbonImmutable;
 
 class AttachCardInstallmentAction
@@ -25,11 +24,11 @@ class AttachCardInstallmentAction
         $number = $transaction->installment_number;
         $count = (int) $transaction->installments_count;
 
-        if ($number === null || $count > 600 || $transaction->amount_cents <= 0) {
+        if ($number === null || $count > InstallmentPlan::MAX_INSTALLMENTS || $transaction->amount_cents <= 0) {
             return;
         }
 
-        $key = DescriptionKey::from($transaction->description) ?? $transaction->description;
+        $key = CardDescription::groupKey($transaction->description);
         $firstMonth = CardInstallment::firstMonth($statement->payment_month, $number);
 
         $split = $this->closest($transaction, $statement, $firstMonth, InstallmentOrigin::InvoiceSplit);
@@ -51,7 +50,7 @@ class AttachCardInstallmentAction
 
         if ($plan === null) {
             $plan = new InstallmentPlan([
-                'name' => mb_substr(trim((string) preg_replace(NubankStatementParser::INSTALLMENT_PATTERN, '', $transaction->description)), 0, 80),
+                'name' => mb_substr(CardDescription::name($transaction->description), 0, 80),
                 'subcategory_id' => $transaction->subcategory_id,
                 'person_id' => $transaction->person_id,
                 'payment_source_id' => $statement->payment_source_id,

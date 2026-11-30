@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('description_links', function (Blueprint $table) {
             $table->id();
             $table->foreignId('account_id')->constrained()->cascadeOnDelete();
-            // Normalized by App\Support\CardStatements\DescriptionKey.
+            // Normalized by App\Support\CardStatements\CardDescription::key().
             $table->string('description');
             $table->unsignedBigInteger('subcategory_id');
             $table->unsignedBigInteger('person_id')->nullable();

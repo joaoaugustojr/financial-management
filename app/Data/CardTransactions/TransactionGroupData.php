@@ -3,8 +3,7 @@
 namespace App\Data\CardTransactions;
 
 use App\Models\CardTransaction;
-use App\Support\CardStatements\DescriptionKey;
-use App\Support\CardStatements\NubankStatementParser;
+use App\Support\CardStatements\CardDescription;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 
@@ -32,7 +31,7 @@ class TransactionGroupData extends Data
     ) {}
 
     /**
-     * Groups by description key (the raw description when it has none), in name order.
+     * Groups by `CardDescription::groupKey()`, in name order.
      *
      * @param  Collection<int, CardTransaction>  $transactions
      * @return list<self>
@@ -40,18 +39,18 @@ class TransactionGroupData extends Data
     public static function fromTransactions(Collection $transactions): array
     {
         return array_values($transactions->sortBy(['posted_on', 'id'])
-            ->groupBy(fn (CardTransaction $transaction) => DescriptionKey::from($transaction->description) ?? $transaction->description)
+            ->groupBy(fn (CardTransaction $transaction) => CardDescription::groupKey($transaction->description))
             ->map(function (Collection $group, string $key): self {
                 /** @var CardTransaction $first */
                 $first = $group->first();
 
                 return new self(
                     key: $key,
-                    name: trim((string) preg_replace(NubankStatementParser::INSTALLMENT_PATTERN, '', $first->description)),
+                    name: CardDescription::name($first->description),
                     transactionIds: array_values($group->pluck('id')->all()),
                     dates: array_values($group->map(fn (CardTransaction $transaction) => $transaction->posted_on->toDateString())->all()),
                     totalCents: (int) $group->sum('amount_cents'),
-                    installment: $group->count() === 1 && $first->installment_number !== null ? "{$first->installment_number}/{$first->installments_count}" : null,
+                    installment: $group->count() === 1 ? $first->installmentLabel() : null,
                     subcategoryId: $first->subcategory_id,
                     personId: $first->person_id,
                     reimbursedById: $first->reimbursed_by_id,

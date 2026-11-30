@@ -7,7 +7,7 @@ use App\Enums\InstallmentOrigin;
 use App\Models\CardTransaction;
 use App\Models\DescriptionLink;
 use App\Models\InstallmentPlan;
-use App\Support\CardStatements\DescriptionKey;
+use App\Support\CardStatements\CardDescription;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +34,7 @@ class CategorizeTransactionsAction
             }
 
             CardTransaction::whereKey($data->ids)->whereNotNull('subcategory_id')->get()->toBase()
-                ->groupBy(fn (CardTransaction $transaction) => (string) DescriptionKey::from($transaction->description))
+                ->groupBy(fn (CardTransaction $transaction) => (string) CardDescription::key($transaction->description))
                 ->except('')
                 ->each(fn ($transactions, string $key) => DescriptionLink::updateOrCreate(
                     ['description' => $key],

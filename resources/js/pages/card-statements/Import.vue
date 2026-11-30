@@ -28,11 +28,14 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDay, formatMonthTitle } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { categorizeHints } from '@/lib/categorizeShortcuts';
+import { statementImportUrl } from '@/lib/cardStatements';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type {
     CardStatementData,
     CategoryData,
+    ImportResultData,
     PaymentSourceData,
     PersonData,
     TransactionGroupData,
@@ -51,14 +54,7 @@ const props = defineProps<{
 
 const page = usePage();
 const result = computed(
-    () =>
-        page.flash.import as
-            | {
-                  imported: number;
-                  linked: number;
-                  duplicates: number;
-              }
-            | undefined,
+    () => page.flash.import as ImportResultData | undefined,
 );
 
 const linkedGroups = computed(() =>
@@ -120,14 +116,6 @@ const stats = computed(() => {
     ];
 });
 
-const hints = [
-    { keys: '↑ ↓', label: 'mover' },
-    { keys: 'Espaço', label: 'selecionar' },
-    { keys: 'Enter', label: 'subcategoria' },
-    { keys: 'P', label: 'para quem' },
-    { keys: 'R', label: 'reembolsado por' },
-];
-
 const monthOptions = computed(() =>
     props.months.map((month) => ({
         value: month,
@@ -138,8 +126,8 @@ const cardOptions = computed(() =>
     props.cards.map((card) => ({ value: String(card.id), label: card.name })),
 );
 
-const choose = (query: { month: string | null; card: string | null }) =>
-    router.get(CardStatementController.create.url({ query }), undefined, {
+const choose = (month: string | null, cardId: number | null) =>
+    router.get(statementImportUrl(month, cardId), undefined, {
         preserveScroll: true,
         preserveState: true,
         replace: true,
@@ -147,11 +135,11 @@ const choose = (query: { month: string | null; card: string | null }) =>
 
 const selectedMonth = computed({
     get: () => props.month,
-    set: (month) => choose({ month, card: String(props.cardId) }),
+    set: (month) => choose(month, props.cardId),
 });
 const selectedCard = computed({
     get: () => (props.cardId === null ? null : String(props.cardId)),
-    set: (card) => choose({ month: props.month, card }),
+    set: (card) => choose(props.month, card === null ? null : Number(card)),
 });
 
 const fileInputKey = ref(0);
@@ -340,10 +328,10 @@ const submit = () => {
                     <p
                         class="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex"
                     >
-                        <span v-for="hint in hints" :key="hint.keys"
+                        <span v-for="hint in categorizeHints" :key="hint.key"
                             ><kbd
                                 class="mr-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono"
-                                >{{ hint.keys }}</kbd
+                                >{{ hint.key }}</kbd
                             >{{ hint.label }}</span
                         >
                     </p>

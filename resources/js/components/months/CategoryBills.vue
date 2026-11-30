@@ -3,7 +3,6 @@ import { Link } from '@inertiajs/vue3';
 import { ChevronDown, CircleDashed, Copy, Tags } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
-import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import StatusBadge from '@/components/months/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/collapsible';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { billStatuses } from '@/lib/billStatus';
+import { statementImportUrl } from '@/lib/cardStatements';
 import { formatDay, formatShortDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
@@ -106,11 +106,6 @@ const toggleRow = (key: string) => {
 
     expanded.value = next;
 };
-
-const importUrl = (row: CardSpendingData) =>
-    CardStatementController.create.url({
-        query: { month: props.month, card: row.paymentSourceId },
-    });
 
 const copyBoleto = async (line: string) => {
     try {
@@ -285,7 +280,12 @@ const copyBoleto = async (line: string) => {
                         </ul>
                         <div class="px-6 pt-1 pb-3">
                             <Link
-                                :href="importUrl(row)"
+                                :href="
+                                    statementImportUrl(
+                                        month,
+                                        row.paymentSourceId,
+                                    )
+                                "
                                 class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                             >
                                 <Tags class="size-4" aria-hidden="true" />

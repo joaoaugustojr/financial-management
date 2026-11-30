@@ -2,12 +2,12 @@
 import { Link } from '@inertiajs/vue3';
 import { Check, CreditCard, List, Split, Upload } from '@lucide/vue';
 import { computed } from 'vue';
-import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { billStatuses } from '@/lib/billStatus';
+import { statementImportUrl } from '@/lib/cardStatements';
 import { formatDay, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
@@ -36,13 +36,6 @@ const meta = computed(() => {
 });
 
 const isSplit = computed(() => props.statement?.downPaymentCents != null);
-const canSplit = computed(
-    () =>
-        props.statement !== null &&
-        !isSplit.value &&
-        props.statement.paidOn === null &&
-        props.statement.totalCents > 0,
-);
 
 const minePercent = computed(() => {
     const statement = props.statement;
@@ -60,11 +53,7 @@ const minePercent = computed(() => {
     );
 });
 
-const importUrl = computed(() =>
-    CardStatementController.create.url({
-        query: { month: props.month, card: props.cardId },
-    }),
-);
+const importUrl = computed(() => statementImportUrl(props.month, props.cardId));
 </script>
 
 <template>
@@ -189,7 +178,7 @@ const importUrl = computed(() =>
                     </Link>
                 </Button>
                 <Button
-                    v-if="canSplit"
+                    v-if="statement.canSplit"
                     variant="outline"
                     size="sm"
                     @click="$emit('split', statement.id)"

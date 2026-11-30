@@ -19,7 +19,6 @@ class CardStatementData extends Data
         public int $totalCents,
         public int $transactionsCount,
         public ?int $paidCents,
-        public int $amountCents,
         public string $dueDate,
         public ?string $paidOn,
         public BillStatus $status,
@@ -29,16 +28,15 @@ class CardStatementData extends Data
         public ?int $splitInstallmentCents,
         public ?string $splitFirstMonth,
         public ?int $splitInterestCents,
-        public int $thirdPartyCents,
         public int $mineCents,
         public int $deferredCents,
-        public int $monthExpenseCents,
+        public bool $canSplit,
+        public ?string $splitSubcategoryName,
         public array $thirdParties,
     ) {}
 
     /**
-     * Query the statement with `withTotals()`. The month's expense is my own part of the
-     * invoice, without third parties, minus what a split leaves for the next months.
+     * Query the statement with `withTotals()`.
      *
      * @param  list<ThirdPartyShareData>  $thirdParties
      */
@@ -54,7 +52,6 @@ class CardStatementData extends Data
             totalCents: $totalCents,
             transactionsCount: (int) $statement->transactions_count,
             paidCents: $statement->paid_cents,
-            amountCents: $statement->paid_cents ?? $statement->expectedCents($totalCents),
             dueDate: $statement->due_date->toDateString(),
             paidOn: $statement->paid_on?->toDateString(),
             status: $statement->status($today),
@@ -65,10 +62,10 @@ class CardStatementData extends Data
             splitFirstMonth: $statement->splitPlan?->first_month->toDateString(),
             splitInterestCents: $statement->splitPlan === null ? null
                 : (int) $statement->down_payment_cents + $statement->splitPlan->installments_count * $statement->splitPlan->installment_cents - $totalCents,
-            thirdPartyCents: $thirdPartyCents,
             mineCents: $totalCents - $thirdPartyCents,
             deferredCents: $statement->deferredCents($totalCents),
-            monthExpenseCents: $totalCents - $thirdPartyCents - $statement->deferredCents($totalCents),
+            canSplit: $statement->splitRefusal($totalCents) === null,
+            splitSubcategoryName: $statement->splitPlan?->subcategory?->name,
             thirdParties: $thirdParties,
         );
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\InstallmentOrigin;
+use App\Models\InstallmentPlan;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('installments_count');
             $table->date('first_month');
             $table->unsignedTinyInteger('due_day')->nullable();
-            // Card plans are matched on import by this normalized description (App\Support\CardStatements\DescriptionKey).
+            // Card plans are matched on import by this normalized description (App\Support\CardStatements\CardDescription::groupKey()).
             $table->string('description_key')->nullable();
             $table->timestamps();
 
@@ -39,7 +40,8 @@ return new class extends Migration
         $card = InstallmentOrigin::Card->value;
 
         DB::statement("ALTER TABLE installment_plans ADD CONSTRAINT installment_plans_origin_check CHECK (origin IN ({$origins}))");
-        DB::statement('ALTER TABLE installment_plans ADD CONSTRAINT installment_plans_amount_check CHECK (installment_cents > 0 AND installments_count BETWEEN 1 AND 600)');
+        $max = InstallmentPlan::MAX_INSTALLMENTS;
+        DB::statement("ALTER TABLE installment_plans ADD CONSTRAINT installment_plans_amount_check CHECK (installment_cents > 0 AND installments_count BETWEEN 1 AND {$max})");
         DB::statement('ALTER TABLE installment_plans ADD CONSTRAINT installment_plans_month_check CHECK (extract(day from first_month) = 1)');
         // Manual plans become their own payable, so they need a due day; card ones follow the invoice.
         // A card plan is created on import before anyone categorizes it.

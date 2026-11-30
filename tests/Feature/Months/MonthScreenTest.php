@@ -121,7 +121,6 @@ test('card spending joins the category blocks without third parties, and the inv
             ->where('expenseGroups.1.name', 'Sem categoria')
             ->where('expenseGroups.1.totalCents', 2000)
             ->where('statements.0.totalCents', 44000)
-            ->where('statements.0.thirdPartyCents', 8000)
             ->where('statements.0.mineCents', 36000)
             ->where('statements.0.thirdParties', [['personName' => 'Pessoa A', 'totalCents' => 8000, 'transactionsCount' => 1]])
             ->where('summary.expensesCents', 10000 + 36000));
@@ -151,7 +150,6 @@ test('a split invoice counts my part minus what was left for the next months', f
         ->get(route('months.show', '2027-01'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('statements.0.deferredCents', 120000 - 30000)
-            ->where('statements.0.monthExpenseCents', 100000 - 90000)
             ->where('expenseGroups.0.totalCents', 100000)
             ->where('summary.expensesCents', 100000 - 90000));
 });

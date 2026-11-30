@@ -38,6 +38,11 @@ class CardTransaction extends Model
     /** @use HasFactory<CardTransactionFactory> */
     use HasFactory;
 
+    public function installmentLabel(): ?string
+    {
+        return $this->installment_number === null ? null : "{$this->installment_number}/{$this->installments_count}";
+    }
+
     /**
      * @return BelongsTo<CardStatement, $this>
      */

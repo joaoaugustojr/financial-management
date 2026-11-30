@@ -1,42 +1,27 @@
 import { router, usePage } from '@inertiajs/vue3';
-import { toast } from 'vue-sonner';
-import CardTransactionController from '@/actions/App/Http/Controllers/CardTransactionController';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import SubcategoryController from '@/actions/App/Http/Controllers/SubcategoryController';
-import type { NewSubcategory } from '@/components/card-statements/SubcategoryPicker.vue';
+import type { NewSubcategory } from '@/components/forms/SubcategoryPicker.vue';
+import { showFirstError } from '@/lib/flashToast';
+import { sameName } from '@/lib/names';
 import type { CategoryData, PersonData } from '@/types/generated';
-
-export type Changes = {
-    subcategory_id?: number;
-    person_id?: number | null;
-    reimbursed_by_id?: number | null;
-};
-
-export type PersonField = 'person_id' | 'reimbursed_by_id';
-
-const sameName = (a: string, b: string) =>
-    a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
 
 const visitOptions = {
     preserveScroll: true,
     preserveState: true,
-    onError: (errors: Record<string, string>) =>
-        toast.error(Object.values(errors)[0] ?? 'Não foi possível salvar.'),
+    onError: showFirstError,
 };
 
-export function useCategorize() {
+/**
+ * Creates a subcategory (and its new category) or a person typed into a picker, then hands
+ * the new id to the caller once the page props have it.
+ */
+export function useCreateOptions() {
     const page = usePage<{
         categories: CategoryData[];
         people: PersonData[];
     }>();
-
-    const apply = (ids: number[], changes: Changes, onDone?: () => void) =>
-        router.patch(
-            CardTransactionController.categorize.url(),
-            { ids, ...changes },
-            { ...visitOptions, onSuccess: () => onDone?.() },
-        );
 
     const createSubcategory = (
         subcategory: NewSubcategory,
@@ -107,5 +92,5 @@ export function useCategorize() {
             },
         );
 
-    return { apply, createSubcategory, createPerson };
+    return { createSubcategory, createPerson };
 }

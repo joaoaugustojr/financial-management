@@ -23,25 +23,19 @@ class SplitCardStatementAction
     {
         $totalCents = (int) $statement->transactions()->sum('amount_cents');
 
-        $error = match (true) {
-            $statement->split_plan_id !== null => 'Esta fatura já está parcelada.',
-            $statement->paid_on !== null => 'Desfaça o pagamento da fatura antes de parcelar.',
-            $totalCents <= 0 => 'Esta fatura não tem valor a parcelar.',
-            $data->downPaymentCents >= $totalCents => 'A entrada precisa ser menor que o valor da fatura.',
-            default => null,
-        };
+        $error = $statement->splitRefusal($totalCents)
+            ?? ($data->downPaymentCents >= $totalCents ? 'A entrada precisa ser menor que o valor da fatura.' : null);
 
         if ($error !== null) {
             throw ValidationException::withMessages(['down_payment' => $error]);
         }
 
         return DB::transaction(function () use ($statement, $data): InstallmentPlan {
-            $category = Category::firstOrCreate(['name' => 'Encargos financeiros'], ['icon' => CategoryIcon::Tag]);
-            $subcategory = $category->subcategories()->firstOrCreate(['name' => 'Parcelamento de fatura']);
+            $subcategoryId = $this->financialChargesSubcategoryId();
 
             $plan = new InstallmentPlan([
                 'name' => mb_substr("Fatura {$statement->paymentSource->name} · ".Month::format($statement->payment_month), 0, 80),
-                'subcategory_id' => $subcategory->id,
+                'subcategory_id' => $subcategoryId,
                 'payment_source_id' => $statement->payment_source_id,
                 'installment_cents' => $data->installmentCents,
                 'installments_count' => $data->installmentsCount,
@@ -53,5 +47,23 @@ class SplitCardStatementAction
 
             return $plan;
         });
+    }
+
+    /**
+     * Where invoice-split parcels go: the subcategory of the last split, so a rename or a
+     * move in the registry is kept, or "Encargos financeiros → Parcelamento de fatura"
+     * created the first time.
+     */
+    private function financialChargesSubcategoryId(): int
+    {
+        $previous = InstallmentPlan::where('origin', InstallmentOrigin::InvoiceSplit)->latest('id')->value('subcategory_id');
+
+        if ($previous !== null) {
+            return (int) $previous;
+        }
+
+        $category = Category::firstOrCreate(['name' => 'Encargos financeiros'], ['icon' => CategoryIcon::Tag]);
+
+        return $category->subcategories()->firstOrCreate(['name' => 'Parcelamento de fatura'])->id;
     }
 }

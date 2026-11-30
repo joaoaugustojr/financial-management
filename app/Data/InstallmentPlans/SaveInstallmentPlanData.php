@@ -5,6 +5,7 @@ namespace App\Data\InstallmentPlans;
 use App\Data\Casts\MoneyCast;
 use App\Data\Casts\MonthCast;
 use App\Data\Classification\ClassificationRules;
+use App\Models\InstallmentPlan;
 use App\Rules\MoneyAmount;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -41,7 +42,7 @@ class SaveInstallmentPlanData extends Data
             'name' => ['required', 'string', 'max:80'],
             ...ClassificationRules::rules(),
             'installment' => ['required', new MoneyAmount(positive: true)],
-            'installments_count' => ['required', 'integer', 'between:1,600'],
+            'installments_count' => ['required', 'integer', 'between:1,'.InstallmentPlan::MAX_INSTALLMENTS],
             'first_month' => ['required', 'date_format:Y-m'],
             'due_day' => ['required', 'integer', 'between:1,31'],
         ];

@@ -48,7 +48,8 @@ test('splitting keeps only the down payment this month and plans the parcels fro
         ->assertInertia(fn (Assert $page) => $page
             ->where('statements.0.totalCents', 603240)
             ->where('statements.0.expectedCents', 150000)
-            ->where('statements.0.amountCents', 150000)
+            ->where('statements.0.canSplit', false)
+            ->where('statements.0.splitSubcategoryName', 'Parcelamento de fatura')
             ->where('statements.0.splitInstallmentsCount', 6)
             ->where('statements.0.splitInstallmentCents', 81000)
             ->where('statements.0.splitFirstMonth', '2027-02-01')
@@ -56,14 +57,15 @@ test('splitting keeps only the down payment this month and plans the parcels fro
             ->where('summary.expensesCents', 150000));
 });
 
-test('the financial charges category is reused on the next split', function () {
+test('the next split reuses the subcategory of the last one, even after it is renamed', function () {
     splitStatement();
+    InstallmentPlan::sole()->subcategory->category->update(['name' => 'Juros e encargos']);
     $next = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-02-01', 'payment_source_id' => $this->card->id]);
     CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $next->id, 'amount_cents' => 100000]);
 
     $this->post(route('card-statements.split', $next), [...$this->payload, 'down_payment' => '100,00'])->assertSessionHasNoErrors();
 
-    expect(Category::where('name', 'Encargos financeiros')->count())->toBe(1);
+    expect(Category::where('name', 'Encargos financeiros')->count())->toBe(0);
     expect(InstallmentPlan::pluck('subcategory_id')->unique()->count())->toBe(1);
 });
 
@@ -74,7 +76,7 @@ test('the next invoice\'s parcel is tied to the split under financial charges', 
     $this->post(route('card-statements.store', '2027-02'), [
         'payment_source_id' => $this->card->id,
         'file' => UploadedFile::fake()->createWithContent('fatura.csv', "date,title,amount\n2027-01-15,Parcelamento de Fatura (15/Janeiro) - 1/6,\"810,00\"\n2027-01-15,Parcelamento de Fatura (15/Janeiro) - 1/6,\"- 4.532,40\"\n2027-01-20,Mercado Exemplo,\"50,00\"\n"),
-    ])->assertInertiaFlash('import', ['imported' => 2, 'linked' => 1, 'duplicates' => 0]);
+    ])->assertInertiaFlash('import', ['imported' => 2, 'duplicates' => 0]);
 
     $plan = InstallmentPlan::sole();
     $february = CardStatement::where('payment_month', '2027-02-01')->sole();

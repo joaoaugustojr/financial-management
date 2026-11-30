@@ -5,6 +5,7 @@ namespace App\Data\Months;
 use App\Enums\BillStatus;
 use App\Models\CardTransaction;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 
 /**
@@ -30,32 +31,26 @@ class CardSpendingData extends Data
     ) {}
 
     /**
-     * Takes an aggregate row (`card_statement_id`, `subcategory_id`, `person_id`, `total_cents`,
-     * `transactions_count`) with `statement.paymentSource`, `subcategory` and `person` loaded,
-     * plus the transactions it sums.
+     * One row from the transactions of a single statement, subcategory and person, newest
+     * first, with `statement.paymentSource`, `subcategory` and `person` loaded.
      *
-     * @param  list<CardSpendingTransactionData>  $transactions
+     * @param  Collection<int, CardTransaction>  $transactions
      */
-    public static function fromAggregate(CardTransaction $row, array $transactions, CarbonImmutable $today): self
+    public static function fromTransactions(Collection $transactions, CarbonImmutable $today): self
     {
-        return new self(
-            key: self::keyOf($row),
-            paymentSourceId: $row->statement->payment_source_id,
-            cardName: $row->statement->paymentSource->name,
-            subcategoryName: $row->subcategory?->name,
-            personName: $row->person?->name,
-            totalCents: (int) $row->getAttribute('total_cents'),
-            transactionsCount: (int) $row->getAttribute('transactions_count'),
-            status: $row->statement->status($today),
-            transactions: $transactions,
-        );
-    }
+        /** @var CardTransaction $first */
+        $first = $transactions->first();
 
-    /**
-     * The same key for an aggregate row and for each transaction it sums.
-     */
-    public static function keyOf(CardTransaction $row): string
-    {
-        return "{$row->card_statement_id}-{$row->subcategory_id}-{$row->person_id}";
+        return new self(
+            key: "{$first->card_statement_id}-{$first->subcategory_id}-{$first->person_id}",
+            paymentSourceId: $first->statement->payment_source_id,
+            cardName: $first->statement->paymentSource->name,
+            subcategoryName: $first->subcategory?->name,
+            personName: $first->person?->name,
+            totalCents: (int) $transactions->sum('amount_cents'),
+            transactionsCount: $transactions->count(),
+            status: $first->statement->status($today),
+            transactions: array_values($transactions->map(CardSpendingTransactionData::fromModel(...))->all()),
+        );
     }
 }

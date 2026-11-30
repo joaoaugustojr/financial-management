@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\BillStatus;
 use App\Models\Concerns\BelongsToAccount;
+use App\Models\Concerns\HasPaymentStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\CardStatementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -41,21 +41,14 @@ class CardStatement extends Model
     /** @use HasFactory<CardStatementFactory> */
     use HasFactory;
 
-    public function status(CarbonImmutable $today): BillStatus
-    {
-        return match (true) {
-            $this->paid_on !== null => BillStatus::Paid,
-            $this->due_date->lt($today) => BillStatus::Overdue,
-            default => BillStatus::Pending,
-        };
-    }
+    use HasPaymentStatus;
 
     /**
      * @param  Builder<static>  $query
      */
     public function scopeWithTotals(Builder $query): void
     {
-        $query->with(['paymentSource', 'splitPlan'])
+        $query->with(['paymentSource', 'splitPlan.subcategory'])
             ->withSum('transactions', 'amount_cents')
             ->withSum(['transactions as third_party_cents' => fn (Builder $query) => $query->whereNotNull('reimbursed_by_id')], 'amount_cents')
             ->withCount('transactions');
@@ -93,6 +86,19 @@ class CardStatement extends Model
     public function deferredCents(int $totalCents): int
     {
         return $this->down_payment_cents === null ? 0 : $totalCents - $this->down_payment_cents;
+    }
+
+    /**
+     * Why this invoice cannot be paid in installments, or null when it can.
+     */
+    public function splitRefusal(int $totalCents): ?string
+    {
+        return match (true) {
+            $this->split_plan_id !== null => 'Esta fatura já está parcelada.',
+            $this->paid_on !== null => 'Desfaça o pagamento da fatura antes de parcelar.',
+            $totalCents <= 0 => 'Esta fatura não tem valor a parcelar.',
+            default => null,
+        };
     }
 
     /**

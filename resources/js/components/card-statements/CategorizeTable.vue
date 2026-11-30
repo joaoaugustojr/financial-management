@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
-import PersonPicker from '@/components/card-statements/PersonPicker.vue';
-import SubcategoryPicker from '@/components/card-statements/SubcategoryPicker.vue';
-import type { NewSubcategory } from '@/components/card-statements/SubcategoryPicker.vue';
+import { router } from '@inertiajs/vue3';
+import CardTransactionController from '@/actions/App/Http/Controllers/CardTransactionController';
+import PersonPicker from '@/components/forms/PersonPicker.vue';
+import SubcategoryPicker from '@/components/forms/SubcategoryPicker.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useCategorize } from '@/composables/useCategorize';
-import type { Changes, PersonField } from '@/composables/useCategorize';
+import { useCreateOptions } from '@/composables/useCreateOptions';
+import { pickerFieldFor } from '@/lib/categorizeShortcuts';
+import type { PickerField } from '@/lib/categorizeShortcuts';
+import { showFirstError } from '@/lib/flashToast';
 import { formatShortDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import type {
+    CategorizeTransactionsData,
     CategoryData,
     PersonData,
     TransactionGroupData,
 } from '@/types/generated';
 
-type Field = 'subcategory' | PersonField;
+type Changes = Omit<CategorizeTransactionsData, 'ids'>;
 
 const props = defineProps<{
     groups: TransactionGroupData[];
@@ -28,11 +32,11 @@ const props = defineProps<{
     label: string;
 }>();
 
-const { apply, createSubcategory, createPerson } = useCategorize();
+const { createSubcategory, createPerson } = useCreateOptions();
 
 const focusedKey = ref<string | null>(props.groups[0]?.key ?? null);
 const selected = ref(new Set<string>());
-const openPicker = ref<{ key: string; field: Field } | null>(null);
+const openPicker = ref<{ key: string; field: PickerField } | null>(null);
 const toolbarSubcategoryOpen = ref(false);
 const toolbarReimbursedOpen = ref(false);
 const rows = new Map<string, HTMLElement>();
@@ -120,55 +124,46 @@ const nextUncategorizedAfter = (
     );
 };
 
-const save = (group: TransactionGroupData, changes: Changes) => {
+const categorize = (
+    targets: TransactionGroupData[],
+    changes: Changes,
+    focusKey: string | null,
+) =>
+    router.patch(
+        CardTransactionController.categorize.url(),
+        { ids: idsOf(targets), ...changes },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onError: showFirstError,
+            onSuccess: () => {
+                selected.value = new Set();
+                focusRow(focusKey);
+            },
+        },
+    );
+
+const saveRow = (group: TransactionGroupData, changes: Changes) => {
     const targets = targetsOf(group);
-    const next =
+    const focusKey =
         changes.subcategory_id !== undefined
             ? nextUncategorizedAfter(group, targets)
             : group.key;
 
-    apply(idsOf(targets), changes, () => {
-        selected.value = new Set();
-        focusRow(next);
-    });
+    categorize(targets, changes, focusKey);
 };
 
-const saveNewSubcategory = (
-    group: TransactionGroupData,
-    subcategory: NewSubcategory,
-) => {
-    const targets = targetsOf(group);
-    const next = nextUncategorizedAfter(group, targets);
+const saveSelected = (changes: Changes) =>
+    categorize(selectedGroups.value, changes, null);
 
-    createSubcategory(subcategory, (subcategoryId) =>
-        apply(idsOf(targets), { subcategory_id: subcategoryId }, () => {
-            selected.value = new Set();
-            focusRow(next);
-        }),
-    );
-};
-
-const saveNewPerson = (
-    group: TransactionGroupData,
-    field: PersonField,
-    name: string,
-) =>
-    createPerson(name, (personId) =>
-        apply(idsOf(targetsOf(group)), { [field]: personId }, () => {
-            selected.value = new Set();
-            focusRow(group.key);
-        }),
-    );
-
-const applyToSelected = (changes: Changes) =>
-    apply(idsOf(selectedGroups.value), changes, () => {
-        selected.value = new Set();
-    });
-
-const isOpen = (group: TransactionGroupData, field: Field) =>
+const isOpen = (group: TransactionGroupData, field: PickerField) =>
     openPicker.value?.key === group.key && openPicker.value.field === field;
 
-const setOpen = (group: TransactionGroupData, field: Field, open: boolean) => {
+const setOpen = (
+    group: TransactionGroupData,
+    field: PickerField,
+    open: boolean,
+) => {
     if (open) {
         openPicker.value = { key: group.key, field };
     } else if (isOpen(group, field)) {
@@ -182,13 +177,7 @@ const onRowKeydown = (event: KeyboardEvent, index: number) => {
     }
 
     const group = props.groups[index];
-    const fields: Record<string, Field> = {
-        Enter: 'subcategory',
-        p: 'person_id',
-        P: 'person_id',
-        r: 'reimbursed_by_id',
-        R: 'reimbursed_by_id',
-    };
+    const field = pickerFieldFor(event.key);
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
@@ -200,9 +189,9 @@ const onRowKeydown = (event: KeyboardEvent, index: number) => {
     } else if (event.key === ' ') {
         event.preventDefault();
         toggle(group.key);
-    } else if (fields[event.key]) {
+    } else if (field !== null) {
         event.preventDefault();
-        setOpen(group, fields[event.key], true);
+        setOpen(group, field, true);
     }
 };
 
@@ -239,11 +228,12 @@ const meta = (group: TransactionGroupData) => {
                     :categories="categories"
                     :subcategory-id="null"
                     placeholder="Subcategoria"
-                    @pick="(id) => applyToSelected({ subcategory_id: id })"
+                    @pick="(id) => saveSelected({ subcategory_id: id })"
                     @create="
                         (sub) =>
-                            selectedGroups[0] &&
-                            saveNewSubcategory(selectedGroups[0], sub)
+                            createSubcategory(sub, (id) =>
+                                saveSelected({ subcategory_id: id }),
+                            )
                     "
                 />
             </div>
@@ -255,14 +245,11 @@ const meta = (group: TransactionGroupData) => {
                     none-label="Ninguém"
                     label="Reembolsado por"
                     placeholder="Reembolsado por"
-                    @pick="(id) => applyToSelected({ reimbursed_by_id: id })"
+                    @pick="(id) => saveSelected({ reimbursed_by_id: id })"
                     @create="
                         (name) =>
-                            selectedGroups[0] &&
-                            saveNewPerson(
-                                selectedGroups[0],
-                                'reimbursed_by_id',
-                                name,
+                            createPerson(name, (id) =>
+                                saveSelected({ reimbursed_by_id: id }),
                             )
                     "
                 />
@@ -344,8 +331,15 @@ const meta = (group: TransactionGroupData) => {
                             :categories="categories"
                             :subcategory-id="group.subcategoryId"
                             @update:open="setOpen(group, 'subcategory', $event)"
-                            @pick="(id) => save(group, { subcategory_id: id })"
-                            @create="(sub) => saveNewSubcategory(group, sub)"
+                            @pick="
+                                (id) => saveRow(group, { subcategory_id: id })
+                            "
+                            @create="
+                                (sub) =>
+                                    createSubcategory(sub, (id) =>
+                                        saveRow(group, { subcategory_id: id }),
+                                    )
+                            "
                         />
                     </span>
                     <span role="cell">
@@ -356,10 +350,12 @@ const meta = (group: TransactionGroupData) => {
                             none-label="Eu"
                             label="Para quem"
                             @update:open="setOpen(group, 'person_id', $event)"
-                            @pick="(id) => save(group, { person_id: id })"
+                            @pick="(id) => saveRow(group, { person_id: id })"
                             @create="
                                 (name) =>
-                                    saveNewPerson(group, 'person_id', name)
+                                    createPerson(name, (id) =>
+                                        saveRow(group, { person_id: id }),
+                                    )
                             "
                         />
                     </span>
@@ -379,14 +375,14 @@ const meta = (group: TransactionGroupData) => {
                                 setOpen(group, 'reimbursed_by_id', $event)
                             "
                             @pick="
-                                (id) => save(group, { reimbursed_by_id: id })
+                                (id) => saveRow(group, { reimbursed_by_id: id })
                             "
                             @create="
                                 (name) =>
-                                    saveNewPerson(
-                                        group,
-                                        'reimbursed_by_id',
-                                        name,
+                                    createPerson(name, (id) =>
+                                        saveRow(group, {
+                                            reimbursed_by_id: id,
+                                        }),
                                     )
                             "
                         />

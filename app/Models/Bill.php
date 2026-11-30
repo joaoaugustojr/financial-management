@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Enums\BillStatus;
 use App\Models\Concerns\BelongsToAccount;
 use App\Models\Concerns\HasClassification;
+use App\Models\Concerns\HasPaymentStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\BillFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -41,14 +41,7 @@ class Bill extends Model
     /** @use HasFactory<BillFactory> */
     use HasFactory;
 
-    public function status(CarbonImmutable $today): BillStatus
-    {
-        return match (true) {
-            $this->paid_on !== null => BillStatus::Paid,
-            $this->due_date->lt($today) => BillStatus::Overdue,
-            default => BillStatus::Pending,
-        };
-    }
+    use HasPaymentStatus;
 
     /**
      * What the month counts: the real amount once settled, the expected one until then.
