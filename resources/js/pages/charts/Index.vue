@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import ExpensiveItemsCard from '@/components/charts/ExpensiveItemsCard.vue';
 import SpendingComparisonCard from '@/components/charts/SpendingComparisonCard.vue';
 import SpendingCurveCard from '@/components/charts/SpendingCurveCard.vue';
 import type {
+    ExpensiveItemData,
     SpendingComparisonData,
     SpendingMonthData,
     SpendingSeriesData,
 } from '@/types/generated';
 
-defineProps<{
+const props = defineProps<{
     months: SpendingMonthData[];
     series: SpendingSeriesData[];
     comparison: SpendingComparisonData | null;
+    expensiveItems: ExpensiveItemData[];
 }>();
+
+const latestMonth = computed(() => props.months.at(-1)?.month);
 </script>
 
 <template>
@@ -34,9 +40,12 @@ defineProps<{
 
         <SpendingCurveCard :months="months" :series="series" />
 
-        <SpendingComparisonCard
-            v-if="months.length > 0"
-            :comparison="comparison"
-        />
+        <div v-if="latestMonth" class="grid gap-3 sm:gap-4 lg:grid-cols-3">
+            <SpendingComparisonCard
+                :comparison="comparison"
+                class="lg:col-span-2"
+            />
+            <ExpensiveItemsCard :month="latestMonth" :items="expensiveItems" />
+        </div>
     </div>
 </template>

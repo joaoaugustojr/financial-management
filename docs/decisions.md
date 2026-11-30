@@ -265,6 +265,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - O seletor de mês de referência do mockup entra quando houver mais de um card dependendo dele; por enquanto vale o último mês aberto até o mês atual.
 - As cores de subiu e caiu são os tokens `--chart-up` e `--chart-down` em `brand.css`.
 
+### Contas mais caras do mês (2026-11-30)
+
+- **Cada conta e cada lançamento do cartão conta sozinho**, sem somar por subcategoria (isso já aparece por categoria e em "Contas que mais subiram"). Uma compra parcelada conta pelo valor da parcela do mês.
+- **Só a minha parte:** lançamentos de terceiros ficam de fora. Conta paga vale pelo valor pago.
+- **Mês:** o último da curva, o mesmo da comparação. Mostra as 8 maiores, com barra proporcional à maior.
+- O card fica ao lado da comparação (2/3 e 1/3 da largura), como no mockup; no celular, um embaixo do outro.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

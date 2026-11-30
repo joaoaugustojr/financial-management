@@ -59,7 +59,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Projeção dos próximos 5 meses: recorrentes, receitas, parcelas restantes (parcelamentos e cartão), média de 3 meses para variáveis; cada valor marcado certo/estimado; saldo por mês em verde/vermelho. Testes (parcela que termina no meio, virada de ano, menos de 3 meses de histórico, terceiros fora).
 - [x] Página de gráficos: curva de gastos mês a mês (total e por categoria).
 - [x] Comparação com o mês anterior: o que subiu e o que caiu, por categoria e por conta.
-- [ ] Contas e lançamentos mais caros do mês.
+- [x] Contas e lançamentos mais caros do mês.
 - [ ] Onde economizar: categorias acima da própria média dos últimos meses.
 - [ ] Gráfico da projeção: saldo previsto dos próximos 5 meses.
 

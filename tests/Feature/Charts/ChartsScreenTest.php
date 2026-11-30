@@ -96,7 +96,8 @@ test('another account\'s months never reach the charts', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('months', [])
             ->where('series', [])
-            ->where('comparison', null));
+            ->where('comparison', null)
+            ->where('expensiveItems', []));
 });
 
 test('the latest month is compared with the one before, by category and by subcategory', function () {
@@ -156,4 +157,28 @@ test('without the month before open there is no comparison', function () {
     $this->actingAs($this->user)
         ->get(route('charts.index'))
         ->assertInertia(fn (Assert $page) => $page->where('comparison', null));
+});
+
+test('the latest month lists its most expensive bills and card charges, third parties out', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    $groceries = Subcategory::factory()->create(['category_id' => Category::factory()->create($this->mine)->id, 'name' => 'Supermercado']);
+
+    foreach (range(1, 7) as $index) {
+        Bill::factory()->create([...$this->mine, 'payment_month' => '2027-03-01', 'name' => "Conta {$index}", 'subcategory_id' => $groceries->id, 'expected_cents' => $index * 10000]);
+    }
+
+    $rent = Bill::factory()->paid(250000, '2027-03-05')->create([...$this->mine, 'payment_month' => '2027-03-01', 'name' => 'Aluguel', 'subcategory_id' => $groceries->id, 'expected_cents' => 1000]);
+    Bill::factory()->create([...$this->mine, 'payment_month' => '2027-02-01', 'name' => 'Mês anterior', 'expected_cents' => 900000]);
+    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    $market = CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'description' => 'MERCADO', 'amount_cents' => 80000, 'subcategory_id' => null]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 700000, 'reimbursed_by_id' => Person::factory()->create($this->mine)->id]);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('expensiveItems', fn ($items) => count($items) === 8
+                && $items[0] === ['key' => "bill-{$rent->id}", 'name' => 'Aluguel', 'subcategoryName' => 'Supermercado', 'isCard' => false, 'cents' => 250000]
+                && $items[1] === ['key' => "card-transaction-{$market->id}", 'name' => 'MERCADO', 'subcategoryName' => null, 'isCard' => true, 'cents' => 80000]
+                && collect($items)->pluck('cents')->last() === 20000));
 });

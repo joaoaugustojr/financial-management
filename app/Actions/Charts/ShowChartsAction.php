@@ -2,6 +2,7 @@
 
 namespace App\Actions\Charts;
 
+use App\Data\Charts\ExpensiveItemData;
 use App\Data\Charts\SpendingChangeData;
 use App\Data\Charts\SpendingComparisonData;
 use App\Data\Charts\SpendingMonthData;
@@ -28,13 +29,15 @@ class ShowChartsAction
 
     private const RISING_SUBCATEGORIES = 3;
 
+    private const EXPENSIVE_ITEMS = 8;
+
     private const UNCATEGORIZED = 'uncategorized';
 
     /**
-     * The spending curve over the last six opened months up to the current one, and the
-     * latest of them against the month before.
+     * The spending curve over the last six opened months up to the current one, the latest
+     * of them against the month before, and its most expensive bills and card charges.
      *
-     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null}
+     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null, expensiveItems: list<ExpensiveItemData>}
      */
     public function handle(CarbonImmutable $today): array
     {
@@ -76,6 +79,7 @@ class ShowChartsAction
             })->all()),
             'series' => array_map(fn (array $entry) => $entry['data'], $series),
             'comparison' => $this->comparison($months, $spending, $byCategory, $subcategories, $categories),
+            'expensiveItems' => $months->isEmpty() ? [] : $this->expensiveItems($months->last()),
         ];
     }
 
@@ -214,6 +218,37 @@ class ShowChartsAction
             categories: array_values($categoryChanges->all()),
             risingSubcategories: array_values($risingSubcategories->all()),
         );
+    }
+
+    /**
+     * Each bill and each of my own card charges counts on its own: an installment counts
+     * as the parcel paid in the month.
+     *
+     * @return list<ExpensiveItemData>
+     */
+    private function expensiveItems(CarbonImmutable $month): array
+    {
+        $bills = Bill::query()
+            ->where('payment_month', $month)
+            ->with('subcategory')
+            ->orderByRaw('coalesce(paid_cents, expected_cents) desc')
+            ->limit(self::EXPENSIVE_ITEMS)
+            ->get()
+            ->map(fn (Bill $bill) => new ExpensiveItemData("bill-{$bill->id}", $bill->name, $bill->subcategory->name, false, $bill->amountCents()));
+
+        $charges = CardTransaction::query()
+            ->mine()
+            ->whereHas('statement', fn ($query) => $query->where('payment_month', $month))
+            ->with('subcategory')
+            ->orderByDesc('amount_cents')
+            ->limit(self::EXPENSIVE_ITEMS)
+            ->get()
+            ->map(fn (CardTransaction $charge) => new ExpensiveItemData("card-transaction-{$charge->id}", $charge->description, $charge->subcategory?->name, true, $charge->amount_cents));
+
+        return array_values($bills->toBase()->concat($charges->toBase())
+            ->sortByDesc('cents')
+            ->take(self::EXPENSIVE_ITEMS)
+            ->all());
     }
 
     /**
