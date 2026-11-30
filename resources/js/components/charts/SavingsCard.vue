@@ -3,11 +3,12 @@ import { TrendingDown } from '@lucide/vue';
 import { computed } from 'vue';
 import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
-import { formatMonthTitle, monthName } from '@/lib/dates';
+import { formatMonthName, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { SavingData, SavingsData } from '@/types/generated';
 
 const props = defineProps<{
+    month: string;
     savings: SavingsData | null;
 }>();
 
@@ -32,7 +33,7 @@ const historyLabel = (count: number) =>
     count === 1 ? 'média do mês anterior' : `média dos últimos ${count} meses`;
 
 const itemTitle = (savings: SavingsData, item: SavingData) =>
-    `${item.name}: ${monthName(savings.month)} ${formatMoney(item.currentCents)}, ${historyLabel(savings.historyMonthsCount)} ${formatMoney(item.averageCents)}`;
+    `${item.name}: ${monthName(props.month)} ${formatMoney(item.currentCents)}, ${historyLabel(savings.historyMonthsCount)} ${formatMoney(item.averageCents)}`;
 </script>
 
 <template>
@@ -48,8 +49,7 @@ const itemTitle = (savings: SavingsData, item: SavingData) =>
                 </h2>
                 <p class="mt-1 ml-10 text-sm text-muted-foreground">
                     <template v-if="savings">
-                        Gastos de {{ monthName(savings.month) }} acima da
-                        própria
+                        Gastos de {{ monthName(month) }} acima da própria
                         {{ historyLabel(savings.historyMonthsCount) }}
                     </template>
                     <template v-else>
@@ -64,7 +64,7 @@ const itemTitle = (savings: SavingsData, item: SavingData) =>
             >
                 <span class="flex items-center gap-2">
                     <span class="h-2 w-3.5 rounded-xs bg-chart-1" />
-                    {{ formatMonthTitle(savings.month).split(' ')[0] }}
+                    {{ formatMonthName(month) }}
                 </span>
                 <span class="flex items-center gap-2">
                     <span class="h-3.5 w-0.5 rounded-xs bg-foreground" />

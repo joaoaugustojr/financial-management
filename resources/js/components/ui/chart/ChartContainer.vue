@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "vue"
 import type { ChartConfig } from "."
 import { cn } from "@/lib/utils"
 import { useId } from "reka-ui"
-import { computed, toRefs } from "vue"
+import { computed } from "vue"
 import { provideChartContext } from "."
 import ChartStyle from "./ChartStyle.vue"
 </script>
@@ -12,18 +12,18 @@ import ChartStyle from "./ChartStyle.vue"
 const props = defineProps<{
   id?: HTMLAttributes["id"]
   class?: HTMLAttributes["class"]
-  config: ChartConfig
+  config?: ChartConfig
   cursor?: boolean
 }>()
 
 defineSlots<{
   default: {
     id: string
-    config: ChartConfig
+    config?: ChartConfig
   }
 }>()
 
-const { config } = toRefs(props)
+const config = computed(() => props.config ?? {})
 const uniqueId = useId()
 const chartId = computed(() => `chart-${props.id || uniqueId.replace(/:/g, "")}`)
 

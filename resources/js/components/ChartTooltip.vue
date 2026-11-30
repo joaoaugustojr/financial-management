@@ -1,21 +1,6 @@
-<script lang="ts">
-export type TooltipLine = {
-    label: string;
-    cents: number;
-    color?: string;
-    dashed?: boolean;
-    signed?: boolean;
-};
-
-export type TooltipContent = {
-    title: string;
-    lines: TooltipLine[];
-    total: TooltipLine & { tone?: 'positive' | 'negative' };
-};
-</script>
-
 <script setup lang="ts" generic="T">
 import { computed } from 'vue';
+import type { TooltipContent } from '@/lib/charts';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 

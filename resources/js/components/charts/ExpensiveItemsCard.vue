@@ -15,11 +15,9 @@ const largest = computed(() =>
 );
 
 const itemTitle = (item: ExpensiveItemData) =>
-    [
-        item.name,
-        item.subcategoryName ?? 'Sem categoria',
-        item.isCard ? 'cartão' : 'conta',
-    ].join(' · ');
+    [item.name, item.subcategoryName, item.isCard ? 'cartão' : 'conta'].join(
+        ' · ',
+    );
 </script>
 
 <template>

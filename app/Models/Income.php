@@ -35,6 +35,11 @@ class Income extends Model
     use HasFactory;
 
     /**
+     * amountCents() as SQL, for sums and sorting in the database.
+     */
+    public const AMOUNT_SQL = 'coalesce(received_cents, expected_cents)';
+
+    /**
      * What the month counts: the real amount once settled, the expected one until then.
      */
     public function amountCents(): int

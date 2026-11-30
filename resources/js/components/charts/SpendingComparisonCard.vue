@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowDownUp } from '@lucide/vue';
 import { computed } from 'vue';
-import { monthName } from '@/lib/dates';
+import { formatMonthName, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type {
     SpendingChangeData,
@@ -9,6 +9,7 @@ import type {
 } from '@/types/generated';
 
 const props = defineProps<{
+    month: string;
     comparison: SpendingComparisonData | null;
 }>();
 
@@ -44,12 +45,9 @@ const changeTitle = (change: SpendingChangeData) => {
     return `${change.name}: ${verb} (${formatMoney(change.previousCents)} → ${formatMoney(change.currentCents)})`;
 };
 
-const capitalize = (text: string) =>
-    `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
 const title = computed(() =>
     props.comparison
-        ? `${capitalize(monthName(props.comparison.month))} vs ${monthName(props.comparison.previousMonth)}`
+        ? `${formatMonthName(props.month)} vs ${monthName(props.comparison.previousMonth)}`
         : 'Mês vs anterior',
 );
 </script>
@@ -89,7 +87,7 @@ const title = computed(() =>
                 v-if="!comparison"
                 class="py-8 text-center text-muted-foreground"
             >
-                Abra o mês anterior ao último para comparar os dois.
+                Abra o mês anterior a este para comparar os dois.
             </p>
 
             <template v-else>

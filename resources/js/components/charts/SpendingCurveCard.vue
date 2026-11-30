@@ -10,17 +10,21 @@ import {
     VisXYContainer,
 } from '@unovis/vue';
 import { computed, ref } from 'vue';
-import type { TooltipContent } from '@/components/charts/ChartTooltip.vue';
 import { Button } from '@/components/ui/button';
 import { ChartContainer } from '@/components/ui/chart';
-import type { ChartConfig } from '@/components/ui/chart';
-import { tooltipTemplate } from '@/lib/chartTooltip';
-import { formatMonthTitle, monthName } from '@/lib/dates';
+import type { MonthPoint, TooltipContent } from '@/lib/charts';
+import {
+    monthAxis,
+    monthPoints,
+    moneyAxis,
+    tooltipTemplate,
+} from '@/lib/charts';
+import { formatMonthTitle } from '@/lib/dates';
 import { formatMoney, formatSignedMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import type { SpendingMonthData, SpendingSeriesData } from '@/types/generated';
 
-type Point = SpendingMonthData & { index: number };
+type Point = MonthPoint<SpendingMonthData>;
 
 const props = defineProps<{
     months: SpendingMonthData[];
@@ -39,9 +43,8 @@ const seriesColors = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 const expenseColor = 'var(--chart-1)';
 const incomeColor = 'var(--muted-foreground)';
 
-const points = computed<Point[]>(() =>
-    props.months.map((month, index) => ({ ...month, index })),
-);
+const points = computed(() => monthPoints(props.months));
+const xAxis = computed(() => monthAxis(points.value));
 
 const balance = (month: SpendingMonthData) =>
     month.incomeCents - month.expensesCents;
@@ -67,24 +70,14 @@ const pointLabel = (point: Point) =>
         ? formatMoney(point.expensesCents)
         : '';
 
-const totalConfig: ChartConfig = {
-    expensesCents: { label: 'Despesas', color: expenseColor },
-    incomeCents: { label: 'Receitas', color: incomeColor },
-};
-
-const categoriesConfig = computed<ChartConfig>(() =>
-    Object.fromEntries(
-        props.series.map((item, index) => [
-            item.key,
-            { label: item.name, color: seriesColors[index] },
-        ]),
-    ),
-);
-
-const totalTooltip = (point: Point): TooltipContent => ({
+const totalTemplate = tooltipTemplate((point: Point): TooltipContent => ({
     title: formatMonthTitle(point.month),
     lines: [
-        { label: 'Despesas', cents: point.expensesCents, color: expenseColor },
+        {
+            label: 'Despesas',
+            cents: point.expensesCents,
+            color: expenseColor,
+        },
         {
             label: 'Receitas',
             cents: point.incomeCents,
@@ -97,9 +90,9 @@ const totalTooltip = (point: Point): TooltipContent => ({
         cents: balance(point),
         tone: balance(point) >= 0 ? 'positive' : 'negative',
     },
-});
+}));
 
-const categoriesTooltip = (point: Point): TooltipContent => ({
+const categoriesTemplate = tooltipTemplate((point: Point): TooltipContent => ({
     title: formatMonthTitle(point.month),
     lines: props.series.map((item, index) => ({
         label: item.name,
@@ -107,35 +100,13 @@ const categoriesTooltip = (point: Point): TooltipContent => ({
         color: seriesColors[index],
     })),
     total: { label: 'Total', cents: categoriesTotal(point) },
-});
-
-const totalTemplate = tooltipTemplate(totalTooltip);
-const categoriesTemplate = tooltipTemplate(categoriesTooltip);
-
-const monthTick = (tick: number | Date) => {
-    const point = points.value[Number(tick)];
-
-    return point ? capitalize(monthName(point.month).slice(0, 3)) : '';
-};
-
-const compactMoney = new Intl.NumberFormat('pt-BR', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
-
-const moneyTick = (tick: number | Date) =>
-    Number(tick) === 0 ? '0' : compactMoney.format(Number(tick) / 100);
-
-const capitalize = (text: string) =>
-    `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}));
 
 const hasSplitInvoices = computed(() =>
     props.months.some(
         (month) => categoriesTotal(month) !== month.expensesCents,
     ),
 );
-
-const tickValues = computed(() => points.value.map((point) => point.index));
 </script>
 
 <template>
@@ -221,7 +192,6 @@ const tickValues = computed(() => points.value.map((point) => point.index));
                     </span>
                 </div>
                 <ChartContainer
-                    :config="totalConfig"
                     cursor
                     class="aspect-auto h-72"
                     role="img"
@@ -258,21 +228,8 @@ const tickValues = computed(() => points.value.map((point) => point.index));
                             label-position="top"
                             label-color="var(--foreground)"
                         />
-                        <VisAxis
-                            type="x"
-                            :tick-values="tickValues"
-                            :tick-format="monthTick"
-                            :tick-line="false"
-                            :domain-line="false"
-                            :grid-line="false"
-                        />
-                        <VisAxis
-                            type="y"
-                            :num-ticks="4"
-                            :tick-format="moneyTick"
-                            :tick-line="false"
-                            :domain-line="false"
-                        />
+                        <VisAxis v-bind="xAxis" />
+                        <VisAxis v-bind="moneyAxis" />
                         <VisTooltip />
                         <VisCrosshair
                             :template="totalTemplate"
@@ -299,7 +256,6 @@ const tickValues = computed(() => points.value.map((point) => point.index));
                     </span>
                 </div>
                 <ChartContainer
-                    :config="categoriesConfig"
                     class="aspect-auto h-72"
                     role="img"
                     aria-label="Despesas por categoria em cada mês"
@@ -323,21 +279,8 @@ const tickValues = computed(() => points.value.map((point) => point.index));
                             :bar-padding="0.3"
                             :rounded-corners="4"
                         />
-                        <VisAxis
-                            type="x"
-                            :tick-values="tickValues"
-                            :tick-format="monthTick"
-                            :tick-line="false"
-                            :domain-line="false"
-                            :grid-line="false"
-                        />
-                        <VisAxis
-                            type="y"
-                            :num-ticks="4"
-                            :tick-format="moneyTick"
-                            :tick-line="false"
-                            :domain-line="false"
-                        />
+                        <VisAxis v-bind="xAxis" />
+                        <VisAxis v-bind="moneyAxis" />
                         <VisTooltip />
                         <VisCrosshair
                             :template="categoriesTemplate"

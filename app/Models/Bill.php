@@ -44,6 +44,11 @@ class Bill extends Model
     use HasPaymentStatus;
 
     /**
+     * amountCents() as SQL, for sums and sorting in the database.
+     */
+    public const AMOUNT_SQL = 'coalesce(paid_cents, expected_cents)';
+
+    /**
      * What the month counts: the real amount once settled, the expected one until then.
      */
     public function amountCents(): int

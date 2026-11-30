@@ -10,54 +10,30 @@ import {
     VisXYContainer,
 } from '@unovis/vue';
 import { computed } from 'vue';
-import type { TooltipContent } from '@/components/charts/ChartTooltip.vue';
 import { ChartContainer } from '@/components/ui/chart';
-import type { ChartConfig } from '@/components/ui/chart';
-import { tooltipTemplate } from '@/lib/chartTooltip';
-import { formatMonthTitle, monthName } from '@/lib/dates';
+import type { MonthPoint, TooltipContent } from '@/lib/charts';
+import {
+    monthAxis,
+    monthPoints,
+    moneyAxis,
+    tooltipTemplate,
+} from '@/lib/charts';
+import { formatMonthTitle } from '@/lib/dates';
 import { formatSignedMoney } from '@/lib/money';
 import type { ProjectionMonthData } from '@/types/generated';
+
+type Point = MonthPoint<ProjectionMonthData>;
 
 const props = defineProps<{
     months: ProjectionMonthData[];
 }>();
 
-type Point = ProjectionMonthData & { index: number };
-
 const positiveColor = 'var(--positive)';
 const negativeColor = 'var(--negative)';
 const accumulatedColor = 'var(--chart-1)';
 
-const config: ChartConfig = {
-    balanceCents: { label: 'Saldo do mês' },
-    accumulatedCents: { label: 'Acumulado', color: accumulatedColor },
-};
-
-const points = computed<Point[]>(() =>
-    props.months.map((month, index) => ({ ...month, index })),
-);
-
-const tickValues = computed(() => points.value.map((point) => point.index));
-
-const monthTick = (tick: number | Date) => {
-    const point = points.value[Number(tick)];
-
-    if (!point) {
-        return '';
-    }
-
-    const name = monthName(point.month).slice(0, 3);
-
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
-};
-
-const compactMoney = new Intl.NumberFormat('pt-BR', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
-
-const moneyTick = (tick: number | Date) =>
-    Number(tick) === 0 ? '0' : compactMoney.format(Number(tick) / 100);
+const points = computed(() => monthPoints(props.months));
+const xAxis = computed(() => monthAxis(points.value));
 
 const barColor = (point: Point) =>
     point.balanceCents >= 0 ? positiveColor : negativeColor;
@@ -92,6 +68,7 @@ const template = tooltipTemplate((point: Point): TooltipContent => ({
             label: 'Acumulado',
             cents: point.accumulatedCents,
             color: accumulatedColor,
+            signed: true,
         },
     ],
     total: {
@@ -139,7 +116,6 @@ const template = tooltipTemplate((point: Point): TooltipContent => ({
 
         <div class="p-6">
             <ChartContainer
-                :config="config"
                 cursor
                 class="aspect-auto h-64"
                 role="img"
@@ -175,21 +151,8 @@ const template = tooltipTemplate((point: Point): TooltipContent => ({
                         :label-position="lastLabelPosition"
                         label-color="var(--foreground)"
                     />
-                    <VisAxis
-                        type="x"
-                        :tick-values="tickValues"
-                        :tick-format="monthTick"
-                        :tick-line="false"
-                        :domain-line="false"
-                        :grid-line="false"
-                    />
-                    <VisAxis
-                        type="y"
-                        :num-ticks="4"
-                        :tick-format="moneyTick"
-                        :tick-line="false"
-                        :domain-line="false"
-                    />
+                    <VisAxis v-bind="xAxis" />
+                    <VisAxis v-bind="moneyAxis" />
                     <VisTooltip />
                     <VisCrosshair :template="template" color="#0000" />
                 </VisXYContainer>

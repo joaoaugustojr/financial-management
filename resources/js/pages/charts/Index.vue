@@ -20,6 +20,7 @@ import type {
 } from '@/types/generated';
 
 const props = defineProps<{
+    periods: number[];
     period: number;
     month: string | null;
     openedMonths: string[];
@@ -31,12 +32,12 @@ const props = defineProps<{
     savings: SavingsData | null;
 }>();
 
-const latestMonth = computed(() => props.months.at(-1)?.month);
-
-const periodOptions = [3, 6, 12].map((months) => ({
-    value: String(months),
-    label: `Últimos ${months} meses`,
-}));
+const periodOptions = computed(() =>
+    props.periods.map((months) => ({
+        value: String(months),
+        label: `Últimos ${months} meses`,
+    })),
+);
 
 const monthOptions = computed(() =>
     props.openedMonths.map((month) => ({
@@ -100,6 +101,8 @@ const selectedMonth = computed({
         </div>
 
         <ChartsHighlights
+            v-if="month"
+            :month="month"
             :months="months"
             :top-category="topCategory"
             :comparison="comparison"
@@ -108,14 +111,15 @@ const selectedMonth = computed({
 
         <SpendingCurveCard :months="months" :series="series" />
 
-        <div v-if="latestMonth" class="grid gap-3 sm:gap-4 lg:grid-cols-3">
+        <div v-if="month" class="grid gap-3 sm:gap-4 lg:grid-cols-3">
             <SpendingComparisonCard
+                :month="month"
                 :comparison="comparison"
                 class="lg:col-span-2"
             />
-            <ExpensiveItemsCard :month="latestMonth" :items="expensiveItems" />
+            <ExpensiveItemsCard :month="month" :items="expensiveItems" />
         </div>
 
-        <SavingsCard v-if="latestMonth" :savings="savings" />
+        <SavingsCard v-if="month" :month="month" :savings="savings" />
     </div>
 </template>

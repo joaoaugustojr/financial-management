@@ -104,7 +104,7 @@ test('another account\'s months never reach the charts', function () {
             ->where('openedMonths', []));
 });
 
-test('the latest month is compared with the one before, by category and by subcategory', function () {
+test('the selected month is compared with the one before, by category and by subcategory', function () {
     PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
     PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
     $home = Category::factory()->create([...$this->mine, 'name' => 'Casa', 'position' => 1]);
@@ -141,7 +141,6 @@ test('the latest month is compared with the one before, by category and by subca
     $this->actingAs($this->user)
         ->get(route('charts.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('comparison.month', '2027-03')
             ->where('comparison.previousMonth', '2027-02')
             ->where('comparison.categories', [
                 $change($home, 'Casa', null, 396000, 330000),
@@ -163,7 +162,7 @@ test('without the month before open there is no comparison', function () {
         ->assertInertia(fn (Assert $page) => $page->where('comparison', null));
 });
 
-test('the latest month lists its most expensive bills and card charges, third parties out', function () {
+test('the selected month lists its most expensive bills and card charges, third parties out', function () {
     PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-02-01']);
     PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
     $groceries = Subcategory::factory()->create(['category_id' => Category::factory()->create($this->mine)->id, 'name' => 'Supermercado']);
@@ -183,7 +182,7 @@ test('the latest month lists its most expensive bills and card charges, third pa
         ->assertInertia(fn (Assert $page) => $page
             ->where('expensiveItems', fn ($items) => count($items) === 8
                 && $items[0] === ['key' => "bill-{$rent->id}", 'name' => 'Aluguel', 'subcategoryName' => 'Supermercado', 'isCard' => false, 'cents' => 250000]
-                && $items[1] === ['key' => "card-transaction-{$market->id}", 'name' => 'MERCADO', 'subcategoryName' => null, 'isCard' => true, 'cents' => 80000]
+                && $items[1] === ['key' => "card-transaction-{$market->id}", 'name' => 'MERCADO', 'subcategoryName' => 'Sem categoria', 'isCard' => true, 'cents' => 80000]
                 && collect($items)->pluck('cents')->last() === 20000));
 });
 
@@ -217,7 +216,6 @@ test('where to save lists the subcategories above their average of the three mon
         ->get(route('charts.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('savings', [
-                'month' => '2027-03',
                 'historyMonthsCount' => 3,
                 'items' => [
                     ['key' => "subcategory-{$groceries->id}", 'name' => 'Supermercado', 'categoryName' => 'Casa', 'currentCents' => 150000, 'averageCents' => 110000],

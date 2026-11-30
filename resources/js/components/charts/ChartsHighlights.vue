@@ -12,6 +12,7 @@ import type {
 } from '@/types/generated';
 
 const props = defineProps<{
+    month: string;
     months: SpendingMonthData[];
     topCategory: TopCategoryData | null;
     comparison: SpendingComparisonData | null;
@@ -23,7 +24,9 @@ const percent = new Intl.NumberFormat('pt-BR', {
     maximumFractionDigits: 1,
 });
 
-const current = computed(() => props.months.at(-1));
+const current = computed(() =>
+    props.months.find((month) => month.month === props.month),
+);
 
 const previous = computed(() =>
     props.months.find(

@@ -60,11 +60,22 @@ export function formatMonthLong(month: string): string {
     return `${monthName(month)} de ${parseMonth(month).year}`;
 }
 
+const capitalize = (text: string) =>
+    `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/** "2027-01" → "Janeiro" */
+export function formatMonthName(month: string): string {
+    return capitalize(monthName(month));
+}
+
+/** "2027-01" → "Jan", for chart axes */
+export function formatShortMonthName(month: string): string {
+    return capitalize(shortMonthName(parseMonth(month).month));
+}
+
 /** "2027-01" → "Janeiro 2027" */
 export function formatMonthTitle(month: string): string {
-    const name = monthName(month);
-
-    return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${parseMonth(month).year}`;
+    return `${formatMonthName(month)} ${parseMonth(month).year}`;
 }
 
 /** "2027-01-01" → "jan. de 2027" */

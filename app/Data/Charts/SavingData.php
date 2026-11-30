@@ -5,7 +5,7 @@ namespace App\Data\Charts;
 use Spatie\LaravelData\Data;
 
 /**
- * A subcategory that cost more in the latest month than its own recent average.
+ * A subcategory that cost more in the selected month than its own recent average.
  */
 class SavingData extends Data
 {

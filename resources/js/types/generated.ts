@@ -125,7 +125,7 @@ totalCents: number,
 export type ExpensiveItemData = {
 key: string,
 name: string,
-subcategoryName: string | null,
+subcategoryName: string,
 isCard: boolean,
 cents: number,
 };
@@ -327,7 +327,6 @@ currentCents: number,
 averageCents: number,
 };
 export type SavingsData = {
-month: string,
 historyMonthsCount: number,
 items: SavingData[],
 };
@@ -343,7 +342,6 @@ currentCents: number,
 previousCents: number,
 };
 export type SpendingComparisonData = {
-month: string,
 previousMonth: string,
 categories: SpendingChangeData[],
 risingSubcategories: SpendingChangeData[],
