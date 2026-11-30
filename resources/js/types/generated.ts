@@ -88,6 +88,13 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type DescriptionLinkData = {
+id: number,
+description: string,
+subcategoryId: number,
+personId: number | null,
+reimbursedById: number | null,
+};
 export type ExpenseGroupData = {
 key: string,
 name: string,
@@ -205,6 +212,11 @@ boleto_line: string | null,
 export type SaveCategoryData = {
 name: string,
 icon: CategoryIcon,
+};
+export type SaveDescriptionLinkData = {
+subcategory_id: number,
+person_id: number | null,
+reimbursed_by_id: number | null,
 };
 export type SaveIncomeData = {
 name: string,

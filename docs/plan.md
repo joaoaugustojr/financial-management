@@ -52,7 +52,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Parcelar fatura: entrada + N parcelas (com juros) a partir da fatura do mês; a fatura do mês vira a entrada, linha "Parcelado para os próximos meses", parcelas futuras em "Encargos financeiros", custo dos juros mostrado antes de confirmar; ligação das linhas de parcelamento/juros/IOF na importação. Testes: saldo previsto do mês, projeção dos meses seguintes, juros = total − fatura.
     - [ ] **(você)** Exportar o CSV de uma fatura que venha depois de um parcelamento de fatura (guardado fora do repositório), para ver como o Nubank escreve as linhas de parcela, juros e IOF. As parcelas já se ligam pelo `k/n` e pelo valor; juros e IOF ainda chegam como lançamentos comuns.
 - [x] Totais por categoria no mês passam a somar os lançamentos do cartão, **sem os de terceiros**. A fatura mostra o valor cheio, dividido em "minha parte" e "de terceiros". Testes da regra (saldo previsto ignora terceiros; fatura soma tudo).
-- [ ] Editar ou remover um vínculo existente (corrigir uma categorização errada).
+- [x] Editar ou remover um vínculo existente (corrigir uma categorização errada).
 
 ## Fase 3 — Projeção e gráficos
 

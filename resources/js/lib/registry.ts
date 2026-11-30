@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import DescriptionLinkController from '@/actions/App/Http/Controllers/DescriptionLinkController';
 import InstallmentPlanController from '@/actions/App/Http/Controllers/InstallmentPlanController';
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
@@ -14,6 +15,7 @@ export const registrySections = [
     { label: 'Recorrentes', href: RecurringBillController.index() },
     { label: 'Parcelamentos', href: InstallmentPlanController.index() },
     { label: 'Receitas', href: RecurringIncomeController.index() },
+    { label: 'Vínculos', href: DescriptionLinkController.index() },
 ];
 
 export function isRegistryUrl(path: string): boolean {

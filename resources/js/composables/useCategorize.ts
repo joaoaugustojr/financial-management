@@ -39,9 +39,8 @@ export function useCategorize() {
         );
 
     const createSubcategory = (
-        ids: number[],
         subcategory: NewSubcategory,
-        onDone?: () => void,
+        onCreated: (subcategoryId: number) => void,
     ) => {
         const createIn = (categoryId: number) =>
             router.post(
@@ -57,7 +56,7 @@ export function useCategorize() {
                             );
 
                         if (created) {
-                            apply(ids, { subcategory_id: created.id }, onDone);
+                            onCreated(created.id);
                         }
                     },
                 },
@@ -88,10 +87,8 @@ export function useCategorize() {
     };
 
     const createPerson = (
-        ids: number[],
-        field: PersonField,
         name: string,
-        onDone?: () => void,
+        onCreated: (personId: number) => void,
     ) =>
         router.post(
             PersonController.store.url(),
@@ -104,7 +101,7 @@ export function useCategorize() {
                     );
 
                     if (person) {
-                        apply(ids, { [field]: person.id }, onDone);
+                        onCreated(person.id);
                     }
                 },
             },

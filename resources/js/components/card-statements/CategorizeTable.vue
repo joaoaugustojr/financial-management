@@ -140,10 +140,12 @@ const saveNewSubcategory = (
     const targets = targetsOf(group);
     const next = nextUncategorizedAfter(group, targets);
 
-    createSubcategory(idsOf(targets), subcategory, () => {
-        selected.value = new Set();
-        focusRow(next);
-    });
+    createSubcategory(subcategory, (subcategoryId) =>
+        apply(idsOf(targets), { subcategory_id: subcategoryId }, () => {
+            selected.value = new Set();
+            focusRow(next);
+        }),
+    );
 };
 
 const saveNewPerson = (
@@ -151,10 +153,12 @@ const saveNewPerson = (
     field: PersonField,
     name: string,
 ) =>
-    createPerson(idsOf(targetsOf(group)), field, name, () => {
-        selected.value = new Set();
-        focusRow(group.key);
-    });
+    createPerson(name, (personId) =>
+        apply(idsOf(targetsOf(group)), { [field]: personId }, () => {
+            selected.value = new Set();
+            focusRow(group.key);
+        }),
+    );
 
 const applyToSelected = (changes: Changes) =>
     apply(idsOf(selectedGroups.value), changes, () => {

@@ -217,6 +217,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Substitui, para a fatura, "conta paga entra pelo valor pago" (2026-11-28):** no saldo previsto a fatura entra pela minha parte dos lançamentos, nunca pelo valor pago, porque o valor pago inclui terceiros. O valor pago conta só no saldo realizado, que continua sendo recebido − pago (faturas cheias). Contas comuns seguem a regra antiga.
 - **Ainda fora:** o card "Por pessoa" soma só as contas, não os lançamentos do cartão com "para quem".
 
+### Editar ou remover vínculos (2026-11-30)
+
+- **Nova aba "Vínculos" em Cadastros:** lista os vínculos da conta em ordem alfabética, com busca (sem diferença de acento ou maiúsculas). Em cada um dá para trocar a subcategoria, "para quem" e "reembolsado por" na própria linha (inclusive criando subcategoria, categoria ou pessoa) e excluir com confirmação.
+- **Corrigir ou excluir um vínculo vale para as próximas importações.** Os lançamentos já importados não mudam: eles se corrigem na tela de importação, o que também atualiza o vínculo.
+- **Substitui "sem tela de regras no começo" (2026-11-26).**
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

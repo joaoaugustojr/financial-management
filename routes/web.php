@@ -5,6 +5,7 @@ use App\Http\Controllers\BillController;
 use App\Http\Controllers\CardStatementController;
 use App\Http\Controllers\CardTransactionController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DescriptionLinkController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\MonthController;
@@ -100,6 +101,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('installment-plans', 'store')->name('installment-plans.store');
         Route::patch('installment-plans/{manualInstallmentPlan}', 'update')->name('installment-plans.update');
         Route::delete('installment-plans/{manualInstallmentPlan}', 'destroy')->name('installment-plans.destroy');
+    });
+
+    Route::controller(DescriptionLinkController::class)->group(function () {
+        Route::get('description-links', 'index')->name('description-links.index');
+        Route::patch('description-links/{descriptionLink}', 'update')->name('description-links.update');
+        Route::delete('description-links/{descriptionLink}', 'destroy')->name('description-links.destroy');
     });
 
     Route::controller(RecurringIncomeController::class)->group(function () {
