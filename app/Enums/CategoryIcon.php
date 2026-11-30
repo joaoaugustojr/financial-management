@@ -19,6 +19,11 @@ enum CategoryIcon: string
     case Plane = 'plane';
     case Paw = 'paw-print';
     case Gift = 'gift';
+    case Money = 'banknote';
+    case Baby = 'baby';
+    case Couple = 'users-round';
+    case Spouse = 'gem';
+    case Home = 'house-heart';
     /** Default for a category created on the fly while categorizing. */
     case Tag = 'tag';
 }

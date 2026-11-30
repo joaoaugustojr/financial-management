@@ -1,16 +1,21 @@
 import {
+    Baby,
+    Banknote,
     BookOpen,
     Briefcase,
     Car,
     Gamepad2,
+    Gem,
     Gift,
     Heart,
     House,
+    HouseHeart,
     PawPrint,
     Pill,
     Plane,
     ShoppingCart,
     Tag,
+    UsersRound,
     Utensils,
 } from '@lucide/vue';
 import type { Component } from 'vue';
@@ -32,6 +37,11 @@ export const categoryIcons: Record<
     plane: { label: 'Viagem', icon: Plane },
     'paw-print': { label: 'Pets', icon: PawPrint },
     gift: { label: 'Presentes', icon: Gift },
+    banknote: { label: 'Dinheiro', icon: Banknote },
+    baby: { label: 'Filhos', icon: Baby },
+    'users-round': { label: 'Casal', icon: UsersRound },
+    gem: { label: 'Esposa', icon: Gem },
+    'house-heart': { label: 'Lar', icon: HouseHeart },
     tag: { label: 'Outros', icon: Tag },
 };
 

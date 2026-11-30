@@ -49,6 +49,10 @@ test('a category is created at the end of the list', function () {
     expect($created->icon)->toBe(CategoryIcon::Paw);
 });
 
+test('the database accepts every icon of the enum', function (CategoryIcon $icon) {
+    Category::factory()->create(['account_id' => $this->user->account_id, 'icon' => $icon]);
+})->with(CategoryIcon::cases())->throwsNoExceptions();
+
 test('category validation', function (array $payload, string $field) {
     $this->actingAs($this->user)
         ->post(route('categories.store'), $payload)

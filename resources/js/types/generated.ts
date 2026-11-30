@@ -66,7 +66,7 @@ icon: CategoryIcon,
 archived: boolean,
 subcategories: SubcategoryData[],
 };
-export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift' | 'tag';
+export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift' | 'banknote' | 'baby' | 'users-round' | 'gem' | 'house-heart' | 'tag';
 export type ChartsFilterData = {
 period: number,
 month: string | null,
