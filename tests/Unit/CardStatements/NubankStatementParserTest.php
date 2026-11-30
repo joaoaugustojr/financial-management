@@ -38,6 +38,11 @@ test('an installment suffix outside 1..n is kept as plain text', function () {
         ->toBe(['2027-01-07', 'Loja - Parcela 4/3', 1000, null, null, 1]);
 });
 
+test('an invoice split parcel is read as an installment and its balance credit is skipped', function () {
+    expect(parseNubank("date,title,amount\n2027-01-15,Parcelamento de Fatura (15/Dezembro) - 1/3,\"500,00\"\n2027-01-15,Parcelamento de Fatura (15/Dezembro) - 1/3,\"- 1.400,00\"\n"))
+        ->toBe([['2027-01-15', 'Parcelamento de Fatura (15/Dezembro) - 1/3', 50000, 1, 3, 1]]);
+});
+
 test('a file that is not a Nubank statement is rejected', function (string $contents) {
     (new NubankStatementParser)->parse($contents);
 })->throws(InvalidArgumentException::class)->with([

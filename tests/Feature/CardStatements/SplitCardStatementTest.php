@@ -73,10 +73,12 @@ test('the next invoice\'s parcel is tied to the split under financial charges', 
 
     $this->post(route('card-statements.store', '2027-02'), [
         'payment_source_id' => $this->card->id,
-        'file' => UploadedFile::fake()->createWithContent('fatura.csv', "date,title,amount\n2027-01-10,Parcelamento de fatura - Parcela 1/6,\"810,00\"\n"),
-    ])->assertInertiaFlash('import', ['imported' => 1, 'linked' => 1, 'duplicates' => 0]);
+        'file' => UploadedFile::fake()->createWithContent('fatura.csv', "date,title,amount\n2027-01-15,Parcelamento de Fatura (15/Janeiro) - 1/6,\"810,00\"\n2027-01-15,Parcelamento de Fatura (15/Janeiro) - 1/6,\"- 4.532,40\"\n2027-01-20,Mercado Exemplo,\"50,00\"\n"),
+    ])->assertInertiaFlash('import', ['imported' => 2, 'linked' => 1, 'duplicates' => 0]);
 
     $plan = InstallmentPlan::sole();
+    $february = CardStatement::where('payment_month', '2027-02-01')->sole();
+    expect((int) $february->transactions()->sum('amount_cents'))->toBe(81000 + 5000);
     expect(CardTransaction::where('amount_cents', 81000)->sole())
         ->installment_plan_id->toBe($plan->id)
         ->subcategory_id->toBe($plan->subcategory_id)

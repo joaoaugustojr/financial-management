@@ -22,6 +22,13 @@ final class NubankStatementParser
     public const INSTALLMENT_PATTERN = '/ - Parcela (\d{1,3})\/(\d{1,3})$/';
 
     /**
+     * An invoice paid in installments ("Parcelamento de Fatura (15/Janeiro) - 1/3"). The
+     * bank writes it twice on the next invoice: the parcel as a charge, and the balance
+     * carried from the split invoice as a credit that only cancels that balance.
+     */
+    private const INVOICE_SPLIT_PATTERN = '/^Parcelamento de Fatura \(.*\) - (\d{1,3})\/(\d{1,3})$/';
+
+    /**
      * @return list<StatementLine>
      *
      * @throws InvalidArgumentException when the file is not a Nubank statement
@@ -81,7 +88,13 @@ final class NubankStatementParser
 
         $description = mb_substr($title, 0, 255);
         $amountCents = $this->cents($amount, $lineNumber);
-        $installment = preg_match(self::INSTALLMENT_PATTERN, $description, $match) === 1
+        $isInvoiceSplit = preg_match(self::INVOICE_SPLIT_PATTERN, $description, $match) === 1;
+
+        if ($isInvoiceSplit && $amountCents < 0) {
+            return null;
+        }
+
+        $installment = ($isInvoiceSplit || preg_match(self::INSTALLMENT_PATTERN, $description, $match) === 1)
             && (int) $match[1] >= 1 && (int) $match[1] <= (int) $match[2]
             ? [(int) $match[1], (int) $match[2]]
             : [null, null];

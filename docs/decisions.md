@@ -205,7 +205,6 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Parcelado para os próximos meses"** aparece em Despesas com o valor adiado (fatura − entrada), as parcelas, os juros e o botão "Desfazer", que volta a fatura inteira para o mês e apaga o parcelamento.
 - **O parcelamento é de origem "Parcelamento de fatura"**, começa no mês seguinte, fica no mesmo cartão e na subcategoria **"Encargos financeiros → Parcelamento de fatura"**, criadas na primeira vez (ícone "tag"). Não vira conta a pagar: as parcelas chegam dentro das próximas faturas.
 - **Na importação,** uma linha "Parcela k/n" do mesmo cartão, com o mesmo número de parcelas, o mesmo primeiro mês e o valor da parcela (com a mesma tolerância de arredondamento) é ligada a esse parcelamento e categorizada em Encargos financeiros, sem olhar a descrição, que é texto do banco. Isso é conferido antes dos parcelamentos de compra.
-- **Em aberto:** as linhas de juros e IOF do parcelamento ainda chegam como lançamentos comuns, até termos um CSV real de uma fatura parcelada para ver como o Nubank as escreve.
 - **"Desfazer abertura"** do mês apaga também o parcelamento de fatura das faturas daquele mês.
 - **Ainda não incluído:** a soma por categoria com os lançamentos do cartão (próximo item) é que vai mostrar a fatura cheia nas categorias, com a linha "Parcelado" descontando o valor adiado.
 
@@ -222,6 +221,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Nova aba "Vínculos" em Cadastros:** lista os vínculos da conta em ordem alfabética, com busca (sem diferença de acento ou maiúsculas). Em cada um dá para trocar a subcategoria, "para quem" e "reembolsado por" na própria linha (inclusive criando subcategoria, categoria ou pessoa) e excluir com confirmação.
 - **Corrigir ou excluir um vínculo vale para as próximas importações.** Os lançamentos já importados não mudam: eles se corrigem na tela de importação, o que também atualiza o vínculo.
 - **Substitui "sem tela de regras no começo" (2026-11-26).**
+
+### Como o Nubank escreve o parcelamento de fatura (2026-11-30)
+
+- **Conferido num arquivo real** (fatura de fevereiro, depois de parcelar a de janeiro em 3x): a fatura seguinte traz duas linhas com o mesmo texto, "Parcelamento de Fatura (15/Janeiro) - 1/3". Uma é a **parcela** (débito). A outra é um **crédito do saldo parcelado**, que só compensa o saldo trazido da fatura anterior, saldo esse que não aparece como linha. A entrada aparece como "Pagamento recebido".
+- **O leitor ignora esse crédito**, como já ignorava "Pagamento recebido". Com isso, a soma das linhas bate com o total da fatura informado pelo banco. A parcela é lida como `k/n` (o banco escreve "- 1/3", sem "Parcela") e, se a fatura anterior foi parcelada no sistema, liga-se ao parcelamento de fatura.
+- **Não há linhas separadas de juros nem de IOF do parcelamento:** os juros já estão dentro do valor da parcela. Resolve o "em aberto" de "Parcelar fatura".
+- **OFX × CSV:** o OFX do Nubank traz as mesmas descrições e um id por lançamento (`FITID`), mas o id não é único: o IOF de uma compra internacional repete o id da compra, e a parcela e o crédito do parcelamento dividem o mesmo id. Continuamos com o CSV no Nubank; para os outros bancos, decide-se olhando o CSV e o OFX de cada um.
 
 ### Status e cores
 
