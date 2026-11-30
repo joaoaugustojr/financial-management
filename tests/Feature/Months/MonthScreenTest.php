@@ -114,6 +114,8 @@ test('card spending joins the category blocks without third parties, and the inv
                 ['Supermercado', null, 'Nubank', 29000, 2],
                 ['Supermercado', 'Filho', 'Nubank', 5000, 1],
             ])
+            ->where('expenseGroups.0.cardSpending.0.transactions', fn ($transactions) => collect($transactions)->pluck('amountCents')->sort()->values()->all() === [-1000, 30000])
+            ->has('expenseGroups.0.cardSpending.1.transactions', 1)
             ->where('expenseGroups.0.totalCents', 10000 + 29000 + 5000)
             ->where('expenseGroups.1.name', 'Sem categoria')
             ->where('expenseGroups.1.totalCents', 2000)

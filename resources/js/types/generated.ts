@@ -21,6 +21,14 @@ subcategoryName: string | null,
 personName: string | null,
 totalCents: number,
 transactionsCount: number,
+transactions: CardSpendingTransactionData[],
+};
+export type CardSpendingTransactionData = {
+id: number,
+postedOn: string,
+description: string,
+amountCents: number,
+installment: string | null,
 };
 export type CardStatementData = {
 id: number,

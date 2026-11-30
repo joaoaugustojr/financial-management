@@ -11,6 +11,9 @@ use Spatie\LaravelData\Data;
  */
 class CardSpendingData extends Data
 {
+    /**
+     * @param  list<CardSpendingTransactionData>  $transactions  newest first
+     */
     public function __construct(
         public string $key,
         public int $paymentSourceId,
@@ -19,22 +22,35 @@ class CardSpendingData extends Data
         public ?string $personName,
         public int $totalCents,
         public int $transactionsCount,
+        public array $transactions,
     ) {}
 
     /**
      * Takes an aggregate row (`card_statement_id`, `subcategory_id`, `person_id`, `total_cents`,
-     * `transactions_count`) with `statement.paymentSource`, `subcategory` and `person` loaded.
+     * `transactions_count`) with `statement.paymentSource`, `subcategory` and `person` loaded,
+     * plus the transactions it sums.
+     *
+     * @param  list<CardSpendingTransactionData>  $transactions
      */
-    public static function fromAggregate(CardTransaction $row): self
+    public static function fromAggregate(CardTransaction $row, array $transactions): self
     {
         return new self(
-            key: "{$row->card_statement_id}-{$row->subcategory_id}-{$row->person_id}",
+            key: self::keyOf($row),
             paymentSourceId: $row->statement->payment_source_id,
             cardName: $row->statement->paymentSource->name,
             subcategoryName: $row->subcategory?->name,
             personName: $row->person?->name,
             totalCents: (int) $row->getAttribute('total_cents'),
             transactionsCount: (int) $row->getAttribute('transactions_count'),
+            transactions: $transactions,
         );
+    }
+
+    /**
+     * The same key for an aggregate row and for each transaction it sums.
+     */
+    public static function keyOf(CardTransaction $row): string
+    {
+        return "{$row->card_statement_id}-{$row->subcategory_id}-{$row->person_id}";
     }
 }

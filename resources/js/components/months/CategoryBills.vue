@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ChevronDown, CircleDashed, Copy, CreditCard } from '@lucide/vue';
-import { computed } from 'vue';
+import { ChevronDown, CircleDashed, Copy, Tags } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import StatusBadge from '@/components/months/StatusBadge.vue';
@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/collapsible';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { billStatuses } from '@/lib/billStatus';
-import { formatDay } from '@/lib/dates';
+import { formatDay, formatShortDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
@@ -92,6 +92,19 @@ const spendingMeta = (row: CardSpendingData) => {
     const person = row.personName ? ` · para ${row.personName}` : '';
 
     return `${row.cardName} · ${plural(row.transactionsCount, 'lançamento', 'lançamentos')}${person}`;
+};
+
+const expanded = ref(new Set<string>());
+const toggleRow = (key: string) => {
+    const next = new Set(expanded.value);
+
+    if (next.has(key)) {
+        next.delete(key);
+    } else {
+        next.add(key);
+    }
+
+    expanded.value = next;
 };
 
 const importUrl = (row: CardSpendingData) =>
@@ -198,30 +211,81 @@ const copyBoleto = async (line: string) => {
                 <li
                     v-for="row in cardSpending"
                     :key="row.key"
-                    class="flex items-center gap-3 border-b border-border px-6 py-3 last:border-b-0 hover:bg-muted"
+                    class="border-b border-border last:border-b-0"
                 >
-                    <Link
-                        :href="importUrl(row)"
-                        class="min-w-0 flex-1 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                        :aria-label="`Ver lançamentos de ${row.subcategoryName ?? 'Sem categoria'} no cartão ${row.cardName}`"
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-3 px-6 py-3 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        :aria-expanded="expanded.has(row.key)"
+                        @click="toggleRow(row.key)"
                     >
-                        <span class="block truncate font-medium">{{
-                            row.subcategoryName ?? 'Sem categoria'
-                        }}</span>
-                        <span class="block text-sm text-muted-foreground">{{
-                            spendingMeta(row)
-                        }}</span>
-                    </Link>
-                    <span
-                        class="shrink-0 text-right font-medium tabular-nums sm:w-28"
-                        >{{ formatMoney(row.totalCents) }}</span
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate font-medium">{{
+                                row.subcategoryName ?? 'Sem categoria'
+                            }}</span>
+                            <span class="block text-sm text-muted-foreground">{{
+                                spendingMeta(row)
+                            }}</span>
+                        </span>
+                        <span
+                            class="shrink-0 text-right font-medium tabular-nums sm:w-28"
+                            >{{ formatMoney(row.totalCents) }}</span
+                        >
+                        <span class="hidden w-24 shrink-0 justify-end sm:flex">
+                            <ChevronDown
+                                :class="
+                                    cn(
+                                        'size-4 text-muted-foreground transition-transform',
+                                        !expanded.has(row.key) && '-rotate-90',
+                                    )
+                                "
+                                aria-hidden="true"
+                            />
+                        </span>
+                    </button>
+                    <div
+                        v-if="expanded.has(row.key)"
+                        class="border-t border-border bg-muted/50"
                     >
-                    <span class="hidden w-24 shrink-0 justify-end sm:flex">
-                        <CreditCard
-                            class="size-4 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-                    </span>
+                        <ul>
+                            <li
+                                v-for="transaction in row.transactions"
+                                :key="transaction.id"
+                                class="flex items-center gap-3 px-6 py-2 text-sm"
+                            >
+                                <span
+                                    class="w-12 shrink-0 text-muted-foreground tabular-nums"
+                                    >{{
+                                        formatShortDate(transaction.postedOn)
+                                    }}</span
+                                >
+                                <span class="min-w-0 flex-1 truncate">{{
+                                    transaction.description
+                                }}</span>
+                                <span
+                                    v-if="transaction.installment"
+                                    class="inline-flex h-6 shrink-0 items-center rounded-md border border-border px-2 text-xs font-medium tabular-nums"
+                                    >{{ transaction.installment }}</span
+                                >
+                                <span
+                                    class="shrink-0 text-right tabular-nums sm:w-28"
+                                    >{{
+                                        formatMoney(transaction.amountCents)
+                                    }}</span
+                                >
+                                <span class="hidden w-24 shrink-0 sm:block" />
+                            </li>
+                        </ul>
+                        <div class="px-6 pt-1 pb-3">
+                            <Link
+                                :href="importUrl(row)"
+                                class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                            >
+                                <Tags class="size-4" aria-hidden="true" />
+                                Corrigir a categorização na importação
+                            </Link>
+                        </div>
+                    </div>
                 </li>
             </ul>
         </CollapsibleContent>

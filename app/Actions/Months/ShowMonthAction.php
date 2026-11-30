@@ -6,6 +6,7 @@ use App\Data\CardStatements\CardStatementData;
 use App\Data\CardStatements\ThirdPartyShareData;
 use App\Data\Months\BillData;
 use App\Data\Months\CardSpendingData;
+use App\Data\Months\CardSpendingTransactionData;
 use App\Data\Months\ExpenseGroupData;
 use App\Data\Months\IncomeData;
 use App\Data\Months\MonthSummaryData;
@@ -51,8 +52,17 @@ class ShowMonthAction
             ->get()
             ->map(IncomeData::fromModel(...));
 
+        $transactions = CardTransaction::query()
+            ->whereHas('statement', fn ($query) => $query->where('payment_month', $month))
+            ->whereNull('reimbursed_by_id')
+            ->orderByDesc('posted_on')
+            ->orderByDesc('id')
+            ->get()
+            ->groupBy(fn (CardTransaction $transaction) => CardSpendingData::keyOf($transaction))
+            ->map(fn ($group) => array_values($group->map(CardSpendingTransactionData::fromModel(...))->all()));
+
         $statements = $this->statements($month, $today);
-        $groups = $this->groups($bills, $spending, $today);
+        $groups = $this->groups($bills, $spending, $transactions->all(), $today);
 
         return [
             'isOpen' => PaymentMonth::where('payment_month', $month)->exists(),
@@ -99,9 +109,10 @@ class ShowMonthAction
      *
      * @param  Collection<int, Bill>  $bills
      * @param  Collection<int, CardTransaction>  $spending
+     * @param  array<string, list<CardSpendingTransactionData>>  $transactions
      * @return list<ExpenseGroupData>
      */
-    private function groups(Collection $bills, Collection $spending, CarbonImmutable $today): array
+    private function groups(Collection $bills, Collection $spending, array $transactions, CarbonImmutable $today): array
     {
         $categoryIds = $bills->toBase()->map(fn (Bill $bill) => $bill->subcategory->category_id)
             ->concat($spending->map(fn (CardTransaction $row) => $row->subcategory?->category_id))
@@ -109,18 +120,18 @@ class ShowMonthAction
             ->unique();
         $categories = Category::whereKey($categoryIds)->orderBy('position')->orderBy('id')->get();
 
-        $groups = $categories->map(function (Category $category) use ($bills, $spending, $today): ExpenseGroupData {
+        $groups = $categories->map(function (Category $category) use ($bills, $spending, $transactions, $today): ExpenseGroupData {
             $categoryBills = $bills->filter(fn (Bill $bill) => $bill->subcategory->category_id === $category->id);
             $categorySpending = $spending->filter(fn (CardTransaction $row) => $row->subcategory?->category_id === $category->id)
                 ->sortBy(fn (CardTransaction $row) => [$row->subcategory?->position, $row->statement->paymentSource->name, $row->person->name ?? ''], SORT_REGULAR);
 
-            return $this->group("category-{$category->id}", $category->name, $category->icon, $categoryBills, $categorySpending, $today);
+            return $this->group("category-{$category->id}", $category->name, $category->icon, $categoryBills, $categorySpending, $transactions, $today);
         });
 
         $uncategorized = $spending->filter(fn (CardTransaction $row) => $row->subcategory_id === null);
 
         if ($uncategorized->isNotEmpty()) {
-            $groups->push($this->group('uncategorized', 'Sem categoria', null, collect(), $uncategorized, $today));
+            $groups->push($this->group('uncategorized', 'Sem categoria', null, collect(), $uncategorized, $transactions, $today));
         }
 
         return array_values($groups->all());
@@ -129,11 +140,12 @@ class ShowMonthAction
     /**
      * @param  Collection<int, Bill>  $bills
      * @param  Collection<int, CardTransaction>  $spending
+     * @param  array<string, list<CardSpendingTransactionData>>  $transactions
      */
-    private function group(string $key, string $name, ?CategoryIcon $icon, Collection $bills, Collection $spending, CarbonImmutable $today): ExpenseGroupData
+    private function group(string $key, string $name, ?CategoryIcon $icon, Collection $bills, Collection $spending, array $transactions, CarbonImmutable $today): ExpenseGroupData
     {
         $billData = $bills->map(fn (Bill $bill) => BillData::fromModel($bill, $today));
-        $spendingData = $spending->map(CardSpendingData::fromAggregate(...));
+        $spendingData = $spending->map(fn (CardTransaction $row) => CardSpendingData::fromAggregate($row, $transactions[CardSpendingData::keyOf($row)] ?? []));
 
         return new ExpenseGroupData(
             key: $key,
