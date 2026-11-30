@@ -97,7 +97,8 @@ test('another account\'s months never reach the charts', function () {
             ->where('months', [])
             ->where('series', [])
             ->where('comparison', null)
-            ->where('expensiveItems', []));
+            ->where('expensiveItems', [])
+            ->where('savings', null));
 });
 
 test('the latest month is compared with the one before, by category and by subcategory', function () {
@@ -181,4 +182,51 @@ test('the latest month lists its most expensive bills and card charges, third pa
                 && $items[0] === ['key' => "bill-{$rent->id}", 'name' => 'Aluguel', 'subcategoryName' => 'Supermercado', 'isCard' => false, 'cents' => 250000]
                 && $items[1] === ['key' => "card-transaction-{$market->id}", 'name' => 'MERCADO', 'subcategoryName' => null, 'isCard' => true, 'cents' => 80000]
                 && collect($items)->pluck('cents')->last() === 20000));
+});
+
+test('where to save lists the subcategories above their average of the three months before', function () {
+    foreach (['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'] as $month) {
+        PaymentMonth::factory()->create([...$this->mine, 'payment_month' => "{$month}-01"]);
+    }
+
+    $home = Category::factory()->create([...$this->mine, 'name' => 'Casa']);
+    $subcategory = fn (string $name) => Subcategory::factory()->create(['category_id' => $home->id, 'name' => $name]);
+    $groceries = $subcategory('Supermercado');
+    $power = $subcategory('Energia');
+    $rent = $subcategory('Aluguel');
+    $bill = fn (Subcategory $subcategory, string $month, int $cents) => Bill::factory()->create([...$this->mine, 'payment_month' => "{$month}-01", 'subcategory_id' => $subcategory->id, 'expected_cents' => $cents]);
+
+    $bill($groceries, '2026-11', 900000);
+    $bill($groceries, '2026-12', 100000);
+    $bill($groceries, '2027-01', 100000);
+    $bill($groceries, '2027-02', 130000);
+    $bill($groceries, '2027-03', 150000);
+    $bill($power, '2027-01', 30000);
+    $bill($power, '2027-03', 25000);
+    $bill($rent, '2026-12', 200000);
+    $bill($rent, '2027-01', 200000);
+    $bill($rent, '2027-02', 200000);
+    $bill($rent, '2027-03', 200000);
+    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 500000, 'subcategory_id' => null]);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('savings', [
+                'month' => '2027-03',
+                'historyMonthsCount' => 3,
+                'items' => [
+                    ['key' => "subcategory-{$groceries->id}", 'name' => 'Supermercado', 'categoryName' => 'Casa', 'currentCents' => 150000, 'averageCents' => 110000],
+                    ['key' => "subcategory-{$power->id}", 'name' => 'Energia', 'categoryName' => 'Casa', 'currentCents' => 25000, 'averageCents' => 10000],
+                ],
+            ]));
+});
+
+test('with only one opened month there is nothing to save against', function () {
+    PaymentMonth::factory()->create([...$this->mine, 'payment_month' => '2027-03-01']);
+
+    $this->actingAs($this->user)
+        ->get(route('charts.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('savings', null));
 });

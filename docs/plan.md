@@ -60,7 +60,7 @@ Passos marcados com **(você)** são feitos à mão, com orientação passo a pa
 - [x] Página de gráficos: curva de gastos mês a mês (total e por categoria).
 - [x] Comparação com o mês anterior: o que subiu e o que caiu, por categoria e por conta.
 - [x] Contas e lançamentos mais caros do mês.
-- [ ] Onde economizar: categorias acima da própria média dos últimos meses.
+- [x] Onde economizar: categorias acima da própria média dos últimos meses (por subcategoria, como no mockup).
 - [ ] Gráfico da projeção: saldo previsto dos próximos 5 meses.
 
 ## Fase 4 — A receber

@@ -272,6 +272,13 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Mês:** o último da curva, o mesmo da comparação. Mostra as 8 maiores, com barra proporcional à maior.
 - O card fica ao lado da comparação (2/3 e 1/3 da largura), como no mockup; no celular, um embaixo do outro.
 
+### Onde economizar (2026-11-30)
+
+- **Por subcategoria (conta), como no mockup**, não por categoria: "Supermercado acima da média" diz onde agir; "Casa acima da média", não.
+- **Média:** dos até 3 meses abertos antes do último mês da curva. Divide pelo número desses meses, então uma conta que não apareceu num deles conta zero ali. Com só um mês aberto, o card pede para abrir mais um.
+- **Entra quem gastou mais que a própria média**, ordenado pelo valor acima dela, até 5 contas. "Economize" é a diferença para a média. Lançamentos sem subcategoria ficam de fora.
+- Mesmos valores da curva: contas e minha parte do cartão, sem terceiros.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

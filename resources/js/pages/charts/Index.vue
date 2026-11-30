@@ -2,10 +2,12 @@
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ExpensiveItemsCard from '@/components/charts/ExpensiveItemsCard.vue';
+import SavingsCard from '@/components/charts/SavingsCard.vue';
 import SpendingComparisonCard from '@/components/charts/SpendingComparisonCard.vue';
 import SpendingCurveCard from '@/components/charts/SpendingCurveCard.vue';
 import type {
     ExpensiveItemData,
+    SavingsData,
     SpendingComparisonData,
     SpendingMonthData,
     SpendingSeriesData,
@@ -16,6 +18,7 @@ const props = defineProps<{
     series: SpendingSeriesData[];
     comparison: SpendingComparisonData | null;
     expensiveItems: ExpensiveItemData[];
+    savings: SavingsData | null;
 }>();
 
 const latestMonth = computed(() => props.months.at(-1)?.month);
@@ -47,5 +50,7 @@ const latestMonth = computed(() => props.months.at(-1)?.month);
             />
             <ExpensiveItemsCard :month="latestMonth" :items="expensiveItems" />
         </div>
+
+        <SavingsCard v-if="latestMonth" :savings="savings" />
     </div>
 </template>

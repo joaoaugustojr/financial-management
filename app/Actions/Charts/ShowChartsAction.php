@@ -3,6 +3,8 @@
 namespace App\Actions\Charts;
 
 use App\Data\Charts\ExpensiveItemData;
+use App\Data\Charts\SavingData;
+use App\Data\Charts\SavingsData;
 use App\Data\Charts\SpendingChangeData;
 use App\Data\Charts\SpendingComparisonData;
 use App\Data\Charts\SpendingMonthData;
@@ -31,13 +33,18 @@ class ShowChartsAction
 
     private const EXPENSIVE_ITEMS = 8;
 
+    private const HISTORY_MONTHS = 3;
+
+    private const SAVINGS = 5;
+
     private const UNCATEGORIZED = 'uncategorized';
 
     /**
      * The spending curve over the last six opened months up to the current one, the latest
-     * of them against the month before, and its most expensive bills and card charges.
+     * of them against the month before, its most expensive bills and card charges, and where
+     * it went over its own recent average.
      *
-     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null, expensiveItems: list<ExpensiveItemData>}
+     * @return array{months: list<SpendingMonthData>, series: list<SpendingSeriesData>, comparison: SpendingComparisonData|null, expensiveItems: list<ExpensiveItemData>, savings: SavingsData|null}
      */
     public function handle(CarbonImmutable $today): array
     {
@@ -80,6 +87,7 @@ class ShowChartsAction
             'series' => array_map(fn (array $entry) => $entry['data'], $series),
             'comparison' => $this->comparison($months, $spending, $byCategory, $subcategories, $categories),
             'expensiveItems' => $months->isEmpty() ? [] : $this->expensiveItems($months->last()),
+            'savings' => $this->savings($months, $spending, $subcategories),
         ];
     }
 
@@ -218,6 +226,38 @@ class ShowChartsAction
             categories: array_values($categoryChanges->all()),
             risingSubcategories: array_values($risingSubcategories->all()),
         );
+    }
+
+    /**
+     * Subcategories above their average over the up to three opened months before the
+     * latest one. The average divides by the number of those months, so a subcategory
+     * missing from one of them counts it as zero.
+     *
+     * @param  Collection<int, CarbonImmutable>  $months
+     * @param  array<string, array<string, int>>  $spending
+     * @param  Collection<string, Subcategory>  $subcategories
+     */
+    private function savings(Collection $months, array $spending, Collection $subcategories): ?SavingsData
+    {
+        $history = $months->slice(0, -1)->take(-self::HISTORY_MONTHS)->map(Month::format(...));
+
+        if ($history->isEmpty()) {
+            return null;
+        }
+
+        $month = Month::format($months->last());
+        $items = collect(array_diff_key($spending[$month] ?? [], [self::UNCATEGORIZED => 0]))
+            ->map(function (int $cents, string $key) use ($history, $spending, $subcategories): SavingData {
+                $subcategory = $subcategories->get($key);
+                $total = $history->sum(fn (string $previous) => $spending[$previous][$key] ?? 0);
+
+                return new SavingData($key, $subcategory->name, $subcategory->category->name, $cents, (int) round($total / $history->count()));
+            })
+            ->filter(fn (SavingData $item) => $item->currentCents > $item->averageCents)
+            ->sortByDesc(fn (SavingData $item) => $item->currentCents - $item->averageCents)
+            ->take(self::SAVINGS);
+
+        return new SavingsData($month, $history->count(), array_values($items->all()));
     }
 
     /**
