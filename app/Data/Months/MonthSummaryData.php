@@ -23,15 +23,23 @@ class MonthSummaryData extends Data
     ) {}
 
     /**
-     * @param  Collection<int, BillData|CardStatementData>  $payables  bills and card invoices
+     * Expenses are the expense blocks (bills plus my own card spending, third parties out)
+     * minus what split invoices leave for the next months. Paid counts what actually left
+     * the account, whole invoices included.
+     *
+     * @param  list<ExpenseGroupData>  $groups
+     * @param  list<CardStatementData>  $statements
      * @param  Collection<int, IncomeData>  $incomes
      */
-    public static function fromRows(Collection $payables, Collection $incomes): self
+    public static function fromRows(array $groups, array $statements, Collection $incomes): self
     {
+        $statements = collect($statements);
+        $payables = collect($groups)->flatMap(fn (ExpenseGroupData $group) => $group->bills)->concat($statements);
+
         return new self(
             incomeCents: (int) $incomes->sum('amountCents'),
             receivedCents: (int) $incomes->sum('receivedCents'),
-            expensesCents: (int) $payables->sum('amountCents'),
+            expensesCents: (int) collect($groups)->sum('totalCents') - (int) $statements->sum('deferredCents'),
             paidCents: (int) $payables->sum('paidCents'),
             pendingCount: $payables->where('status', BillStatus::Pending)->count(),
             overdueCount: $payables->where('status', BillStatus::Overdue)->count(),

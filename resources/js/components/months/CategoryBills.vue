@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ChevronDown, Copy } from '@lucide/vue';
+import { Link } from '@inertiajs/vue3';
+import { ChevronDown, CircleDashed, Copy, CreditCard } from '@lucide/vue';
 import { computed } from 'vue';
 import { toast } from 'vue-sonner';
+import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import StatusBadge from '@/components/months/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,27 +17,47 @@ import { formatDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { cn } from '@/lib/utils';
-import type { BillData, CategoryIcon } from '@/types/generated';
+import type {
+    BillData,
+    CardSpendingData,
+    CategoryIcon,
+} from '@/types/generated';
 import IconTile from '@/components/IconTile.vue';
 
 const props = defineProps<{
+    month: string;
     name: string;
-    icon: CategoryIcon;
+    icon: CategoryIcon | null;
     bills: BillData[];
+    cardSpending: CardSpendingData[];
+    totalCents: number;
 }>();
 defineEmits<{ edit: [id: number] }>();
 const isOpen = defineModel<boolean>('open', { required: true });
-
-const total = computed(() =>
-    props.bills.reduce((sum, bill) => sum + bill.amountCents, 0),
-);
 
 const meta = computed(() => {
     const count = (status: BillData['status']) =>
         props.bills.filter((bill) => bill.status === status).length;
     const pending = count('pending');
     const overdue = count('overdue');
-    const parts = [plural(props.bills.length, 'conta', 'contas')];
+    const transactions = props.cardSpending.reduce(
+        (sum, row) => sum + row.transactionsCount,
+        0,
+    );
+    const parts = [
+        ...(props.bills.length > 0
+            ? [plural(props.bills.length, 'conta', 'contas')]
+            : []),
+        ...(transactions > 0
+            ? [
+                  plural(
+                      transactions,
+                      'lançamento no cartão',
+                      'lançamentos no cartão',
+                  ),
+              ]
+            : []),
+    ];
 
     if (pending > 0) {
         parts.push(plural(pending, 'pendente', 'pendentes'));
@@ -66,6 +88,17 @@ const billMeta = (bill: BillData) => {
     return `${bill.classification.paymentSourceName} · ${when}${expected}${person}`;
 };
 
+const spendingMeta = (row: CardSpendingData) => {
+    const person = row.personName ? ` · para ${row.personName}` : '';
+
+    return `${row.cardName} · ${plural(row.transactionsCount, 'lançamento', 'lançamentos')}${person}`;
+};
+
+const importUrl = (row: CardSpendingData) =>
+    CardStatementController.create.url({
+        query: { month: props.month, card: row.paymentSourceId },
+    });
+
 const copyBoleto = async (line: string) => {
     try {
         await navigator.clipboard.writeText(line);
@@ -95,7 +128,10 @@ const copyBoleto = async (line: string) => {
                         "
                         aria-hidden="true"
                     />
-                    <IconTile :icon="categoryIcon(icon)" />
+                    <IconTile
+                        :icon="icon ? categoryIcon(icon) : CircleDashed"
+                        :class="!icon && 'bg-pending-soft text-pending'"
+                    />
                     <span class="flex min-w-0 flex-col">
                         <span class="text-base font-semibold tracking-tight">{{
                             name
@@ -107,7 +143,7 @@ const copyBoleto = async (line: string) => {
                 </span>
                 <span
                     class="text-base font-semibold tracking-tight tabular-nums"
-                    >{{ formatMoney(total) }}</span
+                    >{{ formatMoney(totalCents) }}</span
                 >
             </CollapsibleTrigger>
         </h3>
@@ -156,6 +192,34 @@ const copyBoleto = async (line: string) => {
                         <StatusBadge
                             :tone="billStatuses[bill.status].tone"
                             :label="billStatuses[bill.status].label"
+                        />
+                    </span>
+                </li>
+                <li
+                    v-for="row in cardSpending"
+                    :key="row.key"
+                    class="flex items-center gap-3 border-b border-border px-6 py-3 last:border-b-0 hover:bg-muted"
+                >
+                    <Link
+                        :href="importUrl(row)"
+                        class="min-w-0 flex-1 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        :aria-label="`Ver lançamentos de ${row.subcategoryName ?? 'Sem categoria'} no cartão ${row.cardName}`"
+                    >
+                        <span class="block truncate font-medium">{{
+                            row.subcategoryName ?? 'Sem categoria'
+                        }}</span>
+                        <span class="block text-sm text-muted-foreground">{{
+                            spendingMeta(row)
+                        }}</span>
+                    </Link>
+                    <span
+                        class="shrink-0 text-right font-medium tabular-nums sm:w-28"
+                        >{{ formatMoney(row.totalCents) }}</span
+                    >
+                    <span class="hidden w-24 shrink-0 justify-end sm:flex">
+                        <CreditCard
+                            class="size-4 text-muted-foreground"
+                            aria-hidden="true"
                         />
                     </span>
                 </li>

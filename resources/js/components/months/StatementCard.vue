@@ -44,6 +44,22 @@ const canSplit = computed(
         props.statement.totalCents > 0,
 );
 
+const minePercent = computed(() => {
+    const statement = props.statement;
+
+    if (!statement || statement.totalCents <= 0) {
+        return 100;
+    }
+
+    return Math.min(
+        100,
+        Math.max(
+            0,
+            Math.round((statement.mineCents / statement.totalCents) * 100),
+        ),
+    );
+});
+
 const importUrl = computed(() =>
     CardStatementController.create.url({
         query: { month: props.month, card: props.cardId },
@@ -81,40 +97,89 @@ const importUrl = computed(() =>
             </Button>
         </div>
         <template v-if="statement">
-            <div class="flex flex-col gap-1 px-6 pb-4">
+            <div class="flex flex-col gap-3 px-6 pb-4">
                 <span
                     class="text-3xl font-semibold tracking-tight tabular-nums"
-                    >{{ formatMoney(statement.amountCents) }}</span
-                >
-                <span
-                    v-if="
-                        statement.paidCents !== null &&
-                        statement.paidCents !== statement.expectedCents
-                    "
-                    class="text-sm text-muted-foreground"
-                    >Previsto {{ formatMoney(statement.expectedCents) }}</span
+                    >{{ formatMoney(statement.totalCents) }}</span
                 >
                 <dl
-                    v-if="isSplit"
-                    class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm"
+                    v-if="isSplit || statement.paidCents !== null"
+                    class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm"
                 >
-                    <dt class="text-muted-foreground">Fatura</dt>
-                    <dd class="text-right tabular-nums">
-                        {{ formatMoney(statement.totalCents) }}
-                    </dd>
-                    <dt class="text-muted-foreground">Entrada neste mês</dt>
-                    <dd class="text-right tabular-nums">
-                        {{ formatMoney(statement.downPaymentCents ?? 0) }}
-                    </dd>
-                    <dt class="text-muted-foreground">
-                        Parcelas a partir de
-                        {{ monthName(statement.splitFirstMonth ?? month) }}
-                    </dt>
-                    <dd class="text-right tabular-nums">
-                        {{ statement.splitInstallmentsCount }} ×
-                        {{ formatMoney(statement.splitInstallmentCents ?? 0) }}
-                    </dd>
+                    <template v-if="isSplit">
+                        <dt class="text-muted-foreground">Entrada neste mês</dt>
+                        <dd class="text-right tabular-nums">
+                            {{ formatMoney(statement.downPaymentCents ?? 0) }}
+                        </dd>
+                        <dt class="text-muted-foreground">
+                            Parcelas a partir de
+                            {{ monthName(statement.splitFirstMonth ?? month) }}
+                        </dt>
+                        <dd class="text-right tabular-nums">
+                            {{ statement.splitInstallmentsCount }} ×
+                            {{
+                                formatMoney(
+                                    statement.splitInstallmentCents ?? 0,
+                                )
+                            }}
+                        </dd>
+                    </template>
+                    <template
+                        v-if="
+                            statement.paidCents !== null &&
+                            statement.paidCents !== statement.expectedCents
+                        "
+                    >
+                        <dt class="text-muted-foreground">Pago</dt>
+                        <dd class="text-right tabular-nums">
+                            {{ formatMoney(statement.paidCents) }}
+                        </dd>
+                    </template>
                 </dl>
+                <template v-if="statement.thirdParties.length > 0">
+                    <div
+                        class="flex h-2 overflow-hidden rounded-full bg-muted"
+                        role="img"
+                        :aria-label="`Minha parte ${minePercent}%, de terceiros ${100 - minePercent}%`"
+                    >
+                        <div
+                            class="h-full bg-primary"
+                            :style="{ width: `${minePercent}%` }"
+                        />
+                        <div class="h-full flex-1 bg-third-party" />
+                    </div>
+                    <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        <dt class="flex items-center gap-2">
+                            <span
+                                class="size-2 rounded-full bg-primary"
+                                aria-hidden="true"
+                            />
+                            Minha parte
+                        </dt>
+                        <dd class="text-right tabular-nums">
+                            {{ formatMoney(statement.mineCents) }}
+                        </dd>
+                        <template
+                            v-for="share in statement.thirdParties"
+                            :key="share.personName"
+                        >
+                            <dt
+                                class="flex items-center gap-2 text-third-party"
+                            >
+                                <span
+                                    class="size-2 rounded-full bg-third-party"
+                                    aria-hidden="true"
+                                />
+                                {{ share.personName }} · reembolsa
+                            </dt>
+                            <dd
+                                class="text-right text-third-party tabular-nums"
+                            >
+                                {{ formatMoney(share.totalCents) }}
+                            </dd>
+                        </template>
+                    </dl>
+                </template>
             </div>
             <div
                 class="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4"

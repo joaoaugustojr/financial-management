@@ -209,6 +209,14 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Desfazer abertura"** do mês apaga também o parcelamento de fatura das faturas daquele mês.
 - **Ainda não incluído:** a soma por categoria com os lançamentos do cartão (próximo item) é que vai mostrar a fatura cheia nas categorias, com a linha "Parcelado" descontando o valor adiado.
 
+### Cartão nos totais do mês e terceiros (2026-11-30)
+
+- **As despesas do mês vêm em blocos por categoria** montados no servidor, na ordem das categorias: as contas e, para cada subcategoria, cartão e "para quem", a soma dos lançamentos do cartão daquele mês ("Supermercado · Nubank · 38 lançamentos"). Estornos entram negativos. Lançamentos ainda sem subcategoria formam o último bloco, **"Sem categoria"**. Cada linha do cartão leva à tela de importação daquele mês e cartão.
+- **Lançamentos "reembolsado por" ficam fora** dos blocos e das despesas do mês. A fatura continua mostrando o **valor cheio**, com a barra "Minha parte" e uma linha por pessoa que reembolsa, na cor de terceiros.
+- **Despesas do mês = soma dos blocos − o que faturas parceladas deixam para os próximos meses.** Para a fatura, isso equivale a: minha parte (sem terceiros) − adiado (fatura − entrada). Com muito de terceiros numa fatura parcelada, essa conta pode ficar negativa, e é assim mesmo.
+- **Substitui, para a fatura, "conta paga entra pelo valor pago" (2026-11-28):** no saldo previsto a fatura entra pela minha parte dos lançamentos, nunca pelo valor pago, porque o valor pago inclui terceiros. O valor pago conta só no saldo realizado, que continua sendo recebido − pago (faturas cheias). Contas comuns seguem a regra antiga.
+- **Ainda fora:** o card "Por pessoa" soma só as contas, não os lançamentos do cartão com "para quem".
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

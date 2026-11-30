@@ -9,6 +9,9 @@ use Spatie\LaravelData\Data;
 
 class CardStatementData extends Data
 {
+    /**
+     * @param  list<ThirdPartyShareData>  $thirdParties
+     */
     public function __construct(
         public int $id,
         public int $paymentSourceId,
@@ -26,14 +29,23 @@ class CardStatementData extends Data
         public ?int $splitInstallmentCents,
         public ?string $splitFirstMonth,
         public ?int $splitInterestCents,
+        public int $thirdPartyCents,
+        public int $mineCents,
+        public int $deferredCents,
+        public int $monthExpenseCents,
+        public array $thirdParties,
     ) {}
 
     /**
-     * Query the statement with `withTotals()`.
+     * Query the statement with `withTotals()`. The month's expense is my own part of the
+     * invoice, without third parties, minus what a split leaves for the next months.
+     *
+     * @param  list<ThirdPartyShareData>  $thirdParties
      */
-    public static function fromModel(CardStatement $statement, CarbonImmutable $today): self
+    public static function fromModel(CardStatement $statement, CarbonImmutable $today, array $thirdParties = []): self
     {
         $totalCents = (int) $statement->transactions_sum_amount_cents;
+        $thirdPartyCents = (int) $statement->third_party_cents;
 
         return new self(
             id: $statement->id,
@@ -53,6 +65,11 @@ class CardStatementData extends Data
             splitFirstMonth: $statement->splitPlan?->first_month->toDateString(),
             splitInterestCents: $statement->splitPlan === null ? null
                 : (int) $statement->down_payment_cents + $statement->splitPlan->installments_count * $statement->splitPlan->installment_cents - $totalCents,
+            thirdPartyCents: $thirdPartyCents,
+            mineCents: $totalCents - $thirdPartyCents,
+            deferredCents: $statement->deferredCents($totalCents),
+            monthExpenseCents: $totalCents - $thirdPartyCents - $statement->deferredCents($totalCents),
+            thirdParties: $thirdParties,
         );
     }
 }

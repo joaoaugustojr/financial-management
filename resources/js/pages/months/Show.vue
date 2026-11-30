@@ -39,6 +39,7 @@ import type {
     BillData,
     CardStatementData,
     CategoryData,
+    ExpenseGroupData,
     IncomeData,
     MonthSummaryData,
     PaymentSourceData,
@@ -51,6 +52,7 @@ const props = defineProps<{
     nextMonth: string;
     isOpen: boolean;
     bills: BillData[];
+    expenseGroups: ExpenseGroupData[];
     incomes: IncomeData[];
     statements: CardStatementData[];
     summary: MonthSummaryData;
@@ -71,29 +73,7 @@ const selectedMonth = computed({
 
 const purchasesOf = computed(() => monthName(props.previousMonth));
 
-const groups = computed(() => {
-    const byCategory = new Map<
-        string,
-        {
-            name: string;
-            icon: BillData['classification']['categoryIcon'];
-            bills: BillData[];
-        }
-    >();
-
-    for (const bill of props.bills) {
-        const { categoryName, categoryIcon } = bill.classification;
-        const group = byCategory.get(categoryName) ?? {
-            name: categoryName,
-            icon: categoryIcon,
-            bills: [],
-        };
-        group.bills.push(bill);
-        byCategory.set(categoryName, group);
-    }
-
-    return [...byCategory.values()];
-});
+const groups = computed(() => props.expenseGroups);
 
 const collapsed = ref(new Set<string>());
 const setOpen = (name: string, open: boolean) => {
@@ -109,7 +89,7 @@ const setOpen = (name: string, open: boolean) => {
 };
 const expandAll = () => (collapsed.value = new Set());
 const collapseAll = () =>
-    (collapsed.value = new Set(groups.value.map((group) => group.name)));
+    (collapsed.value = new Set(groups.value.map((group) => group.key)));
 
 const billEditor = useRegistryEditor(() => props.bills);
 const incomeEditor = useRegistryEditor(() => props.incomes);
@@ -279,12 +259,15 @@ const openMonth = () =>
 
                     <CategoryBills
                         v-for="group in groups"
-                        :key="group.name"
-                        :open="!collapsed.has(group.name)"
+                        :key="group.key"
+                        :open="!collapsed.has(group.key)"
+                        :month="month"
                         :name="group.name"
                         :icon="group.icon"
                         :bills="group.bills"
-                        @update:open="setOpen(group.name, $event)"
+                        :card-spending="group.cardSpending"
+                        :total-cents="group.totalCents"
+                        @update:open="setOpen(group.key, $event)"
                         @edit="billEditor.openEdit"
                     />
 
@@ -298,7 +281,7 @@ const openMonth = () =>
                         v-if="groups.length === 0"
                         class="rounded-xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground"
                     >
-                        Nenhuma conta neste mês.
+                        Nenhuma despesa neste mês.
                     </p>
                 </div>
 

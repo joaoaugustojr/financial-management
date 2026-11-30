@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $split_plan_id
  * @property int|null $transactions_sum_amount_cents
  * @property int|null $transactions_count
+ * @property int|null $third_party_cents
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -54,7 +55,10 @@ class CardStatement extends Model
      */
     public function scopeWithTotals(Builder $query): void
     {
-        $query->with(['paymentSource', 'splitPlan'])->withSum('transactions', 'amount_cents')->withCount('transactions');
+        $query->with(['paymentSource', 'splitPlan'])
+            ->withSum('transactions', 'amount_cents')
+            ->withSum(['transactions as third_party_cents' => fn (Builder $query) => $query->whereNotNull('reimbursed_by_id')], 'amount_cents')
+            ->withCount('transactions');
     }
 
     /**
@@ -81,6 +85,14 @@ class CardStatement extends Model
     public function expectedCents(int $totalCents): int
     {
         return $this->down_payment_cents ?? $totalCents;
+    }
+
+    /**
+     * The part of a split invoice left for the next months.
+     */
+    public function deferredCents(int $totalCents): int
+    {
+        return $this->down_payment_cents === null ? 0 : $totalCents - $this->down_payment_cents;
     }
 
     /**

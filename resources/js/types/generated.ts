@@ -13,6 +13,15 @@ installment: string | null,
 isRecurring: boolean,
 };
 export type BillStatus = 'paid' | 'pending' | 'overdue';
+export type CardSpendingData = {
+key: string,
+paymentSourceId: number,
+cardName: string,
+subcategoryName: string | null,
+personName: string | null,
+totalCents: number,
+transactionsCount: number,
+};
 export type CardStatementData = {
 id: number,
 paymentSourceId: number,
@@ -30,6 +39,11 @@ splitInstallmentsCount: number | null,
 splitInstallmentCents: number | null,
 splitFirstMonth: string | null,
 splitInterestCents: number | null,
+thirdPartyCents: number,
+mineCents: number,
+deferredCents: number,
+monthExpenseCents: number,
+thirdParties: ThirdPartyShareData[],
 };
 export type CategorizeTransactionsData = {
 ids: number[],
@@ -74,6 +88,14 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type ExpenseGroupData = {
+key: string,
+name: string,
+icon: CategoryIcon | null,
+bills: BillData[],
+cardSpending: CardSpendingData[],
+totalCents: number,
+};
 export type ImportCardStatementData = {
 payment_source_id: number,
 file: File,
@@ -241,6 +263,11 @@ export type SubcategoryData = {
 id: number,
 name: string,
 archived: boolean,
+};
+export type ThirdPartyShareData = {
+personName: string,
+totalCents: number,
+transactionsCount: number,
 };
 export type TransactionGroupData = {
 key: string,

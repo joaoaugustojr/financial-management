@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Data\Months;
+
+use App\Models\CardTransaction;
+use Spatie\LaravelData\Data;
+
+/**
+ * My own card spending in the month for one subcategory, card and "para quem":
+ * the sum of the invoice's transactions, third parties left out.
+ */
+class CardSpendingData extends Data
+{
+    public function __construct(
+        public string $key,
+        public int $paymentSourceId,
+        public string $cardName,
+        public ?string $subcategoryName,
+        public ?string $personName,
+        public int $totalCents,
+        public int $transactionsCount,
+    ) {}
+
+    /**
+     * Takes an aggregate row (`card_statement_id`, `subcategory_id`, `person_id`, `total_cents`,
+     * `transactions_count`) with `statement.paymentSource`, `subcategory` and `person` loaded.
+     */
+    public static function fromAggregate(CardTransaction $row): self
+    {
+        return new self(
+            key: "{$row->card_statement_id}-{$row->subcategory_id}-{$row->person_id}",
+            paymentSourceId: $row->statement->payment_source_id,
+            cardName: $row->statement->paymentSource->name,
+            subcategoryName: $row->subcategory?->name,
+            personName: $row->person?->name,
+            totalCents: (int) $row->getAttribute('total_cents'),
+            transactionsCount: (int) $row->getAttribute('transactions_count'),
+        );
+    }
+}
