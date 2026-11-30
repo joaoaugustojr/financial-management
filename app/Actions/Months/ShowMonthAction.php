@@ -15,7 +15,9 @@ use App\Models\CardStatement;
 use App\Models\CardTransaction;
 use App\Models\Category;
 use App\Models\Income;
+use App\Models\Loan;
 use App\Models\PaymentMonth;
+use App\Models\Repayment;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -56,6 +58,7 @@ class ShowMonthAction
 
         $statements = $this->statements($month, $today);
         $groups = $this->groups($bills, $spending, $today);
+        $days = [$month, $month->endOfMonth()];
 
         return [
             'isOpen' => PaymentMonth::where('payment_month', $month)->exists(),
@@ -63,7 +66,13 @@ class ShowMonthAction
             'expenseGroups' => $groups,
             'incomes' => array_values($incomes->all()),
             'statements' => $statements,
-            'summary' => MonthSummaryData::fromRows($groups, $statements, $incomes),
+            'summary' => MonthSummaryData::fromRows(
+                $groups,
+                $statements,
+                $incomes,
+                repaidCents: (int) Repayment::whereBetween('received_on', $days)->sum('amount_cents'),
+                lentCents: (int) Loan::whereBetween('lent_on', $days)->sum('amount_cents'),
+            ),
         ];
     }
 

@@ -43,6 +43,8 @@ test('an opened month shows its bills, incomes and totals', function () {
                 'receivedCents' => 1150000,
                 'expensesCents' => 195000 + 9000 + 13800,
                 'paidCents' => 9000,
+                'repaidCents' => 0,
+                'lentCents' => 0,
                 'pendingCount' => 1,
                 'overdueCount' => 1,
             ])

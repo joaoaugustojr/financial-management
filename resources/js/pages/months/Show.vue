@@ -21,6 +21,7 @@ import IncomeEditor from '@/components/months/IncomeEditor.vue';
 import IncomesCard from '@/components/months/IncomesCard.vue';
 import MonthOverview from '@/components/months/MonthOverview.vue';
 import PeopleCard from '@/components/months/PeopleCard.vue';
+import ReceivablesCard from '@/components/months/ReceivablesCard.vue';
 import SettleSection from '@/components/months/SettleSection.vue';
 import SplitStatementDialog from '@/components/months/SplitStatementDialog.vue';
 import StatementCard from '@/components/months/StatementCard.vue';
@@ -301,6 +302,7 @@ const openMonth = () =>
                         @pay="statementEditor.openEdit"
                         @split="splitEditor.openEdit"
                     />
+                    <ReceivablesCard :statements="statements" />
                     <PeopleCard :bills="bills" />
                 </aside>
             </div>

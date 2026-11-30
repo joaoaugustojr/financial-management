@@ -293,6 +293,15 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Barras com o saldo de cada mês** (verde quando sobra, vermelho quando falta) e **linha com o saldo acumulado**, no mesmo eixo (dinheiro), com o rótulo só no último acumulado.
 - **A visão em tabela é a própria tabela mês a mês** da tela, que já traz saldo do mês e acumulado; o gráfico não repete a tabela.
 
+### A receber: empréstimos e recebimentos (2026-11-30)
+
+- **Só duas tabelas novas:** `loans` (pessoa, descrição, valor, data do empréstimo, data combinada opcional) e `repayments` (pessoa, valor, data do recebimento). Nenhuma das duas depende de um mês aberto, e "Desfazer abertura" não mexe nelas.
+- **O que vem do cartão não é gravado:** é sempre a soma dos lançamentos "reembolsado por" de cada pessoa, calculada na hora. Reimportar, trocar o "reembolsado por" ou desfazer a abertura do mês corrige o a receber sozinho.
+- **O recebimento não aponta para uma dívida:** quem diz o que ele quitou é o abatimento do mais antigo, calculado na hora (status Parcial e Vencido entram com o painel).
+- **Recebimento acima do que a pessoa deve é recusado** ("O valor passa do que a pessoa deve (R$ X)."). Deve = lançamentos "reembolsado por" de todas as faturas importadas + empréstimos − recebimentos.
+- **Saldo realizado do mês:** entra o que as pessoas devolveram com data dentro do mês e sai o que eu emprestei com data dentro do mês. Realizado = recebido + devolvido − pago − emprestado. O saldo previsto não muda.
+- **Card "A receber neste mês"** na tela do mês: o que cada pessoa pôs nas faturas daquele mês, somando os cartões.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

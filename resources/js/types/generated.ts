@@ -187,6 +187,8 @@ incomeCents: number,
 receivedCents: number,
 expensesCents: number,
 paidCents: number,
+repaidCents: number,
+lentCents: number,
 pendingCount: number,
 overdueCount: number,
 };
@@ -290,6 +292,13 @@ installments_count: number,
 first_month: string,
 due_day: number,
 };
+export type SaveLoanData = {
+person_id: number,
+description: string,
+amount_cents: number,
+lent_on: string,
+due_on: string | null,
+};
 export type SavePaymentSourceData = {
 name: string,
 kind: PaymentKind,
@@ -315,6 +324,11 @@ expected_cents: number,
 day_of_month: number,
 starts_month: string,
 ends_month: string | null,
+};
+export type SaveRepaymentData = {
+person_id: number,
+amount_cents: number,
+received_on: string,
 };
 export type SaveSubcategoryData = {
 name: string,

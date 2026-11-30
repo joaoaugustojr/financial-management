@@ -9,12 +9,14 @@ use App\Http\Controllers\ChartsController;
 use App\Http\Controllers\DescriptionLinkController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InstallmentPlanController;
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MonthController;
 use App\Http\Controllers\PaymentSourceController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\ProjectionController;
 use App\Http\Controllers\RecurringBillController;
 use App\Http\Controllers\RecurringIncomeController;
+use App\Http\Controllers\RepaymentController;
 use App\Http\Controllers\SubcategoryController;
 use App\Models\InstallmentPlan;
 use App\Support\Months\Month;
@@ -57,6 +59,17 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('card-statements/{cardStatement}/paid', 'paid')->name('card-statements.paid');
         Route::post('card-statements/{cardStatement}/split', 'split')->name('card-statements.split');
         Route::delete('card-statements/{cardStatement}/split', 'unsplit')->name('card-statements.unsplit');
+    });
+
+    Route::controller(LoanController::class)->group(function () {
+        Route::post('loans', 'store')->name('loans.store');
+        Route::patch('loans/{loan}', 'update')->name('loans.update');
+        Route::delete('loans/{loan}', 'destroy')->name('loans.destroy');
+    });
+
+    Route::controller(RepaymentController::class)->group(function () {
+        Route::post('repayments', 'store')->name('repayments.store');
+        Route::delete('repayments/{repayment}', 'destroy')->name('repayments.destroy');
     });
 
     Route::get('projection', [ProjectionController::class, 'index'])->name('projection.index');

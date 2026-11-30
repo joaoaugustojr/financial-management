@@ -191,5 +191,10 @@ return [
         'month' => 'mês',
         'starts_month' => 'início',
         'ends_month' => 'fim',
+        'debtor_id' => 'pessoa',
+        'description' => 'descrição',
+        'lent_on' => 'data do empréstimo',
+        'due_on' => 'data combinada',
+        'received_on' => 'data do recebimento',
     ],
 ];
