@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { CalendarClock, Check, CreditCard, Upload } from '@lucide/vue';
+import { Check, CreditCard, List, Split, Upload } from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import IconTile from '@/components/IconTile.vue';
@@ -69,7 +69,7 @@ const importUrl = computed(() =>
 
 <template>
     <section class="rounded-xl border border-border bg-card shadow-sm">
-        <div class="flex items-start justify-between gap-4 px-6 py-4">
+        <div class="flex items-center justify-between gap-4 px-6 py-4">
             <h2 class="flex items-center gap-2 tracking-tight">
                 <IconTile :icon="CreditCard" class="size-8" />
                 <span class="flex flex-col">
@@ -164,7 +164,7 @@ const importUrl = computed(() =>
                             :key="share.personName"
                         >
                             <dt
-                                class="flex items-center gap-2 text-third-party"
+                                class="flex items-center gap-2 text-muted-foreground"
                             >
                                 <span
                                     class="size-2 rounded-full bg-third-party"
@@ -173,7 +173,7 @@ const importUrl = computed(() =>
                                 {{ share.personName }} · reembolsa
                             </dt>
                             <dd
-                                class="text-right text-third-party tabular-nums"
+                                class="text-right text-muted-foreground tabular-nums"
                             >
                                 {{ formatMoney(share.totalCents) }}
                             </dd>
@@ -181,13 +181,11 @@ const importUrl = computed(() =>
                     </dl>
                 </template>
             </div>
-            <div
-                class="flex flex-wrap justify-end gap-2 border-t border-border px-6 py-4"
-            >
+            <div class="flex flex-wrap gap-2 px-6 pb-6">
                 <Button variant="outline" size="sm" as-child>
                     <Link :href="importUrl">
-                        <Upload />
-                        Importar CSV
+                        <List />
+                        Lançamentos
                     </Link>
                 </Button>
                 <Button
@@ -196,7 +194,7 @@ const importUrl = computed(() =>
                     size="sm"
                     @click="$emit('split', statement.id)"
                 >
-                    <CalendarClock />
+                    <Split />
                     Parcelar fatura
                 </Button>
                 <Button size="sm" @click="$emit('pay', statement.id)">

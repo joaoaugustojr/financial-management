@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { CalendarClock } from '@lucide/vue';
+import { Split } from '@lucide/vue';
 import { computed } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import IntegerInput from '@/components/forms/IntegerInput.vue';
@@ -138,7 +138,7 @@ const submit = () =>
         <DialogFooter>
             <Button type="submit" :disabled="form.processing || !isComplete">
                 <Spinner v-if="form.processing" />
-                <CalendarClock v-else />
+                <Split v-else />
                 {{ form.processing ? 'Parcelando…' : 'Parcelar fatura' }}
             </Button>
         </DialogFooter>
