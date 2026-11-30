@@ -1,26 +1,42 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import {
-    CalendarDays,
-    CopyX,
-    FileCheck,
+    Check,
+    ChevronDown,
+    CircleDashed,
     FileUp,
+    Link2,
     ReceiptText,
+    RefreshCw,
     Upload,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
+import CategorizeTable from '@/components/card-statements/CategorizeTable.vue';
 import OptionSelect from '@/components/forms/OptionSelect.vue';
 import InputError from '@/components/InputError.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDay, formatMonthTitle } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { plural } from '@/lib/plural';
-import type { CardStatementData, PaymentSourceData } from '@/types/generated';
+import { cn } from '@/lib/utils';
+import type {
+    CardStatementData,
+    CategoryData,
+    PaymentSourceData,
+    PersonData,
+    TransactionGroupData,
+} from '@/types/generated';
 
 const props = defineProps<{
     months: string[];
@@ -28,6 +44,9 @@ const props = defineProps<{
     month: string | null;
     cardId: number | null;
     statement: CardStatementData | null;
+    groups: TransactionGroupData[];
+    categories: CategoryData[];
+    people: PersonData[];
 }>();
 
 const page = usePage();
@@ -41,6 +60,73 @@ const result = computed(
               }
             | undefined,
 );
+
+const linkedGroups = computed(() =>
+    props.groups.filter((group) => group.isFromLink),
+);
+const manualGroups = computed(() =>
+    props.groups.filter((group) => !group.isFromLink),
+);
+const countOf = (groups: TransactionGroupData[]) =>
+    groups.reduce((sum, group) => sum + group.transactionIds.length, 0);
+const linkedCount = computed(() => countOf(linkedGroups.value));
+const pendingCount = computed(() =>
+    countOf(props.groups.filter((group) => !group.isCategorized)),
+);
+const isLinkedOpen = ref(false);
+
+const stats = computed(() => {
+    const statement = props.statement;
+
+    if (!statement) {
+        return [];
+    }
+
+    const pendingGroups = manualGroups.value.filter(
+        (group) => !group.isCategorized,
+    ).length;
+
+    return [
+        {
+            label: 'Pelo vínculo',
+            icon: Link2,
+            tone: 'text-positive',
+            value: linkedCount.value,
+            foot: 'categorizados sozinhos',
+        },
+        {
+            label: 'Para categorizar',
+            icon: CircleDashed,
+            tone: 'text-pending',
+            value: pendingCount.value,
+            foot: `em ${plural(pendingGroups, 'grupo', 'grupos')}`,
+        },
+        {
+            label: 'Última importação',
+            icon: RefreshCw,
+            tone: '',
+            value: result.value ? `+${result.value.imported}` : '—',
+            foot: result.value
+                ? `${plural(result.value.duplicates, 'duplicado ignorado', 'duplicados ignorados')}`
+                : 'reimportar não duplica',
+        },
+        {
+            label: 'Total da fatura',
+            icon: ReceiptText,
+            tone: '',
+            value: formatMoney(statement.totalCents),
+            foot: `${plural(statement.transactionsCount, 'lançamento', 'lançamentos')} · vence ${formatDay(statement.dueDate)}`,
+        },
+    ];
+});
+
+const hints = [
+    { keys: '↑ ↓', label: 'mover' },
+    { keys: 'Espaço', label: 'selecionar' },
+    { keys: 'Enter', label: 'subcategoria' },
+    { keys: 'P', label: 'para quem' },
+    { keys: 'R', label: 'reembolsado por' },
+];
 
 const monthOptions = computed(() =>
     props.months.map((month) => ({
@@ -96,7 +182,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Importar fatura" />
+    <Head title="Importar e categorizar" />
 
     <div class="flex flex-col gap-3 sm:gap-4">
         <div class="pb-2">
@@ -106,11 +192,13 @@ const submit = () => {
                 Fatura do cartão
             </p>
             <h1 class="mt-1 text-3xl font-semibold tracking-tight">
-                Importar fatura
+                Importar e categorizar
             </h1>
             <p class="mt-2 text-base text-muted-foreground">
-                Escolha o mês de pagamento e o cartão e envie o CSV exportado do
-                Nubank. Enviar o mesmo arquivo de novo não duplica lançamentos.
+                Envie o CSV do Nubank para o mês de pagamento e o cartão.
+                Lançamentos com vínculo chegam categorizados; os outros ficam
+                abaixo, agrupados pela descrição: escolha uma vez e vale para
+                todos.
             </p>
         </div>
 
@@ -197,93 +285,157 @@ const submit = () => {
             </form>
 
             <section
-                v-if="statement || result"
+                v-if="statement"
                 class="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4"
                 aria-label="Resultado da importação"
             >
                 <div
-                    v-if="result"
+                    v-for="stat in stats"
+                    :key="stat.label"
                     class="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 shadow-sm"
                 >
                     <span
                         class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
                     >
-                        <FileCheck class="size-4" aria-hidden="true" />
-                        Importados agora
+                        <component
+                            :is="stat.icon"
+                            :class="cn('size-4', stat.tone)"
+                            aria-hidden="true"
+                        />
+                        {{ stat.label }}
                     </span>
                     <span
                         class="text-3xl font-semibold tracking-tight tabular-nums"
-                        >{{ result.imported }}</span
+                        >{{ stat.value }}</span
                     >
-                    <span class="text-sm text-muted-foreground"
-                        >lançamentos novos · {{ result.linked }} categorizados
-                        pelo vínculo</span
-                    >
-                </div>
-                <div
-                    v-if="result"
-                    class="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 shadow-sm"
-                >
-                    <span
-                        class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-                    >
-                        <CopyX class="size-4" aria-hidden="true" />
-                        Duplicados
-                    </span>
-                    <span
-                        class="text-3xl font-semibold tracking-tight tabular-nums"
-                        >{{ result.duplicates }}</span
-                    >
-                    <span class="text-sm text-muted-foreground"
-                        >já estavam na fatura, ignorados</span
-                    >
-                </div>
-                <div
-                    v-if="statement"
-                    class="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 shadow-sm"
-                >
-                    <span
-                        class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-                    >
-                        <ReceiptText class="size-4" aria-hidden="true" />
-                        Total da fatura
-                    </span>
-                    <span
-                        class="text-3xl font-semibold tracking-tight tabular-nums"
-                        >{{ formatMoney(statement.totalCents) }}</span
-                    >
-                    <span class="text-sm text-muted-foreground"
-                        >{{
-                            plural(
-                                statement.transactionsCount,
-                                'lançamento',
-                                'lançamentos',
-                            )
-                        }}
-                        · vence {{ formatDay(statement.dueDate) }}</span
-                    >
-                </div>
-                <div
-                    v-if="statement && month"
-                    class="flex flex-col items-start justify-between gap-2 rounded-xl border border-border bg-card p-6 shadow-sm"
-                >
-                    <span
-                        class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-                    >
-                        <CalendarDays class="size-4" aria-hidden="true" />
-                        {{ formatMonthTitle(month) }}
-                    </span>
-                    <span class="text-sm text-muted-foreground"
-                        >A fatura já conta nas despesas e no saldo do mês.</span
-                    >
-                    <Button variant="outline" size="sm" as-child>
-                        <Link :href="MonthController.show(month)">
-                            <CalendarDays />
-                            Ver o mês
-                        </Link>
-                    </Button>
+                    <span class="text-sm text-muted-foreground">{{
+                        stat.foot
+                    }}</span>
                 </div>
             </section>
+
+            <section
+                v-if="statement"
+                class="rounded-xl border border-border bg-card shadow-sm"
+            >
+                <div
+                    class="flex flex-wrap items-start justify-between gap-4 px-6 py-4"
+                >
+                    <div>
+                        <h2 class="text-base font-semibold tracking-tight">
+                            Para categorizar
+                        </h2>
+                        <p class="text-sm text-muted-foreground">
+                            {{ plural(manualGroups.length, 'grupo', 'grupos') }}
+                            ·
+                            {{
+                                plural(
+                                    pendingCount,
+                                    'lançamento sem subcategoria',
+                                    'lançamentos sem subcategoria',
+                                )
+                            }}
+                        </p>
+                    </div>
+                    <p
+                        class="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex"
+                    >
+                        <span v-for="hint in hints" :key="hint.keys"
+                            ><kbd
+                                class="mr-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono"
+                                >{{ hint.keys }}</kbd
+                            >{{ hint.label }}</span
+                        >
+                    </p>
+                </div>
+                <CategorizeTable
+                    v-if="manualGroups.length > 0"
+                    class="border-t border-border"
+                    :groups="manualGroups"
+                    :categories="categories"
+                    :people="people"
+                    label="Lançamentos para categorizar"
+                />
+                <p
+                    v-else
+                    class="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground"
+                >
+                    Tudo desta fatura chegou categorizado pelo vínculo.
+                </p>
+            </section>
+
+            <Collapsible
+                v-if="linkedGroups.length > 0"
+                v-model:open="isLinkedOpen"
+                class="rounded-xl border border-border bg-card shadow-sm"
+            >
+                <h2>
+                    <CollapsibleTrigger
+                        class="flex w-full items-center justify-between gap-4 rounded-xl px-6 py-4 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                        <span class="flex min-w-0 items-center gap-3">
+                            <ChevronDown
+                                :class="
+                                    cn(
+                                        'size-4 shrink-0 text-muted-foreground transition-transform',
+                                        !isLinkedOpen && '-rotate-90',
+                                    )
+                                "
+                                aria-hidden="true"
+                            />
+                            <span class="flex min-w-0 flex-col">
+                                <span
+                                    class="text-base font-semibold tracking-tight"
+                                    >Categorizados pelo vínculo</span
+                                >
+                                <span class="text-sm text-muted-foreground"
+                                    >{{
+                                        plural(
+                                            linkedCount,
+                                            'lançamento',
+                                            'lançamentos',
+                                        )
+                                    }}
+                                    · abra para revisar ou corrigir</span
+                                >
+                            </span>
+                        </span>
+                        <Badge variant="secondary">{{ linkedCount }}</Badge>
+                    </CollapsibleTrigger>
+                </h2>
+                <CollapsibleContent>
+                    <CategorizeTable
+                        class="border-t border-border"
+                        :groups="linkedGroups"
+                        :categories="categories"
+                        :people="people"
+                        label="Lançamentos categorizados pelo vínculo"
+                    />
+                </CollapsibleContent>
+            </Collapsible>
+
+            <div
+                v-if="statement && month"
+                class="flex flex-wrap items-center justify-end gap-3"
+            >
+                <span v-if="pendingCount > 0" class="text-sm text-pending"
+                    >{{
+                        plural(
+                            pendingCount,
+                            'lançamento ainda sem subcategoria',
+                            'lançamentos ainda sem subcategoria',
+                        )
+                    }}
+                    · {{ pendingCount === 1 ? 'ficará' : 'ficarão' }} como “Sem
+                    categoria”</span
+                >
+                <Button as-child>
+                    <Link :href="MonthController.show(month)">
+                        <Check />
+                        Concluir importação
+                    </Link>
+                </Button>
+            </div>
         </template>
     </div>
 </template>

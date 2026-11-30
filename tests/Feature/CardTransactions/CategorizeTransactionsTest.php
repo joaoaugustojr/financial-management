@@ -84,6 +84,21 @@ test('categorizing again replaces the link and leaves rows categorized earlier a
         ->reimbursed_by_id->toBeNull();
 });
 
+test('only the fields sent change, and the link waits for a subcategory', function () {
+    $transaction = cardTransaction('Loja Exemplo');
+
+    $this->actingAs($this->user)
+        ->patch(route('card-transactions.categorize'), ['ids' => [$transaction->id], 'reimbursed_by_id' => $this->friend->id])
+        ->assertSessionHasNoErrors();
+    expect($transaction->refresh())->subcategory_id->toBeNull()->reimbursed_by_id->toBe($this->friend->id);
+    expect(DescriptionLink::count())->toBe(0);
+
+    $this->patch(route('card-transactions.categorize'), ['ids' => [$transaction->id], 'subcategory_id' => $this->groceries->id])
+        ->assertSessionHasNoErrors();
+    expect($transaction->refresh())->subcategory_id->toBe($this->groceries->id)->reimbursed_by_id->toBe($this->friend->id);
+    expect(DescriptionLink::sole())->subcategory_id->toBe($this->groceries->id)->reimbursed_by_id->toBe($this->friend->id);
+});
+
 test('a description made only of numbers is categorized without a link', function () {
     $transaction = cardTransaction('123456');
 

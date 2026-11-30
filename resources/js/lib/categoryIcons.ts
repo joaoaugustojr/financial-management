@@ -10,6 +10,7 @@ import {
     Pill,
     Plane,
     ShoppingCart,
+    Tag,
     Utensils,
 } from '@lucide/vue';
 import type { Component } from 'vue';
@@ -31,6 +32,7 @@ export const categoryIcons: Record<
     plane: { label: 'Viagem', icon: Plane },
     'paw-print': { label: 'Pets', icon: PawPrint },
     gift: { label: 'Presentes', icon: Gift },
+    tag: { label: 'Outros', icon: Tag },
 };
 
 export function categoryIcon(name: CategoryIcon): Component {

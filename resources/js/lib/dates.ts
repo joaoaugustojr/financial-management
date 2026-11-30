@@ -86,6 +86,11 @@ export function formatDay(date: string): string {
     return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 }
 
+/** "2027-01-10" → "10 jan" (where "10/01" could be read as an installment) */
+export function formatShortDate(date: string): string {
+    return `${Number(date.slice(8, 10))} ${shortMonthName(Number(date.slice(5, 7)) - 1)}`;
+}
+
 /** "2027-01-10" → "10/01/2027" */
 export function formatDate(date: string): string {
     return `${formatDay(date)}/${date.slice(0, 4)}`;

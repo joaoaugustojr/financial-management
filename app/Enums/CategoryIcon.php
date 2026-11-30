@@ -19,4 +19,6 @@ enum CategoryIcon: string
     case Plane = 'plane';
     case Paw = 'paw-print';
     case Gift = 'gift';
+    /** Default for a category created on the fly while categorizing. */
+    case Tag = 'tag';
 }

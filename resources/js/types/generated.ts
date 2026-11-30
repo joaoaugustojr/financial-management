@@ -27,9 +27,9 @@ status: BillStatus,
 };
 export type CategorizeTransactionsData = {
 ids: number[],
-subcategory_id: number,
-person_id: number | null,
-reimbursed_by_id: number | null,
+subcategory_id?: number,
+person_id?: number | null,
+reimbursed_by_id?: number | null,
 };
 export type CategoryData = {
 id: number,
@@ -38,7 +38,7 @@ icon: CategoryIcon,
 archived: boolean,
 subcategories: SubcategoryData[],
 };
-export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift';
+export type CategoryIcon = 'house' | 'car' | 'gamepad-2' | 'briefcase' | 'heart' | 'shopping-cart' | 'utensils' | 'pill' | 'book-open' | 'plane' | 'paw-print' | 'gift' | 'tag';
 export type ClassificationData = {
 subcategoryId: number,
 subcategoryName: string,
@@ -230,6 +230,19 @@ export type SubcategoryData = {
 id: number,
 name: string,
 archived: boolean,
+};
+export type TransactionGroupData = {
+key: string,
+name: string,
+transactionIds: number[],
+dates: string[],
+totalCents: number,
+installment: string | null,
+subcategoryId: number | null,
+personId: number | null,
+reimbursedById: number | null,
+isCategorized: boolean,
+isFromLink: boolean,
 };
 export type UserData = {
 id: number,

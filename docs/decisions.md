@@ -174,11 +174,20 @@ O que hoje está escrito dentro do texto da linha vira campo.
 
 ### Vínculos: memória de categorização (2026-11-30)
 
-- **Chave do vínculo:** a descrição do banco sem o sufixo ` - Parcela k/n`, sem acentos, em minúsculas, com pontuação virando espaço e sem palavras só de números ("Loja X - Parcela 2/3", "LOJA  X" e "Loja* X 1234" viram `loja x`). Números dentro de uma palavra ficam (`99express`). Uma descrição só de números não gera vínculo. Conferido nas faturas reais: só se juntam variações da mesma loja (parcelas e compra à vista).
+- **Chave do vínculo:** a descrição do banco sem o sufixo ` - Parcela k/n`, sem acentos, em minúsculas, com pontuação virando espaço e sem palavras só de números ("Loja X - Parcela 2/3", "LOJA X" e "Loja* X 1234" viram `loja x`). Números dentro de uma palavra ficam (`99express`). Uma descrição só de números não gera vínculo. Conferido nas faturas reais: só se juntam variações da mesma loja (parcelas e compra à vista).
 - **Sem semelhança aproximada:** nomes que o banco corta de jeitos diferentes ("…Primaver" e "…Primavera") continuam sendo vínculos diferentes.
 - **Um vínculo por chave e por conta** (`description_links`), com subcategoria (obrigatória), "para quem" e "reembolsado por". **Categorizar cria ou substitui o vínculo:** vale a última escolha. Categorizar não muda outros lançamentos já gravados; a tela manda todos os lançamentos do grupo de uma vez.
 - **O vínculo só age na importação:** lançamentos novos com vínculo chegam categorizados e marcados como "pelo vínculo". Reimportar não toca lançamentos que já existem, então uma categorização feita à mão nunca é desfeita por um vínculo.
 - **Rota:** `PATCH /card-transactions/classification` (`ids`, `subcategory_id`, `person_id`, `reimbursed_by_id`). A tela de categorização rápida é o próximo passo.
+
+### Tela de categorização rápida (2026-11-30)
+
+- **Fica na própria tela "Importar"** (agora "Importar e categorizar"), abaixo do envio do arquivo, como no mockup: resumo (pelo vínculo, para categorizar, última importação, total), a lista "Para categorizar" e a seção recolhida "Categorizados pelo vínculo".
+- **Cada escolha é salva na hora,** sem botão de salvar. Por isso não há "Salvar e continuar depois": dá para sair e voltar quando quiser. "Concluir importação" leva ao mês, e os lançamentos que ficaram sem subcategoria são avisados.
+- **Grupos:** lançamentos da fatura com a mesma chave de vínculo, em ordem alfabética. Um grupo categorizado à mão continua na lista (para conferir ou corrigir), com a subcategoria escolhida. Corrigir um grupo da seção do vínculo o traz para a lista principal.
+- **Categorizar só envia os campos escolhidos:** dá para marcar "para quem" ou "reembolsado por" antes da subcategoria. O vínculo só é gravado quando o lançamento tem subcategoria.
+- **Teclado:** ↑/↓ movem entre os grupos, Espaço seleciona, Enter abre a subcategoria, P "para quem" e R "reembolsado por". Escolher a subcategoria leva o foco ao próximo grupo sem subcategoria. Com grupos selecionados, a escolha vale para todos eles (também pela barra "Aplicar aos selecionados").
+- **Criar sem sair da tela:** "Criar subcategoria 'X'" pede a categoria, que pode ser uma existente ou "Nova categoria…". "Criar pessoa 'X'" existe nos dois campos de pessoa. A categoria criada assim recebe o ícone **"tag" (Outros)**, novo na lista de ícones, e pode ser trocada em Cadastros.
 
 ### Status e cores
 

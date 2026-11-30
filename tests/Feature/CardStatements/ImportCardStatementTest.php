@@ -71,7 +71,17 @@ test('the import screen shows the invoice of the chosen month and card', functio
             ->where('month', '2027-02')
             ->where('statement.totalCents', 140450)
             ->where('statement.transactionsCount', 8)
-            ->where('statement.dueDate', '2027-02-28'));
+            ->where('statement.dueDate', '2027-02-28')
+            ->where('groups', fn ($groups) => collect($groups)->pluck('name')->all() === ['IOF de "Servico Online"', 'IOF de volta de Servico Online', 'Loja Exemplo', 'Mercado Exemplo', 'Moveis Exemplo', 'Padaria Exemplo'])
+            ->where('groups.2.key', 'loja exemplo')
+            ->has('groups.2.transactionIds', 2)
+            ->where('groups.2.totalCents', 8000)
+            ->where('groups.2.installment', null)
+            ->where('groups.4.installment', '9/10')
+            ->where('groups.5.dates', ['2027-01-07', '2027-01-07'])
+            ->where('groups.5.isCategorized', false)
+            ->has('categories')
+            ->has('people'));
 
     $this->get(route('card-statements.create', ['month' => '2030-01']))
         ->assertInertia(fn (Assert $page) => $page->where('month', '2027-02')->where('statement.transactionsCount', 8));

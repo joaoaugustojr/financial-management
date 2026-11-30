@@ -11,26 +11,24 @@ use Illuminate\Support\Facades\DB;
 class CategorizeTransactionsAction
 {
     /**
-     * Classifies the given transactions and remembers the choice for each of their
-     * descriptions, so the next import arrives categorized. The latest choice wins.
+     * Classifies the given transactions and remembers the result for each of their
+     * descriptions once it has a subcategory, so the next import arrives categorized.
+     * The latest choice wins.
      */
     public function handle(CategorizeTransactionsData $data): void
     {
-        $classification = [
-            'subcategory_id' => $data->subcategoryId,
-            'person_id' => $data->personId,
-            'reimbursed_by_id' => $data->reimbursedById,
-        ];
+        $changes = $data->except('ids')->toArray();
 
-        DB::transaction(function () use ($data, $classification): void {
-            $transactions = CardTransaction::whereKey($data->ids)->get();
+        DB::transaction(function () use ($data, $changes): void {
+            CardTransaction::whereKey($data->ids)->update([...$changes, 'is_from_link' => false]);
 
-            CardTransaction::whereKey($transactions->modelKeys())->update([...$classification, 'is_from_link' => false]);
-
-            $transactions->map(fn (CardTransaction $transaction) => DescriptionKey::from($transaction->description))
-                ->filter()
-                ->unique()
-                ->each(fn (string $key) => DescriptionLink::updateOrCreate(['description' => $key], $classification));
+            CardTransaction::whereKey($data->ids)->whereNotNull('subcategory_id')->get()->toBase()
+                ->groupBy(fn (CardTransaction $transaction) => (string) DescriptionKey::from($transaction->description))
+                ->except('')
+                ->each(fn ($transactions, string $key) => DescriptionLink::updateOrCreate(
+                    ['description' => $key],
+                    $transactions->first()->cardClassificationAttributes(),
+                ));
         });
     }
 }
