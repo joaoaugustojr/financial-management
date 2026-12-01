@@ -10,12 +10,13 @@ import {
     RefreshCw,
     Upload,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
 import MonthController from '@/actions/App/Http/Controllers/MonthController';
 import PaymentSourceController from '@/actions/App/Http/Controllers/PaymentSourceController';
 import CategorizeTable from '@/components/card-statements/CategorizeTable.vue';
 import OptionSelect from '@/components/forms/OptionSelect.vue';
+import SearchInput from '@/components/forms/SearchInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import { formatMoney } from '@/lib/money';
 import { categorizeHints } from '@/lib/categorizeShortcuts';
 import { statementImportUrl } from '@/lib/cardStatements';
 import { plural } from '@/lib/plural';
+import { normalizeSearch } from '@/lib/search';
 import { cn } from '@/lib/utils';
 import type {
     CardStatementData,
@@ -70,6 +72,28 @@ const pendingCount = computed(() =>
     countOf(props.groups.filter((group) => !group.isCategorized)),
 );
 const isLinkedOpen = ref(false);
+
+const search = ref('');
+const matchesSearch = (group: TransactionGroupData) => {
+    const term = normalizeSearch(search.value);
+
+    return (
+        normalizeSearch(group.name).includes(term) ||
+        formatMoney(group.totalCents).includes(search.value.trim())
+    );
+};
+const visibleManualGroups = computed(() =>
+    manualGroups.value.filter(matchesSearch),
+);
+const visibleLinkedGroups = computed(() =>
+    linkedGroups.value.filter(matchesSearch),
+);
+
+watch(search, (term) => {
+    if (term.trim() !== '') {
+        isLinkedOpen.value = true;
+    }
+});
 
 const stats = computed(() => {
     const statement = props.statement;
@@ -306,24 +330,36 @@ const submit = () => {
                 v-if="statement"
                 class="rounded-xl border border-border bg-card shadow-sm"
             >
-                <div
-                    class="flex flex-wrap items-start justify-between gap-4 px-6 py-4"
-                >
-                    <div>
-                        <h2 class="text-base font-semibold tracking-tight">
-                            Para categorizar
-                        </h2>
-                        <p class="text-sm text-muted-foreground">
-                            {{ plural(manualGroups.length, 'grupo', 'grupos') }}
-                            ·
-                            {{
-                                plural(
-                                    pendingCount,
-                                    'lançamento sem subcategoria',
-                                    'lançamentos sem subcategoria',
-                                )
-                            }}
-                        </p>
+                <div class="flex flex-col gap-3 px-6 py-4">
+                    <div
+                        class="flex flex-wrap items-start justify-between gap-4"
+                    >
+                        <div>
+                            <h2 class="text-base font-semibold tracking-tight">
+                                Para categorizar
+                            </h2>
+                            <p class="text-sm text-muted-foreground">
+                                {{
+                                    plural(
+                                        manualGroups.length,
+                                        'grupo',
+                                        'grupos',
+                                    )
+                                }}
+                                ·
+                                {{
+                                    plural(
+                                        pendingCount,
+                                        'lançamento sem subcategoria',
+                                        'lançamentos sem subcategoria',
+                                    )
+                                }}
+                            </p>
+                        </div>
+                        <SearchInput
+                            v-model="search"
+                            label="Buscar descrição ou valor"
+                        />
                     </div>
                     <p
                         class="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground lg:flex"
@@ -337,13 +373,19 @@ const submit = () => {
                     </p>
                 </div>
                 <CategorizeTable
-                    v-if="manualGroups.length > 0"
+                    v-if="visibleManualGroups.length > 0"
                     class="border-t border-border"
-                    :groups="manualGroups"
+                    :groups="visibleManualGroups"
                     :categories="categories"
                     :people="people"
                     label="Lançamentos para categorizar"
                 />
+                <p
+                    v-else-if="manualGroups.length > 0"
+                    class="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground"
+                >
+                    Nenhum lançamento encontrado.
+                </p>
                 <p
                     v-else
                     class="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground"
@@ -353,7 +395,7 @@ const submit = () => {
             </section>
 
             <Collapsible
-                v-if="linkedGroups.length > 0"
+                v-if="visibleLinkedGroups.length > 0"
                 v-model:open="isLinkedOpen"
                 class="rounded-xl border border-border bg-card shadow-sm"
             >
@@ -394,7 +436,7 @@ const submit = () => {
                 <CollapsibleContent>
                     <CategorizeTable
                         class="border-t border-border"
-                        :groups="linkedGroups"
+                        :groups="visibleLinkedGroups"
                         :categories="categories"
                         :people="people"
                         label="Lançamentos categorizados pelo vínculo"

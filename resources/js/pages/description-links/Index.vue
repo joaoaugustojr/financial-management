@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import DescriptionLinkRow from '@/components/description-links/DescriptionLinkRow.vue';
+import SearchInput from '@/components/forms/SearchInput.vue';
 import RegistryHeader from '@/components/registry/RegistryHeader.vue';
 import {
     Card,
@@ -10,8 +10,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { plural } from '@/lib/plural';
+import { normalizeSearch } from '@/lib/search';
 import type {
     CategoryData,
     DescriptionLinkData,
@@ -26,11 +26,7 @@ const props = defineProps<{
 
 const search = ref('');
 const visible = computed(() => {
-    const term = search.value
-        .trim()
-        .toLocaleLowerCase('pt-BR')
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '');
+    const term = normalizeSearch(search.value);
 
     return term
         ? props.links.filter((link) => link.description.includes(term))
@@ -56,18 +52,7 @@ const visible = computed(() => {
                     {{ plural(visible.length, 'vínculo', 'vínculos') }}
                 </CardDescription>
             </div>
-            <div class="relative w-full sm:w-72">
-                <Search
-                    class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                />
-                <Input
-                    v-model="search"
-                    class="pl-9"
-                    placeholder="Buscar descrição…"
-                    aria-label="Buscar descrição"
-                />
-            </div>
+            <SearchInput v-model="search" label="Buscar descrição" />
         </CardHeader>
 
         <ul class="border-t border-border">

@@ -11,11 +11,15 @@ export const pickerShortcuts: {
     { key: 'R', field: 'reimbursed_by_id', label: 'reembolsado por' },
 ];
 
+/** Splits a group into its transactions, or joins them back. */
+export const splitShortcut = { key: 'D', label: 'desagrupar' };
+
 /** Every shortcut of the categorization list, as the screen lists them. */
 export const categorizeHints = [
     { key: '↑ ↓', label: 'mover' },
     { key: 'Espaço', label: 'selecionar' },
     ...pickerShortcuts,
+    splitShortcut,
 ];
 
 export function pickerFieldFor(key: string): PickerField | null {

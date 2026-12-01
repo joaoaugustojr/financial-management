@@ -445,6 +445,7 @@ personId: number | null,
 reimbursedById: number | null,
 isCategorized: boolean,
 isFromLink: boolean,
+transactions: TransactionGroupData[],
 };
 export type UserData = {
 id: number,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { X } from '@lucide/vue';
+import { ChevronsDownUp, ChevronsUpDown, X } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import CardTransactionController from '@/actions/App/Http/Controllers/CardTransactionController';
@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCreateOptions } from '@/composables/useCreateOptions';
-import { pickerFieldFor } from '@/lib/categorizeShortcuts';
+import { pickerFieldFor, splitShortcut } from '@/lib/categorizeShortcuts';
 import type { PickerField } from '@/lib/categorizeShortcuts';
 import { showFirstError } from '@/lib/flashToast';
 import { formatShortDate } from '@/lib/dates';
@@ -34,15 +34,42 @@ const props = defineProps<{
 
 const { createSubcategory, createPerson } = useCreateOptions();
 
+const isMixed = (group: TransactionGroupData) =>
+    group.transactions.some(
+        (part) =>
+            part.subcategoryId !== group.subcategoryId ||
+            part.personId !== group.personId ||
+            part.reimbursedById !== group.reimbursedById,
+    );
+
+const expanded = ref(
+    new Set(props.groups.filter(isMixed).map((group) => group.key)),
+);
+const rows = computed(() =>
+    props.groups.flatMap((group) =>
+        expanded.value.has(group.key) && group.transactions.length > 0
+            ? group.transactions
+            : [group],
+    ),
+);
+const parentOf = computed(
+    () =>
+        new Map(
+            props.groups.flatMap((group) =>
+                group.transactions.map((part) => [part.key, group] as const),
+            ),
+        ),
+);
+
 const focusedKey = ref<string | null>(props.groups[0]?.key ?? null);
 const selected = ref(new Set<string>());
 const openPicker = ref<{ key: string; field: PickerField } | null>(null);
 const toolbarSubcategoryOpen = ref(false);
 const toolbarReimbursedOpen = ref(false);
-const rows = new Map<string, HTMLElement>();
+const rowElements = new Map<string, HTMLElement>();
 
 watch(
-    () => props.groups.map((group) => group.key),
+    () => rows.value.map((row) => row.key),
     (keys) => {
         selected.value = new Set(
             [...selected.value].filter((key) => keys.includes(key)),
@@ -55,7 +82,7 @@ watch(
 );
 
 const selectedGroups = computed(() =>
-    props.groups.filter((group) => selected.value.has(group.key)),
+    rows.value.filter((group) => selected.value.has(group.key)),
 );
 const selectedCount = computed(() =>
     selectedGroups.value.reduce(
@@ -64,15 +91,14 @@ const selectedCount = computed(() =>
     ),
 );
 const allSelected = computed(
-    () =>
-        props.groups.length > 0 && selected.value.size === props.groups.length,
+    () => rows.value.length > 0 && selected.value.size === rows.value.length,
 );
 
 const setRow = (key: string, element: unknown) => {
     if (element instanceof HTMLElement) {
-        rows.set(key, element);
+        rowElements.set(key, element);
     } else {
-        rows.delete(key);
+        rowElements.delete(key);
     }
 };
 
@@ -82,7 +108,7 @@ const focusRow = (key: string | null) => {
     }
 
     focusedKey.value = key;
-    nextTick(() => rows.get(key)?.focus());
+    nextTick(() => rowElements.get(key)?.focus());
 };
 
 const toggle = (key: string) => {
@@ -100,7 +126,33 @@ const toggle = (key: string) => {
 const toggleAll = () =>
     (selected.value = allSelected.value
         ? new Set()
-        : new Set(props.groups.map((group) => group.key)));
+        : new Set(rows.value.map((group) => group.key)));
+
+const isSplit = (group: TransactionGroupData) => parentOf.value.has(group.key);
+const canSplit = (group: TransactionGroupData) =>
+    group.transactions.length > 0 || isSplit(group);
+const isFirstPart = (group: TransactionGroupData) =>
+    parentOf.value.get(group.key)?.transactions[0].key === group.key;
+
+const toggleSplit = (group: TransactionGroupData) => {
+    const parent = parentOf.value.get(group.key) ?? group;
+
+    if (parent.transactions.length === 0) {
+        return;
+    }
+
+    const next = new Set(expanded.value);
+
+    if (next.has(parent.key)) {
+        next.delete(parent.key);
+        focusRow(parent.key);
+    } else {
+        next.add(parent.key);
+        focusRow(parent.transactions[0].key);
+    }
+
+    expanded.value = next;
+};
 
 const targetsOf = (group: TransactionGroupData) =>
     selected.value.has(group.key) ? selectedGroups.value : [group];
@@ -112,15 +164,13 @@ const nextUncategorizedAfter = (
     group: TransactionGroupData,
     done: TransactionGroupData[],
 ) => {
-    const index = props.groups.findIndex((item) => item.key === group.key);
+    const index = rows.value.findIndex((item) => item.key === group.key);
     const doneKeys = new Set(done.map((item) => item.key));
 
     return (
-        [
-            ...props.groups.slice(index + 1),
-            ...props.groups.slice(0, index),
-        ].find((item) => !item.isCategorized && !doneKeys.has(item.key))?.key ??
-        null
+        [...rows.value.slice(index + 1), ...rows.value.slice(0, index)].find(
+            (item) => !item.isCategorized && !doneKeys.has(item.key),
+        )?.key ?? null
     );
 };
 
@@ -176,19 +226,22 @@ const onRowKeydown = (event: KeyboardEvent, index: number) => {
         return;
     }
 
-    const group = props.groups[index];
+    const group = rows.value[index];
     const field = pickerFieldFor(event.key);
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         const nextIndex = Math.min(
             Math.max(index + (event.key === 'ArrowDown' ? 1 : -1), 0),
-            props.groups.length - 1,
+            rows.value.length - 1,
         );
-        focusRow(props.groups[nextIndex].key);
+        focusRow(rows.value[nextIndex].key);
     } else if (event.key === ' ') {
         event.preventDefault();
         toggle(group.key);
+    } else if (event.key.toLowerCase() === splitShortcut.key.toLowerCase()) {
+        event.preventDefault();
+        toggleSplit(group);
     } else if (field !== null) {
         event.preventDefault();
         setOpen(group, field, true);
@@ -278,7 +331,7 @@ const meta = (group: TransactionGroupData) => {
             </div>
 
             <div
-                v-for="(group, index) in groups"
+                v-for="(group, index) in rows"
                 :key="group.key"
                 :ref="(element) => setRow(group.key, element)"
                 role="row"
@@ -287,6 +340,7 @@ const meta = (group: TransactionGroupData) => {
                 :class="
                     cn(
                         'flex flex-col gap-3 border-b border-border px-6 py-3 last:border-b-0 focus-visible:bg-muted focus-visible:outline-none lg:flex-row lg:items-center',
+                        isSplit(group) && 'bg-muted/40 pl-12',
                         selected.has(group.key) && 'bg-accent',
                     )
                 "
@@ -313,6 +367,21 @@ const meta = (group: TransactionGroupData) => {
                                 class="tabular-nums"
                                 >{{ group.installment }}</Badge
                             >
+                            <Button
+                                v-if="
+                                    canSplit(group) &&
+                                    (!isSplit(group) || isFirstPart(group))
+                                "
+                                variant="ghost"
+                                size="sm"
+                                tabindex="-1"
+                                class="h-auto py-0 text-muted-foreground"
+                                @click="toggleSplit(group)"
+                            >
+                                <ChevronsDownUp v-if="isSplit(group)" />
+                                <ChevronsUpDown v-else />
+                                {{ isSplit(group) ? 'Agrupar' : 'Desagrupar' }}
+                            </Button>
                         </div>
                         <div class="text-sm text-muted-foreground">
                             {{ meta(group) }}

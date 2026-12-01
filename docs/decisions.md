@@ -329,6 +329,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Migrations só novas a partir da primeira subida da produção (2026-11-30):** encerra o "migrations e seeders editados no lugar" da decisão "Produção local só no fim". Toda mudança no banco é uma migration nova, porque a produção nunca roda `migrate:fresh`.
 - **Backup:** `deploy/backup.sh <pasta>`, rodado da pasta de produção: `pg_dump -Fc` num arquivo temporário, que só vira backup se o dump terminar; mantém os 30 mais novos. A cópia do `.env` de produção fica junto dos backups, porque o `APP_KEY` é necessário para os segredos de 2FA.
 
+### Ajustes da categorização após o uso real (2026-12-01)
+
+- **Parcelas nunca se agrupam**, mesmo na mesma loja: cada parcela é uma compra diferente (ex.: duas compras parceladas na farmácia).
+- **Desagrupar:** um grupo pode ser aberto nos seus lançamentos (botão "Desagrupar" ou tecla `D`), para ver cada um e categorizar, escolher "para quem" ou "reembolsado por" de forma diferente. "Agrupar" volta a uma linha só. Grupos cujos lançamentos já têm classificações diferentes abrem desagrupados.
+- **Busca** por descrição ou valor na tela de importação, filtrando os lançamentos para categorizar e os categorizados pelo vínculo.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
