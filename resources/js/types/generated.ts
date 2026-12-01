@@ -196,8 +196,6 @@ incomeCents: number,
 receivedCents: number,
 expensesCents: number,
 paidCents: number,
-repaidCents: number,
-lentCents: number,
 pendingCount: number,
 overdueCount: number,
 };

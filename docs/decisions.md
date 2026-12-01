@@ -351,6 +351,11 @@ O que hoje está escrito dentro do texto da linha vira campo.
     - **meses passados que nunca foram abertos** (antes de usar o sistema): não entram. Dívida antiga entra como empréstimo.
 - **A dívida é calculada do cadastro, não guardada:** mudar o valor, excluir o parcelamento ou pausar a recorrente muda também o que já era devido.
 
+### Terceiros não mexem no saldo realizado (2026-12-01)
+
+- **Substitui a regra do saldo realizado de 2026-11-30** ("realizado = recebido + devolvido − pago − emprestado"). **Realizado = recebido − pago**, e a fatura paga entra **sem a parte de terceiros**. Devoluções e empréstimos ficam só no "A receber".
+- **Por quê:** o dinheiro de terceiros não é meu, nem para mais nem para menos. Contar a devolução e não contar a saída (ex.: a parcela num cartão cuja fatura não está no sistema) deixava o realizado melhor do que de fato foi.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

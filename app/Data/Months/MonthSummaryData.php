@@ -3,6 +3,7 @@
 namespace App\Data\Months;
 
 use App\Data\CardStatements\CardStatementData;
+use App\Data\CardStatements\ThirdPartyShareData;
 use App\Enums\BillStatus;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -18,34 +19,34 @@ class MonthSummaryData extends Data
         public int $receivedCents,
         public int $expensesCents,
         public int $paidCents,
-        public int $repaidCents,
-        public int $lentCents,
         public int $pendingCount,
         public int $overdueCount,
     ) {}
 
     /**
      * Expenses are the expense blocks (bills plus my own card spending, third parties out)
-     * minus what split invoices leave for the next months. Paid counts what actually left
-     * the account, whole invoices included. Repaid and lent are money people paid me back
-     * and money I lent within the month: they move the realized balance only.
+     * minus what split invoices leave for the next months. Paid counts what left the account
+     * for me: a paid invoice without the third parties' share, so money other people owe or
+     * pay back never moves my balances.
      *
      * @param  list<ExpenseGroupData>  $groups
      * @param  list<CardStatementData>  $statements
      * @param  Collection<int, IncomeData>  $incomes
      */
-    public static function fromRows(array $groups, array $statements, Collection $incomes, int $repaidCents, int $lentCents): self
+    public static function fromRows(array $groups, array $statements, Collection $incomes): self
     {
         $statements = collect($statements);
         $payables = collect($groups)->flatMap(fn (ExpenseGroupData $group) => $group->bills)->concat($statements);
+        $billsPaid = (int) collect($groups)->flatMap(fn (ExpenseGroupData $group) => $group->bills)->sum('paidCents');
+        $invoicesPaid = (int) $statements->sum(fn (CardStatementData $statement) => $statement->paidCents === null
+            ? 0
+            : max(0, $statement->paidCents - array_sum(array_map(fn (ThirdPartyShareData $share) => $share->totalCents, $statement->thirdParties))));
 
         return new self(
             incomeCents: (int) $incomes->sum('amountCents'),
             receivedCents: (int) $incomes->sum('receivedCents'),
             expensesCents: (int) collect($groups)->sum('totalCents') - (int) $statements->sum('deferredCents'),
-            paidCents: (int) $payables->sum('paidCents'),
-            repaidCents: $repaidCents,
-            lentCents: $lentCents,
+            paidCents: $billsPaid + $invoicesPaid,
             pendingCount: $payables->where('status', BillStatus::Pending)->count(),
             overdueCount: $payables->where('status', BillStatus::Overdue)->count(),
         );

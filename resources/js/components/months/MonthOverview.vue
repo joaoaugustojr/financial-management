@@ -12,13 +12,9 @@ const props = defineProps<{ summary: MonthSummaryData }>();
 const balance = computed(
     () => props.summary.incomeCents - props.summary.expensesCents,
 );
-const cameInCents = computed(
-    () => props.summary.receivedCents + props.summary.repaidCents,
+const realized = computed(
+    () => props.summary.receivedCents - props.summary.paidCents,
 );
-const wentOutCents = computed(
-    () => props.summary.paidCents + props.summary.lentCents,
-);
-const realized = computed(() => cameInCents.value - wentOutCents.value);
 const usedPercent = computed(() =>
     props.summary.incomeCents === 0
         ? 0
@@ -98,8 +94,8 @@ const usedPercent = computed(() =>
                 >{{ formatSignedMoney(realized) }}</span
             >
             <span class="text-sm text-muted-foreground tabular-nums">
-                Entrou {{ formatMoney(cameInCents) }} · saiu
-                {{ formatMoney(wentOutCents) }}
+                Entrou {{ formatMoney(summary.receivedCents) }} · saiu
+                {{ formatMoney(summary.paidCents) }}
             </span>
         </div>
 

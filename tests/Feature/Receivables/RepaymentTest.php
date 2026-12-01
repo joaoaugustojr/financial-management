@@ -87,10 +87,11 @@ test('another account\'s people, debts and repayments are out of reach', functio
     expect(Repayment::withoutGlobalScopes()->count())->toBe(1);
 });
 
-test('repayments and loans of the month move the realized balance only', function () {
+test('third parties never move my balances: their invoice share, loans and repayments stay out', function () {
     $this->travelTo('2027-06-20 10:00:00');
-    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-06-01', 'due_date' => '2027-06-10']);
+    $statement = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2027-06-01', 'due_date' => '2027-06-10', 'paid_cents' => 62000, 'paid_on' => '2027-06-10']);
     CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'reimbursed_by_id' => $this->person->id, 'amount_cents' => 50000]);
+    CardTransaction::factory()->create([...$this->mine, 'card_statement_id' => $statement->id, 'amount_cents' => 12000]);
     Loan::factory()->create([...$this->mine, 'person_id' => $this->person->id, 'amount_cents' => 100000, 'lent_on' => '2027-06-02']);
     Loan::factory()->create([...$this->mine, 'person_id' => $this->person->id, 'amount_cents' => 7000, 'lent_on' => '2027-05-31']);
     Repayment::factory()->create([...$this->mine, 'person_id' => $this->person->id, 'amount_cents' => 30000, 'received_on' => '2027-06-30']);
@@ -99,8 +100,8 @@ test('repayments and loans of the month move the realized balance only', functio
     $this->actingAs($this->user)
         ->get(route('months.show', '2027-06'))
         ->assertInertia(fn ($page) => $page
-            ->where('summary.repaidCents', 30000)
-            ->where('summary.lentCents', 100000)
-            ->where('summary.expensesCents', 0)
+            ->where('summary.receivedCents', 0)
+            ->where('summary.paidCents', 12000)
+            ->where('summary.expensesCents', 12000)
             ->where('statements.0.thirdParties.0.totalCents', 50000));
 });
