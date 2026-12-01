@@ -335,6 +335,11 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Desagrupar:** um grupo pode ser aberto nos seus lançamentos (botão "Desagrupar" ou tecla `D`), para ver cada um e categorizar, escolher "para quem" ou "reembolsado por" de forma diferente. "Agrupar" volta a uma linha só. Grupos cujos lançamentos já têm classificações diferentes abrem desagrupados.
 - **Busca** por descrição ou valor na tela de importação, filtrando os lançamentos para categorizar e os categorizados pelo vínculo.
 
+### Deploy com um comando (2026-12-01)
+
+- **`deploy/deploy.sh`, sem argumentos e de qualquer pasta.** As pastas de produção e de backup ficam em `deploy/deploy.env`, fora do git (modelo em `deploy/deploy.env.example`), porque são caminhos desta máquina e o repositório é público.
+- **O deploy recusa rodar com alterações não commitadas**, porque a imagem é gerada da pasta do repositório como ela estiver.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
