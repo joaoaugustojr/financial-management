@@ -26,12 +26,13 @@ use Illuminate\Support\Carbon;
  * @property int|null $due_day
  * @property string|null $description_key
  * @property int|null $subcategory_id null only on card plans not categorized yet
+ * @property int|null $reimbursed_by_id who pays a manual plan back (card plans: see reimburserId())
  * @property int|null $latest_reimbursed_by_id with withLatestParcel(): who pays back the latest imported parcel
  * @property int|null $latest_installment_number with withLatestParcel()
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'subcategory_id', 'person_id', 'payment_source_id', 'installment_cents', 'installments_count', 'first_month', 'due_day'])]
+#[Fillable(['name', 'subcategory_id', 'person_id', 'reimbursed_by_id', 'payment_source_id', 'installment_cents', 'installments_count', 'first_month', 'due_day'])]
 class InstallmentPlan extends Model
 {
     public const MAX_INSTALLMENTS = 600;
@@ -45,6 +46,15 @@ class InstallmentPlan extends Model
     public function schedule(): InstallmentSchedule
     {
         return new InstallmentSchedule($this->first_month, $this->installments_count);
+    }
+
+    /**
+     * Who pays the plan back, keeping it out of my expenses: set by hand on a manual plan,
+     * the latest imported parcel's on a card plan (query it `withLatestParcel()`).
+     */
+    public function reimburserId(): ?int
+    {
+        return $this->reimbursed_by_id ?? $this->latest_reimbursed_by_id;
     }
 
     /**

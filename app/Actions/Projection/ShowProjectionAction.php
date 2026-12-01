@@ -88,7 +88,7 @@ class ShowProjectionAction
     }
 
     /**
-     * Every plan except card plans paid back by someone else: their latest parcel says who.
+     * Every plan except those paid back by someone else.
      *
      * @return Collection<int, InstallmentPlan>
      */
@@ -98,7 +98,7 @@ class ShowProjectionAction
             ->withLatestParcel()
             ->get()
             ->toBase()
-            ->filter(fn (InstallmentPlan $plan) => $plan->latest_reimbursed_by_id === null);
+            ->filter(fn (InstallmentPlan $plan) => $plan->reimburserId() === null);
     }
 
     /**
@@ -107,7 +107,7 @@ class ShowProjectionAction
      */
     private function registryExpenses(Collection $plans): array
     {
-        $recurring = RecurringBill::query()->where('is_active', true)->with('paymentSource')->get()
+        $recurring = RecurringBill::query()->where('is_active', true)->whereNull('reimbursed_by_id')->with('paymentSource')->get()
             ->map(fn (RecurringBill $bill) => new ProjectedCharge(
                 row: self::expenseRow($bill->subcategory_id, $bill->person_id),
                 cents: $bill->expected_cents,

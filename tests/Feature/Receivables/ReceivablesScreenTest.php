@@ -6,6 +6,7 @@ use App\Models\InstallmentPlan;
 use App\Models\Loan;
 use App\Models\PaymentSource;
 use App\Models\Person;
+use App\Models\RecurringBill;
 use App\Models\Repayment;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -97,6 +98,33 @@ test('installments, card months and loans are paid off oldest first', function (
     expect($debtors['Pessoa B']['items'][0]['transactionsCount'])->toBe(2);
     expect($lines('Pessoa C'))->toBe([['Empréstimo', null, null, 100000, 40000, 'overdue']]);
     expect($debtors['Pessoa C']['items'][0]['loan']['dueOn'])->toBe('2027-05-30');
+});
+
+test('registry charges paid back by someone are owed in opened months without that invoice, expected later', function () {
+    $mother = Person::factory()->create([...$this->mine, 'name' => 'Mãe']);
+    $pj = PaymentSource::factory()->creditCard()->create([...$this->mine, 'name' => 'Nubank PJ']);
+
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Conserto do carro', 'payment_source_id' => $pj->id, 'installment_cents' => 51342, 'installments_count' => 6, 'first_month' => '2027-02-01', 'reimbursed_by_id' => $mother->id]);
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Já na fatura', 'payment_source_id' => $this->card->id, 'installment_cents' => 1000, 'installments_count' => 2, 'first_month' => '2027-06-01', 'reimbursed_by_id' => $mother->id]);
+    RecurringBill::factory()->create([...$this->mine, 'name' => 'Celular', 'payment_source_id' => $pj->id, 'expected_cents' => 5000, 'starts_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
+    RecurringBill::factory()->create([...$this->mine, 'name' => 'Pausada', 'payment_source_id' => $pj->id, 'starts_month' => '2027-01-01', 'is_active' => false, 'reimbursed_by_id' => $mother->id]);
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Meu', 'payment_source_id' => $pj->id, 'first_month' => '2027-04-01']);
+    Repayment::factory()->create([...$this->mine, 'person_id' => $mother->id, 'amount_cents' => 51342, 'received_on' => '2027-05-10']);
+
+    $debtors = receivablesProps($this->user)['debtors'];
+
+    expect($debtors)->toHaveCount(1);
+    expect($debtors[0]['openCents'])->toBe(5000 + (51342 + 5000) * 2);
+    expect(collect($debtors[0]['items'])->map(fn (array $item) => [$item['name'], $item['installment'], $item['month'], $item['cardName'], $item['status']])->all())->toBe([
+        ['Celular', null, '2027-04-01', 'Nubank PJ', 'received'],
+        ['Conserto do carro', '3/6', '2027-04-01', 'Nubank PJ', 'partial'],
+        ['Celular', null, '2027-05-01', 'Nubank PJ', 'pending'],
+        ['Conserto do carro', '4/6', '2027-05-01', 'Nubank PJ', 'pending'],
+        ['Celular', null, '2027-06-01', 'Nubank PJ', 'pending'],
+        ['Conserto do carro', '5/6', '2027-06-01', 'Nubank PJ', 'pending'],
+        ['Conserto do carro', '6/6', '2027-07-01', 'Nubank PJ', 'expected'],
+        ['Já na fatura', '2/2', '2027-07-01', 'Nubank', 'expected'],
+    ]);
 });
 
 test('the screen asks for login', function () {

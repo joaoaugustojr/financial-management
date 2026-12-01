@@ -4,6 +4,7 @@ import ClassificationFields from '@/components/forms/ClassificationFields.vue';
 import MoneyInput from '@/components/forms/MoneyInput.vue';
 import IntegerInput from '@/components/forms/IntegerInput.vue';
 import MonthPicker from '@/components/forms/MonthPicker.vue';
+import ReimbursedByField from '@/components/forms/ReimbursedByField.vue';
 import InputError from '@/components/InputError.vue';
 import DeleteRecordButton from '@/components/registry/DeleteRecordButton.vue';
 import EditorForm from '@/components/registry/EditorForm.vue';
@@ -39,6 +40,7 @@ const { form, submit } = useRegistryForm(
             ? monthToInput(bill.startsMonth)
             : currentMonthInput(),
         ends_month: monthToInput(bill?.endsMonth ?? null),
+        reimbursed_by_id: bill?.reimbursedById?.toString() ?? null,
     }),
     {
         store: () => RecurringBillController.store.url(),
@@ -96,6 +98,13 @@ const { form, submit } = useRegistryForm(
             :people="people"
             :payment-sources="paymentSources"
             :errors="form.errors"
+        />
+        <ReimbursedByField
+            v-model="form.reimbursed_by_id"
+            :people="people"
+            :payment-sources="paymentSources"
+            :payment-source-id="form.payment_source_id"
+            :error="form.errors.reimbursed_by_id"
         />
         <div class="grid grid-cols-2 gap-3">
             <div class="grid content-start gap-2">

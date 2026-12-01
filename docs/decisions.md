@@ -340,6 +340,17 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **`deploy/deploy.sh`, sem argumentos e de qualquer pasta.** As pastas de produção e de backup ficam em `deploy/deploy.env`, fora do git (modelo em `deploy/deploy.env.example`), porque são caminhos desta máquina e o repositório é público.
 - **O deploy recusa rodar com alterações não commitadas**, porque a imagem é gerada da pasta do repositório como ela estiver.
 
+### "Reembolsado por" em parcelamentos e contas recorrentes (2026-12-01)
+
+- **Parcelamentos manuais e contas recorrentes ganham "reembolsado por"**, só quando a forma de pagamento é cartão de crédito. No boleto, Pix e afins eles viram conta minha ao abrir o mês, então o campo não aparece e o servidor recusa.
+- **Ficam fora da projeção** (despesas e "parcelamentos que terminam"), como os lançamentos de terceiros do cartão.
+- **No "a receber", cada mês do cadastro segue o que o sistema sabe dele:**
+    - **mês aberto sem a fatura daquele cartão importada:** a pessoa deve (em aberto);
+    - **mês aberto com a fatura importada:** não entra, porque o lançamento da fatura já carrega o "reembolsado por" (pelo vínculo) e contaria duas vezes;
+    - **mês ainda não aberto, do atual em diante:** "Previsto", só para parcelamentos. A recorrente não tem previsto, porque pode não ter fim;
+    - **meses passados que nunca foram abertos** (antes de usar o sistema): não entram. Dívida antiga entra como empréstimo.
+- **A dívida é calculada do cadastro, não guardada:** mudar o valor, excluir o parcelamento ou pausar a recorrente muda também o que já era devido.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

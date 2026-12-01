@@ -30,9 +30,11 @@ test('the next five months add the registry, remaining parcels and the card aver
 
     RecurringIncome::factory()->create([...$this->mine, 'expected_cents' => 1200000, 'starts_month' => '2026-12-01']);
     RecurringBill::factory()->create([...$this->mine, 'expected_cents' => 20000, 'starts_month' => '2026-12-01']);
+    RecurringBill::factory()->create([...$this->mine, 'expected_cents' => 9000, 'starts_month' => '2026-12-01', 'reimbursed_by_id' => $friend->id]);
     $plan = InstallmentPlan::factory()->card()->create([...$this->mine, 'name' => 'Loja X', 'installment_cents' => 10000, 'installments_count' => 4, 'first_month' => '2026-11-01']);
     $course = InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Curso', 'installment_cents' => 5000, 'installments_count' => 2, 'first_month' => '2026-12-01']);
     $friendsPlan = InstallmentPlan::factory()->card()->create([...$this->mine, 'installment_cents' => 70000, 'installments_count' => 6, 'first_month' => '2026-12-01']);
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Conserto do amigo', 'installment_cents' => 80000, 'installments_count' => 2, 'first_month' => '2026-12-01', 'reimbursed_by_id' => $friend->id]);
 
     $november = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2026-11-01']);
     $december = CardStatement::factory()->create([...$this->mine, 'payment_month' => '2026-12-01']);

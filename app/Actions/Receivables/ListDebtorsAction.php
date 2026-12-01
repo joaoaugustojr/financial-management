@@ -6,10 +6,13 @@ use App\Data\Receivables\LoanData;
 use App\Data\Receivables\ReceivableItemData;
 use App\Data\Receivables\ReceivablePersonData;
 use App\Enums\ReceivableStatus;
+use App\Models\CardStatement;
 use App\Models\CardTransaction;
 use App\Models\InstallmentPlan;
 use App\Models\Loan;
+use App\Models\PaymentMonth;
 use App\Models\Person;
+use App\Models\RecurringBill;
 use App\Models\Repayment;
 use App\Support\Installments\InstallmentSchedule;
 use App\Support\Receivables\AllocatedDebt;
@@ -34,8 +37,9 @@ class ListDebtorsAction
      */
     public function handle(CarbonImmutable $today): Collection
     {
-        $lines = collect([...$this->cardMonths(), ...$this->installments(), ...$this->loans()])->groupBy('personId');
-        $expected = $this->expectedInstallments()->groupBy('personId');
+        [$registryLines, $registryExpected] = $this->registryCharges($today->startOfMonth());
+        $lines = collect([...$this->cardMonths(), ...$this->installments(), ...$registryLines, ...$this->loans()])->groupBy('personId');
+        $expected = $this->expectedInstallments()->concat($registryExpected)->groupBy('personId');
         $repaid = Repayment::query()
             ->selectRaw('person_id, sum(amount_cents) as total_cents')
             ->groupBy('person_id')
@@ -143,6 +147,78 @@ class ListDebtorsAction
     }
 
     /**
+     * Manual plans and recurring bills on a card that someone pays back. The registry only
+     * projects: a month is owed once opened, unless that card's invoice was imported for it
+     * (its lines carry the debt then); from this month on a parcel is expected; months
+     * before the system was in use are left out.
+     *
+     * ponytail: computed from the registry, so editing or deleting the row rewrites past debts; store them if that bites.
+     *
+     * @return array{0: list<Line>, 1: list<array{personId: int, item: ReceivableItemData}>}
+     */
+    private function registryCharges(CarbonImmutable $current): array
+    {
+        $opened = PaymentMonth::query()->pluck('payment_month')->map(fn (CarbonImmutable $month) => $month->toDateString());
+        $imported = CardStatement::query()->get(['payment_source_id', 'payment_month'])
+            ->map(fn (CardStatement $statement) => "{$statement->payment_source_id}|{$statement->payment_month->toDateString()}")
+            ->flip();
+
+        $plans = InstallmentPlan::query()->whereNotNull('reimbursed_by_id')->with('paymentSource')->orderBy('id')->get()
+            ->flatMap(fn (InstallmentPlan $plan) => array_map(fn (int $number) => [
+                'model' => $plan,
+                'month' => $plan->first_month->addMonthsNoOverflow($number - 1),
+                'amountCents' => $plan->installment_cents,
+                'key' => "plan-{$plan->id}-{$number}",
+                'installment' => InstallmentSchedule::label($number, $plan->installments_count),
+            ], range(1, $plan->installments_count)));
+
+        $bills = RecurringBill::query()->whereNotNull('reimbursed_by_id')->where('is_active', true)->with('paymentSource')->orderBy('id')->get()
+            ->flatMap(fn (RecurringBill $bill) => $opened
+                ->map(fn (string $month) => CarbonImmutable::parse($month))
+                ->filter(fn (CarbonImmutable $month) => $month->gte($bill->starts_month) && ($bill->ends_month === null || $month->lte($bill->ends_month)))
+                ->map(fn (CarbonImmutable $month) => [
+                    'model' => $bill,
+                    'month' => $month,
+                    'amountCents' => $bill->expected_cents,
+                    'key' => "recurring-{$bill->id}-{$month->toDateString()}",
+                    'installment' => null,
+                ]));
+
+        $lines = [];
+        $expected = [];
+
+        foreach ($plans->toBase()->concat($bills) as $charge) {
+            /** @var InstallmentPlan|RecurringBill $model */
+            $model = $charge['model'];
+            $month = $charge['month']->toDateString();
+            $fields = [
+                'key' => $charge['key'],
+                'name' => $model->name,
+                'installment' => $charge['installment'],
+                'month' => $month,
+                'cardName' => $model->paymentSource->name,
+                'transactionsCount' => null,
+                'loan' => null,
+            ];
+
+            if ($opened->contains($month)) {
+                if (! $imported->has("{$model->payment_source_id}|{$month}")) {
+                    $lines[] = [
+                        'personId' => (int) $model->reimbursed_by_id,
+                        'sortKey' => self::sortKey($charge['month'], 2, $model->id),
+                        'debt' => new Debt($charge['amountCents']),
+                        'fields' => $fields,
+                    ];
+                }
+            } elseif ($charge['month']->gte($current)) {
+                $expected[] = ['personId' => (int) $model->reimbursed_by_id, 'item' => self::expectedItem($fields, $charge['amountCents'])];
+            }
+        }
+
+        return [$lines, $expected];
+    }
+
+    /**
      * @return list<Line>
      */
     private function loans(): array
@@ -185,21 +261,25 @@ class ListDebtorsAction
 
                 return array_map(fn (int $number) => [
                     'personId' => (int) $plan->latest_reimbursed_by_id,
-                    'item' => new ReceivableItemData(
-                        key: "expected-{$plan->id}-{$number}",
-                        name: $plan->name,
-                        installment: InstallmentSchedule::label($number, $plan->installments_count),
-                        month: $plan->first_month->addMonthsNoOverflow($number - 1)->toDateString(),
-                        cardName: $plan->paymentSource?->name,
-                        transactionsCount: null,
-                        loan: null,
-                        amountCents: $plan->installment_cents,
-                        receivedCents: 0,
-                        openCents: 0,
-                        status: ReceivableStatus::Expected,
-                    ),
+                    'item' => self::expectedItem([
+                        'key' => "expected-{$plan->id}-{$number}",
+                        'name' => $plan->name,
+                        'installment' => InstallmentSchedule::label($number, $plan->installments_count),
+                        'month' => $plan->first_month->addMonthsNoOverflow($number - 1)->toDateString(),
+                        'cardName' => $plan->paymentSource?->name,
+                        'transactionsCount' => null,
+                        'loan' => null,
+                    ], $plan->installment_cents),
                 ], $next > $plan->installments_count ? [] : range($next, $plan->installments_count));
             });
+    }
+
+    /**
+     * @param  Fields  $fields
+     */
+    private static function expectedItem(array $fields, int $amountCents): ReceivableItemData
+    {
+        return new ReceivableItemData(...$fields, amountCents: $amountCents, receivedCents: 0, openCents: 0, status: ReceivableStatus::Expected);
     }
 
     /**

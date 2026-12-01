@@ -178,6 +178,7 @@ return [
         'day_of_month' => 'dia',
         'subcategory_id' => 'subcategoria',
         'person_id' => 'para quem',
+        'reimbursed_by_id' => 'reembolsado por',
         'payment_source_id' => 'forma de pagamento',
         'expected' => 'valor previsto',
         'expected_on' => 'data prevista',

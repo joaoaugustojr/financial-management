@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $account_id
  * @property string $name
+ * @property int|null $reimbursed_by_id who pays it back when it is charged on my card
  * @property int $expected_cents
  * @property int $due_day
  * @property CarbonImmutable $starts_month
@@ -25,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'subcategory_id', 'person_id', 'payment_source_id', 'expected_cents', 'due_day', 'starts_month', 'ends_month', 'is_active'])]
+#[Fillable(['name', 'subcategory_id', 'person_id', 'reimbursed_by_id', 'payment_source_id', 'expected_cents', 'due_day', 'starts_month', 'ends_month', 'is_active'])]
 class RecurringBill extends Model
 {
     use BelongsToAccount;
