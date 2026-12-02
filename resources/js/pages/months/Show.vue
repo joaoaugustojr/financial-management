@@ -9,6 +9,7 @@ import {
     ChevronsDownUp,
     ChevronsUpDown,
     Plus,
+    RefreshCw,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CardStatementController from '@/actions/App/Http/Controllers/CardStatementController';
@@ -195,6 +196,15 @@ const openMonth = () =>
                     :incomes="incomes"
                     :statements="statements"
                 />
+                <Button
+                    variant="outline"
+                    :disabled="isOpening"
+                    title="Traz o que falta do cadastro e atualiza nome, classificação e vencimento das contas não pagas. Não muda valores nem exclui nada."
+                    @click="openMonth"
+                >
+                    <RefreshCw />
+                    {{ isOpening ? 'Sincronizando…' : 'Sincronizar' }}
+                </Button>
                 <Button @click="billEditor.openNew()">
                     <Plus />
                     Nova conta

@@ -21,7 +21,8 @@ class OpenMonthAction
 {
     /**
      * Opens the payment month and copies in its recurring bills, manual installments
-     * and recurring incomes. Running it again only adds what is still missing.
+     * and recurring incomes. Running it again (the month's "Sincronizar") adds what is
+     * missing and brings unpaid copies up to date with the registry, never their amounts.
      * Whatever goes on a card whose invoice is imported is left out: it reaches the month inside
      * that invoice. Rows someone else pays back stay out too: they only reach "A receber".
      */
@@ -29,6 +30,8 @@ class OpenMonthAction
     {
         return DB::transaction(function () use ($month): PaymentMonth {
             $paymentMonth = PaymentMonth::firstOrCreate(['payment_month' => $month]);
+
+            $this->refreshUnpaid($month);
 
             $this->copyMissing($month, Bill::class, 'recurring_bill_id',
                 RecurringBill::query()->where('is_active', true)->whereNull('reimbursed_by_id')->whereRelation('paymentSource', 'imports_statements', false)->where(fn (Builder $query) => $this->activeIn($query, $month))->get(),
@@ -81,6 +84,34 @@ class OpenMonthAction
             }
 
             $row::create([...$attributes($source), 'payment_month' => $month, $originColumn => $source->getKey()]);
+        }
+    }
+
+    /**
+     * Name, classification and due date of unpaid bills follow their registry row again,
+     * e.g. after its payment source changed. Amounts and paid bills are never touched.
+     */
+    private function refreshUnpaid(CarbonImmutable $month): void
+    {
+        $bills = Bill::query()->where('payment_month', $month)->whereNull('paid_on')
+            ->where(fn (Builder $query) => $query->whereNotNull('recurring_bill_id')->orWhereNotNull('installment_plan_id'))
+            ->with(['recurringBill', 'installmentPlan'])
+            ->get();
+
+        foreach ($bills as $bill) {
+            $origin = $bill->recurringBill ?? $bill->installmentPlan;
+
+            if ($origin === null) {
+                continue;
+            }
+
+            $dueDay = $origin instanceof RecurringBill ? $origin->due_day : (int) $origin->due_day;
+
+            $bill->update([
+                ...$origin->classificationAttributes(),
+                'name' => $origin->name,
+                'due_date' => Month::dayIn($month, $dueDay),
+            ]);
         }
     }
 

@@ -68,6 +68,28 @@ test('opening a month again adds only what is missing and keeps what was entered
     expect(Bill::where('recurring_bill_id', $later->id)->exists())->toBeTrue();
 });
 
+test('syncing brings unpaid bills up to the registry without touching amounts or paid bills', function () {
+    $pix = PaymentSource::factory()->create($this->mine);
+    $rent = RecurringBill::factory()->create([...$this->mine, 'name' => 'Aluguel', 'due_day' => 5, 'expected_cents' => 100000]);
+    $plan = InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Sofá', 'first_month' => '2027-01-01']);
+    $paid = RecurringBill::factory()->create([...$this->mine, 'name' => 'Luz']);
+
+    openMonth('2027-01');
+    Bill::where('recurring_bill_id', $rent->id)->sole()->update(['expected_cents' => 95000]);
+    Bill::where('recurring_bill_id', $paid->id)->sole()->update(['paid_cents' => 1234, 'paid_on' => '2027-01-08']);
+    $rent->update(['name' => 'Aluguel novo', 'payment_source_id' => $pix->id, 'due_day' => 12, 'expected_cents' => 120000]);
+    $plan->update(['payment_source_id' => $pix->id]);
+    $paid->update(['name' => 'Energia', 'payment_source_id' => $pix->id]);
+    openMonth('2027-01');
+
+    $rentBill = Bill::where('recurring_bill_id', $rent->id)->sole();
+    expect([$rentBill->name, $rentBill->payment_source_id, $rentBill->due_date->toDateString(), $rentBill->expected_cents])
+        ->toBe(['Aluguel novo', $pix->id, '2027-01-12', 95000]);
+    expect(Bill::where('installment_plan_id', $plan->id)->sole()->payment_source_id)->toBe($pix->id);
+    expect(Bill::where('recurring_bill_id', $paid->id)->sole()->only(['name', 'paid_cents']))->toBe(['name' => 'Luz', 'paid_cents' => 1234]);
+    expect(Bill::count())->toBe(3);
+});
+
 test('only recurring entries active in the month are copied', function () {
     $included = [
         RecurringBill::factory()->create([...$this->mine, 'starts_month' => '2027-03-01']),

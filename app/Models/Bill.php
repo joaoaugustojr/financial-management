@@ -57,6 +57,14 @@ class Bill extends Model
     }
 
     /**
+     * @return BelongsTo<RecurringBill, $this>
+     */
+    public function recurringBill(): BelongsTo
+    {
+        return $this->belongsTo(RecurringBill::class);
+    }
+
+    /**
      * @return BelongsTo<InstallmentPlan, $this>
      */
     public function installmentPlan(): BelongsTo

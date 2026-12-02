@@ -365,6 +365,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **"Reembolsado por" nunca vira conta**, em nenhum cartão: fica só no "A receber" (terceiros não mexem nos meus números).
 - Mês já aberto não muda: o que faltar entra à mão com "Nova conta", como qualquer cadastro feito depois de abrir o mês.
 
+### Sincronizar o mês com o cadastro (2026-12-02)
+
+- **Botão "Sincronizar" no mês aberto.** Roda a abertura de novo: traz o que falta do cadastro (recorrentes e parcelamentos manuais) e atualiza **nome, subcategoria, para quem, forma de pagamento e vencimento** das contas **ainda não pagas** que vieram do cadastro.
+- **Nunca muda valor nem exclui:** o valor da conta no mês continua o que estava (eu posso tê-lo ajustado), e conta paga não é tocada.
+- **Efeito colateral aceito:** uma conta que excluí do mês, mas cuja origem ainda vale para ele, volta ao sincronizar. Basta excluí-la de novo. Uma conta que passou para um cartão com fatura importada não sai do mês; excluo à mão se a fatura já a trouxer.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).
