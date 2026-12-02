@@ -59,15 +59,31 @@ const result = computed(
     () => page.flash.import as ImportResultData | undefined,
 );
 
+const pendingAtVisit = ref(new Set<string>());
+
+watch(
+    () => props.statement?.id,
+    () =>
+        (pendingAtVisit.value = new Set(
+            props.groups
+                .filter((group) => !group.isFromLink && !group.isCategorized)
+                .map((group) => group.key),
+        )),
+    { immediate: true },
+);
+
+const isToCategorize = (group: TransactionGroupData) =>
+    !group.isCategorized || pendingAtVisit.value.has(group.key);
 const linkedGroups = computed(() =>
-    props.groups.filter((group) => group.isFromLink),
+    props.groups.filter((group) => !isToCategorize(group)),
 );
-const manualGroups = computed(() =>
-    props.groups.filter((group) => !group.isFromLink),
-);
+const manualGroups = computed(() => props.groups.filter(isToCategorize));
 const countOf = (groups: TransactionGroupData[]) =>
     groups.reduce((sum, group) => sum + group.transactionIds.length, 0);
 const linkedCount = computed(() => countOf(linkedGroups.value));
+const fromLinkCount = computed(() =>
+    countOf(props.groups.filter((group) => group.isFromLink)),
+);
 const pendingCount = computed(() =>
     countOf(props.groups.filter((group) => !group.isCategorized)),
 );
@@ -102,7 +118,7 @@ const stats = computed(() => {
         return [];
     }
 
-    const pendingGroups = manualGroups.value.filter(
+    const pendingGroups = props.groups.filter(
         (group) => !group.isCategorized,
     ).length;
 
@@ -111,7 +127,7 @@ const stats = computed(() => {
             label: 'Pelo vínculo',
             icon: Link2,
             tone: 'text-positive',
-            value: linkedCount.value,
+            value: fromLinkCount.value,
             foot: 'categorizados sozinhos',
         },
         {
@@ -390,7 +406,7 @@ const submit = () => {
                     v-else
                     class="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground"
                 >
-                    Tudo desta fatura chegou categorizado pelo vínculo.
+                    Tudo desta fatura já está categorizado.
                 </p>
             </section>
 
@@ -416,7 +432,7 @@ const submit = () => {
                             <span class="flex min-w-0 flex-col">
                                 <span
                                     class="text-base font-semibold tracking-tight"
-                                    >Categorizados pelo vínculo</span
+                                    >Já categorizados</span
                                 >
                                 <span class="text-sm text-muted-foreground"
                                     >{{
@@ -426,7 +442,8 @@ const submit = () => {
                                             'lançamentos',
                                         )
                                     }}
-                                    · abra para revisar ou corrigir</span
+                                    · pelo vínculo ou antes, abra para revisar
+                                    ou corrigir</span
                                 >
                             </span>
                         </span>
@@ -439,7 +456,7 @@ const submit = () => {
                         :groups="visibleLinkedGroups"
                         :categories="categories"
                         :people="people"
-                        label="Lançamentos categorizados pelo vínculo"
+                        label="Lançamentos já categorizados"
                     />
                 </CollapsibleContent>
             </Collapsible>

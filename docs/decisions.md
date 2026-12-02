@@ -334,6 +334,7 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Parcelas nunca se agrupam**, mesmo na mesma loja: cada parcela é uma compra diferente (ex.: duas compras parceladas na farmácia).
 - **Desagrupar:** um grupo pode ser aberto nos seus lançamentos (botão "Desagrupar" ou tecla `D`), para ver cada um e categorizar, escolher "para quem" ou "reembolsado por" de forma diferente. "Agrupar" volta a uma linha só. Grupos cujos lançamentos já têm classificações diferentes abrem desagrupados.
 - **Busca** por descrição ou valor na tela de importação, filtrando os lançamentos para categorizar e os categorizados pelo vínculo.
+- **"Para categorizar" (2026-12-02)** mostra o que estava sem subcategoria ao abrir a tela. O que eu categorizo fica ali até sair da tela, para a linha não sumir enquanto uso o teclado. Na próxima visita vai para a seção recolhida "Já categorizados", junto com o que veio pelo vínculo.
 
 ### Deploy com um comando (2026-12-01)
 
