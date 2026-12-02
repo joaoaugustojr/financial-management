@@ -2,7 +2,6 @@
 
 namespace App\Data\CardStatements;
 
-use App\Enums\PaymentKind;
 use App\Support\Tenancy\TenantRule;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\MapName;
@@ -25,7 +24,7 @@ class ImportCardStatementData extends Data
     public static function rules(): array
     {
         return [
-            'payment_source_id' => ['required', 'integer', TenantRule::exists('payment_sources')->where('kind', PaymentKind::CreditCard->value)->whereNull('archived_at')],
+            'payment_source_id' => ['required', 'integer', TenantRule::exists('payment_sources')->where('imports_statements', true)->whereNull('archived_at')],
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ];
     }

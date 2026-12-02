@@ -5,7 +5,6 @@ namespace App\Actions\CardStatements;
 use App\Data\CardStatements\CardStatementData;
 use App\Data\CardTransactions\TransactionGroupData;
 use App\Data\PaymentSources\PaymentSourceData;
-use App\Enums\PaymentKind;
 use App\Models\CardStatement;
 use App\Models\PaymentMonth;
 use App\Models\PaymentSource;
@@ -25,7 +24,7 @@ class ShowStatementImportAction
     {
         $months = PaymentMonth::orderByDesc('payment_month')->pluck('payment_month')
             ->map(fn (CarbonImmutable $opened) => Month::format($opened));
-        $cards = PaymentSource::where('kind', PaymentKind::CreditCard)->withoutArchived()->orderBy('name')->get();
+        $cards = PaymentSource::where('imports_statements', true)->withoutArchived()->orderBy('name')->get();
 
         $month = $months->first(fn (string $opened) => $opened === $month)
             ?? $months->first(fn (string $opened) => $opened === Month::format($today))

@@ -356,6 +356,14 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Substitui a regra do saldo realizado de 2026-11-30** ("realizado = recebido + devolvido − pago − emprestado"). **Realizado = recebido − pago**, e a fatura paga entra **sem a parte de terceiros**. Devoluções e empréstimos ficam só no "A receber".
 - **Por quê:** o dinheiro de terceiros não é meu, nem para mais nem para menos. Contar a devolução e não contar a saída (ex.: a parcela num cartão cuja fatura não está no sistema) deixava o realizado melhor do que de fato foi.
 
+### Cartão com ou sem fatura importada (2026-12-02)
+
+- **Substitui a regra de 2026-11-30** ("cartão de crédito não vira conta ao abrir o mês"). Cada cartão diz se **a fatura chega por arquivo** (opção no cadastro, ligada nos cartões que já existiam).
+- **Com importação:** o mês mostra o espaço da fatura ("Importar CSV"), e recorrentes e parcelamentos manuais do cartão **não viram conta**: chegam pela fatura. A projeção desconta essas linhas da média do cartão.
+- **Sem importação:** o mês não espera fatura e a importação recusa o cartão. Recorrentes e parcelamentos do cartão **viram conta ao abrir o mês**, como no boleto.
+- **"Reembolsado por" nunca vira conta**, em nenhum cartão: fica só no "A receber" (terceiros não mexem nos meus números).
+- Mês já aberto não muda: o que faltar entra à mão com "Nova conta", como qualquer cadastro feito depois de abrir o mês.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

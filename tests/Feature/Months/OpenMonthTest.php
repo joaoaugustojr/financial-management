@@ -6,6 +6,7 @@ use App\Models\Income;
 use App\Models\InstallmentPlan;
 use App\Models\PaymentMonth;
 use App\Models\PaymentSource;
+use App\Models\Person;
 use App\Models\RecurringBill;
 use App\Models\RecurringIncome;
 use App\Models\User;
@@ -106,7 +107,7 @@ test('card and invoice-split installments do not become bills', function (Instal
     expect(Bill::count())->toBe(0);
 })->with([InstallmentOrigin::Card, InstallmentOrigin::InvoiceSplit]);
 
-test('recurring bills and manual installments paid by credit card do not become bills', function () {
+test('recurring bills and manual installments on a card with imported invoices do not become bills', function () {
     $card = PaymentSource::factory()->creditCard()->create($this->mine);
     RecurringBill::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'starts_month' => '2027-01-01']);
     InstallmentPlan::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'first_month' => '2027-01-01']);
@@ -114,6 +115,19 @@ test('recurring bills and manual installments paid by credit card do not become 
     openMonth('2027-01');
 
     expect(Bill::count())->toBe(0);
+});
+
+test('on a card without imported invoices they become bills, except what someone pays back', function () {
+    $card = PaymentSource::factory()->creditCard()->create([...$this->mine, 'imports_statements' => false]);
+    $mother = Person::factory()->create($this->mine);
+    RecurringBill::factory()->create([...$this->mine, 'name' => 'Streaming', 'payment_source_id' => $card->id, 'starts_month' => '2027-01-01']);
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Seguro', 'payment_source_id' => $card->id, 'first_month' => '2027-01-01']);
+    RecurringBill::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'starts_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
+    InstallmentPlan::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'first_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
+
+    openMonth('2027-01');
+
+    expect(Bill::orderBy('name')->pluck('name')->all())->toBe(['Seguro', 'Streaming']);
 });
 
 test('a due day past the end of the month falls on its last day', function (string $month, string $dueDate) {

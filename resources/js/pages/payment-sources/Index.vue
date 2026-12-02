@@ -25,7 +25,7 @@ const { isOpen, editing, isEditing, openNew, openEdit, close } =
 
 const detail = (source: PaymentSourceData) =>
     source.kind === 'credit_card'
-        ? `Fecha dia ${source.closingDay} · vence dia ${source.dueDay}`
+        ? `Fecha dia ${source.closingDay} · vence dia ${source.dueDay}${source.importsStatements ? ' · fatura importada' : ''}`
         : paymentKinds[source.kind].label;
 </script>
 

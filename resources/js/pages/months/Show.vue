@@ -109,7 +109,10 @@ const cards = computed(() =>
                     (statement) => statement.paymentSourceId === card.id,
                 ) ?? null,
         }))
-        .filter(({ card, statement }) => statement || !card.archived),
+        .filter(
+            ({ card, statement }) =>
+                statement || (card.importsStatements && !card.archived),
+        ),
 );
 
 const statementEditor = useRegistryEditor(() => props.statements);

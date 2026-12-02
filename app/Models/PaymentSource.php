@@ -18,10 +18,11 @@ use Illuminate\Support\Carbon;
  * @property PaymentKind $kind
  * @property int|null $closing_day
  * @property int|null $due_day
+ * @property bool $imports_statements
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'kind', 'closing_day', 'due_day'])]
+#[Fillable(['name', 'kind', 'closing_day', 'due_day', 'imports_statements'])]
 class PaymentSource extends Model
 {
     use Archivable;
@@ -37,6 +38,7 @@ class PaymentSource extends Model
     {
         return [
             'kind' => PaymentKind::class,
+            'imports_statements' => 'boolean',
         ];
     }
 }

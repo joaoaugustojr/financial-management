@@ -114,6 +114,7 @@ test('import validation', function (Closure $override, string $field) {
     'too big' => [fn () => ['file' => UploadedFile::fake()->create('fatura.csv', 3000, 'text/csv')], 'file'],
     'no card' => [fn () => ['payment_source_id' => null], 'payment_source_id'],
     'not a card' => [fn () => ['payment_source_id' => PaymentSource::factory()->create(test()->mine)->id], 'payment_source_id'],
+    'card without imported invoices' => [fn () => ['payment_source_id' => PaymentSource::factory()->creditCard()->create([...test()->mine, 'imports_statements' => false])->id], 'payment_source_id'],
     'archived card' => [fn () => ['payment_source_id' => PaymentSource::factory()->creditCard()->create([...test()->mine, 'archived_at' => now()])->id], 'payment_source_id'],
     'another account\'s card' => [fn () => ['payment_source_id' => PaymentSource::factory()->creditCard()->create()->id], 'payment_source_id'],
 ]);

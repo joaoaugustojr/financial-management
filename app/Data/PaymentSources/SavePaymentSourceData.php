@@ -16,10 +16,11 @@ class SavePaymentSourceData extends Data
         public PaymentKind $kind,
         public ?int $closingDay = null,
         public ?int $dueDay = null,
+        public bool $importsStatements = false,
     ) {}
 
     /**
-     * Only a credit card has invoice days; anything sent for other kinds is dropped.
+     * Only a credit card has invoice days and an imported invoice; anything sent for other kinds is dropped.
      *
      * @param  array<string, mixed>  $properties
      * @return array<string, mixed>
@@ -29,6 +30,7 @@ class SavePaymentSourceData extends Data
         if (($properties['kind'] ?? null) !== PaymentKind::CreditCard->value) {
             $properties['closing_day'] = null;
             $properties['due_day'] = null;
+            $properties['imports_statements'] = false;
         }
 
         return $properties;

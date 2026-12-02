@@ -49,6 +49,21 @@ test('days are dropped for non-card kinds', function () {
     expect($boleto->closing_day)->toBeNull();
 });
 
+test('a card chooses whether its invoice is imported, other kinds never are', function () {
+    $this->actingAs($this->user)
+        ->post(route('payment-sources.store'), ['name' => 'Porto', 'kind' => 'credit_card', 'closing_day' => 3, 'due_day' => 10, 'imports_statements' => false])
+        ->assertSessionHasNoErrors();
+    $this->post(route('payment-sources.store'), ['name' => 'Nubank', 'kind' => 'credit_card', 'closing_day' => 3, 'due_day' => 10, 'imports_statements' => true])
+        ->assertSessionHasNoErrors();
+    $this->post(route('payment-sources.store'), ['name' => 'Boleto', 'kind' => 'boleto', 'imports_statements' => true])
+        ->assertSessionHasNoErrors();
+
+    expect(PaymentSource::whereIn('name', ['Porto', 'Nubank', 'Boleto'])->orderBy('name')->pluck('imports_statements', 'name')->all())
+        ->toBe(['Boleto' => false, 'Nubank' => true, 'Porto' => false]);
+    expect(fn () => PaymentSource::factory()->create(['account_id' => $this->user->account_id, 'imports_statements' => true]))
+        ->toThrow(QueryException::class);
+});
+
 test('the database rejects a card without days', function () {
     expect(fn () => PaymentSource::factory()->create(['kind' => PaymentKind::CreditCard]))
         ->toThrow(QueryException::class);

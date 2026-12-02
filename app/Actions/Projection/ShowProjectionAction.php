@@ -8,7 +8,6 @@ use App\Data\Projection\ProjectionGroupData;
 use App\Data\Projection\ProjectionMonthData;
 use App\Data\Projection\ProjectionRowData;
 use App\Enums\CategoryIcon;
-use App\Enums\PaymentKind;
 use App\Models\Bill;
 use App\Models\CardStatement;
 use App\Models\CardTransaction;
@@ -113,7 +112,7 @@ class ShowProjectionAction
                 cents: $bill->expected_cents,
                 from: $bill->starts_month,
                 until: $bill->ends_month,
-                isOnCard: $bill->paymentSource->kind === PaymentKind::CreditCard,
+                isOnCard: $bill->paymentSource->imports_statements,
             ));
 
         $installments = $plans->map(fn (InstallmentPlan $plan) => ProjectedCharge::installments(

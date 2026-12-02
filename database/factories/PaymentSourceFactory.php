@@ -26,6 +26,6 @@ class PaymentSourceFactory extends Factory
 
     public function creditCard(int $closingDay = 3, int $dueDay = 10): static
     {
-        return $this->state(['kind' => PaymentKind::CreditCard, 'closing_day' => $closingDay, 'due_day' => $dueDay]);
+        return $this->state(['kind' => PaymentKind::CreditCard, 'closing_day' => $closingDay, 'due_day' => $dueDay, 'imports_statements' => true]);
     }
 }

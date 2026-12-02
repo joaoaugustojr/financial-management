@@ -14,6 +14,7 @@ class PaymentSourceData extends Data
         public PaymentKind $kind,
         public ?int $closingDay,
         public ?int $dueDay,
+        public bool $importsStatements,
         public bool $archived,
     ) {}
 
@@ -25,6 +26,7 @@ class PaymentSourceData extends Data
             kind: $source->kind,
             closingDay: $source->closing_day,
             dueDay: $source->due_day,
+            importsStatements: $source->imports_statements,
             archived: $source->isArchived(),
         );
     }

@@ -3,7 +3,6 @@
 namespace App\Actions\Months;
 
 use App\Enums\InstallmentOrigin;
-use App\Enums\PaymentKind;
 use App\Models\Bill;
 use App\Models\Income;
 use App\Models\InstallmentPlan;
@@ -23,7 +22,8 @@ class OpenMonthAction
     /**
      * Opens the payment month and copies in its recurring bills, manual installments
      * and recurring incomes. Running it again only adds what is still missing.
-     * Whatever is paid by credit card is left out: it reaches the month inside the card invoice.
+     * Whatever goes on a card whose invoice is imported is left out: it reaches the month inside
+     * that invoice. Rows someone else pays back stay out too: they only reach "A receber".
      */
     public function handle(CarbonImmutable $month): PaymentMonth
     {
@@ -31,7 +31,7 @@ class OpenMonthAction
             $paymentMonth = PaymentMonth::firstOrCreate(['payment_month' => $month]);
 
             $this->copyMissing($month, Bill::class, 'recurring_bill_id',
-                RecurringBill::query()->where('is_active', true)->whereRelation('paymentSource', 'kind', '!=', PaymentKind::CreditCard)->where(fn (Builder $query) => $this->activeIn($query, $month))->get(),
+                RecurringBill::query()->where('is_active', true)->whereNull('reimbursed_by_id')->whereRelation('paymentSource', 'imports_statements', false)->where(fn (Builder $query) => $this->activeIn($query, $month))->get(),
                 fn (RecurringBill $recurring) => [
                     ...$recurring->classificationAttributes(),
                     'name' => $recurring->name,
@@ -41,7 +41,7 @@ class OpenMonthAction
 
             // Only manual plans become a bill; card and invoice-split parcels live inside the card invoice.
             $this->copyMissing($month, Bill::class, 'installment_plan_id',
-                InstallmentPlan::query()->where('origin', InstallmentOrigin::Manual)->whereRelation('paymentSource', 'kind', '!=', PaymentKind::CreditCard)->where('first_month', '<=', $month)->get()
+                InstallmentPlan::query()->where('origin', InstallmentOrigin::Manual)->whereNull('reimbursed_by_id')->whereRelation('paymentSource', 'imports_statements', false)->where('first_month', '<=', $month)->get()
                     ->filter(fn (InstallmentPlan $plan) => $plan->schedule()->numberIn($month) !== null),
                 fn (InstallmentPlan $plan) => [
                     ...$plan->classificationAttributes(),

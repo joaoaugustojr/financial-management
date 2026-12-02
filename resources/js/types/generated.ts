@@ -210,6 +210,7 @@ name: string,
 kind: PaymentKind,
 closingDay: number | null,
 dueDay: number | null,
+importsStatements: boolean,
 archived: boolean,
 };
 export type PersonData = {
@@ -349,6 +350,7 @@ name: string,
 kind: PaymentKind,
 closing_day: number | null,
 due_day: number | null,
+imports_statements: boolean,
 };
 export type SavePersonData = {
 name: string,

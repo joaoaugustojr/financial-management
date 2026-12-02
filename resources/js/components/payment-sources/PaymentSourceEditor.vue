@@ -8,6 +8,7 @@ import ArchiveRecordButton from '@/components/registry/ArchiveRecordButton.vue';
 import EditorForm from '@/components/registry/EditorForm.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { useRegistryForm } from '@/composables/useRegistryForm';
 import { paymentKinds } from '@/lib/paymentKinds';
 import type { PaymentKind, PaymentSourceData } from '@/types/generated';
@@ -22,6 +23,7 @@ const { form, submit } = useRegistryForm(
         kind: (source?.kind ?? 'credit_card') as PaymentKind,
         closing_day: source?.closingDay?.toString() ?? '',
         due_day: source?.dueDay?.toString() ?? '',
+        imports_statements: source?.importsStatements ?? true,
     }),
     {
         store: () => PaymentSourceController.store.url(),
@@ -94,6 +96,22 @@ const kind = computed({
                 />
                 <InputError :message="form.errors.due_day" />
             </div>
+        </div>
+        <div
+            v-if="form.kind === 'credit_card'"
+            class="flex items-start justify-between gap-4"
+        >
+            <div class="grid gap-1">
+                <Label for="source-imports">Importar fatura por arquivo</Label>
+                <p class="text-sm text-muted-foreground">
+                    {{
+                        form.imports_statements
+                            ? 'O mês espera o CSV; o que está cadastrado neste cartão chega pela fatura.'
+                            : 'Recorrentes e parcelamentos deste cartão entram como contas ao abrir o mês.'
+                    }}
+                </p>
+            </div>
+            <Switch id="source-imports" v-model="form.imports_statements" />
         </div>
 
         <template #secondary="{ id }">
