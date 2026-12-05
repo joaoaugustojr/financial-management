@@ -71,15 +71,11 @@ test('references from another account are rejected', function () {
         ->assertSessionHasErrors('reimbursed_by_id');
 });
 
-test('only a plan on a credit card is paid back by someone', function () {
+test('a plan on any payment source is paid back by someone', function () {
     $mother = Person::factory()->create(['account_id' => $this->user->account_id]);
-    $card = PaymentSource::factory()->creditCard()->create(['account_id' => $this->user->account_id]);
 
     $this->actingAs($this->user)
         ->post(route('installment-plans.store'), [...$this->payload, 'reimbursed_by_id' => $mother->id])
-        ->assertSessionHasErrors(['reimbursed_by_id' => 'Só o que é pago no cartão de crédito pode ser reembolsado.']);
-
-    $this->post(route('installment-plans.store'), [...$this->payload, 'payment_source_id' => $card->id, 'reimbursed_by_id' => $mother->id])
         ->assertSessionHasNoErrors();
     expect(InstallmentPlan::sole()->reimbursed_by_id)->toBe($mother->id);
 });

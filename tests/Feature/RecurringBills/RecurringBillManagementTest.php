@@ -91,17 +91,14 @@ test('references from another account are rejected', function (string $field) {
     expect(RecurringBill::withoutGlobalScopes()->count())->toBe(0);
 })->with(['subcategory_id', 'person_id', 'payment_source_id']);
 
-test('only a bill on a credit card is paid back by someone', function () {
-    $card = PaymentSource::factory()->creditCard()->create(['account_id' => $this->user->account_id]);
+test('a bill on any payment source is paid back by someone of the account', function () {
     $foreignPerson = Person::factory()->create();
 
     $this->actingAs($this->user)
-        ->post(route('recurring-bills.store'), [...$this->payload, 'reimbursed_by_id' => $this->person->id])
-        ->assertSessionHasErrors(['reimbursed_by_id' => 'Só o que é pago no cartão de crédito pode ser reembolsado.']);
-    $this->post(route('recurring-bills.store'), [...$this->payload, 'payment_source_id' => $card->id, 'reimbursed_by_id' => $foreignPerson->id])
+        ->post(route('recurring-bills.store'), [...$this->payload, 'reimbursed_by_id' => $foreignPerson->id])
         ->assertSessionHasErrors('reimbursed_by_id');
 
-    $this->post(route('recurring-bills.store'), [...$this->payload, 'payment_source_id' => $card->id, 'reimbursed_by_id' => $this->person->id])
+    $this->post(route('recurring-bills.store'), [...$this->payload, 'reimbursed_by_id' => $this->person->id])
         ->assertSessionHasNoErrors();
     expect(RecurringBill::sole()->reimbursed_by_id)->toBe($this->person->id);
 });

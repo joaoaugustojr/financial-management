@@ -124,8 +124,6 @@ const { form, submit } = useRegistryForm(
         <ReimbursedByField
             v-model="form.reimbursed_by_id"
             :people="people"
-            :payment-sources="paymentSources"
-            :payment-source-id="form.payment_source_id"
             :error="form.errors.reimbursed_by_id"
         />
 

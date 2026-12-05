@@ -139,18 +139,19 @@ test('recurring bills and manual installments on a card with imported invoices d
     expect(Bill::count())->toBe(0);
 });
 
-test('on a card without imported invoices they become bills, except what someone pays back', function () {
-    $card = PaymentSource::factory()->creditCard()->create([...$this->mine, 'imports_statements' => false]);
+test('without imported invoices they become bills, except what someone pays back', function (bool $isCard) {
+    $factory = $isCard ? PaymentSource::factory()->creditCard() : PaymentSource::factory();
+    $source = $factory->create([...$this->mine, 'imports_statements' => false]);
     $mother = Person::factory()->create($this->mine);
-    RecurringBill::factory()->create([...$this->mine, 'name' => 'Streaming', 'payment_source_id' => $card->id, 'starts_month' => '2027-01-01']);
-    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Seguro', 'payment_source_id' => $card->id, 'first_month' => '2027-01-01']);
-    RecurringBill::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'starts_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
-    InstallmentPlan::factory()->create([...$this->mine, 'payment_source_id' => $card->id, 'first_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
+    RecurringBill::factory()->create([...$this->mine, 'name' => 'Streaming', 'payment_source_id' => $source->id, 'starts_month' => '2027-01-01']);
+    InstallmentPlan::factory()->create([...$this->mine, 'name' => 'Seguro', 'payment_source_id' => $source->id, 'first_month' => '2027-01-01']);
+    RecurringBill::factory()->create([...$this->mine, 'payment_source_id' => $source->id, 'starts_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
+    InstallmentPlan::factory()->create([...$this->mine, 'payment_source_id' => $source->id, 'first_month' => '2027-01-01', 'reimbursed_by_id' => $mother->id]);
 
     openMonth('2027-01');
 
     expect(Bill::orderBy('name')->pluck('name')->all())->toBe(['Seguro', 'Streaming']);
-});
+})->with(['card' => true, 'boleto' => false]);
 
 test('a due day past the end of the month falls on its last day', function (string $month, string $dueDate) {
     RecurringBill::factory()->create([...$this->mine, 'due_day' => 31, 'starts_month' => '2027-01-01']);

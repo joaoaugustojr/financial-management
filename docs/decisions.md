@@ -371,6 +371,12 @@ O que hoje está escrito dentro do texto da linha vira campo.
 - **Nunca muda valor nem exclui:** o valor da conta no mês continua o que estava (eu posso tê-lo ajustado), e conta paga não é tocada.
 - **Efeito colateral aceito:** uma conta que excluí do mês, mas cuja origem ainda vale para ele, volta ao sincronizar. Basta excluí-la de novo. Uma conta que passou para um cartão com fatura importada não sai do mês; excluo à mão se a fatura já a trouxer.
 
+### "Reembolsado por" em qualquer forma de pagamento (2026-12-05)
+
+- **Substitui, na decisão de 2026-12-01, "só quando a forma de pagamento é cartão de crédito".** Contas recorrentes e parcelamentos manuais têm "reembolsado por" em qualquer forma de pagamento (ex.: um boleto no meu nome que outra pessoa me repassa).
+- **Mesma regra do cartão sem importação:** a linha **não vira conta** ao abrir o mês e fica só no "A receber" (em aberto nos meses abertos, previsto nos parcelamentos futuros) e fora da projeção. Como não há fatura importada fora do cartão, o mês aberto sempre conta como devido.
+- **Efeito aceito:** o boleto reembolsado não aparece no mês como conta a pagar, então o vencimento não fica visível na tela do mês. Uma conta já copiada para um mês aberto antes de ganhar "reembolsado por" continua lá (sincronizar não exclui); excluo à mão.
+
 ### Status e cores
 
 - Hoje a conta paga é marcada **por cor** na planilha. No sistema, cada conta tem status com cor: **paga**, **pendente** e **vencida** (pendente com vencimento passado).

@@ -13,7 +13,6 @@ use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use Spatie\LaravelData\Support\Validation\ValidationContext;
 
 /**
  * A manual plan (financing, boleto, carnê). Card plans come from the statement import.
@@ -38,24 +37,16 @@ class SaveInstallmentPlanData extends Data
     /**
      * @return array<string, mixed>
      */
-    public static function rules(ValidationContext $context): array
+    public static function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:80'],
             ...ClassificationRules::rules(),
-            ...ClassificationRules::reimbursedBy($context),
+            ...ClassificationRules::reimbursedBy(),
             'installment' => ['required', new MoneyAmount(positive: true)],
             'installments_count' => ['required', 'integer', 'between:1,'.InstallmentPlan::MAX_INSTALLMENTS],
             'first_month' => ['required', 'date_format:Y-m'],
             'due_day' => ['required', 'integer', 'between:1,31'],
         ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public static function messages(): array
-    {
-        return ClassificationRules::messages();
     }
 }
