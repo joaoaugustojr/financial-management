@@ -11,7 +11,7 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { categoryIcon } from '@/lib/categoryIcons';
-import { billStatuses } from '@/lib/billStatus';
+import { billBadge, billStatuses, isDueToday } from '@/lib/billStatus';
 import { statementImportUrl } from '@/lib/cardStatements';
 import { formatDay, formatShortDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
@@ -74,7 +74,9 @@ const meta = computed(() => {
 const billMeta = (bill: BillData) => {
     const when = {
         paid: `paga em ${formatDay(bill.paidOn ?? bill.dueDate)}`,
-        pending: `vence ${formatDay(bill.dueDate)}`,
+        pending: isDueToday(bill.status, bill.dueDate)
+            ? 'vence hoje'
+            : `vence ${formatDay(bill.dueDate)}`,
         overdue: `venceu ${formatDay(bill.dueDate)}`,
     }[bill.status];
     const person = forPerson(bill.classification.personName);
@@ -197,8 +199,7 @@ const copyBoleto = async (line: string) => {
                     >
                     <span class="hidden w-24 shrink-0 justify-end sm:flex">
                         <StatusBadge
-                            :tone="billStatuses[bill.status].tone"
-                            :label="billStatuses[bill.status].label"
+                            v-bind="billBadge(bill.status, bill.dueDate)"
                         />
                     </span>
                 </li>

@@ -6,7 +6,7 @@ import IconTile from '@/components/IconTile.vue';
 import StatusBadge from '@/components/months/StatusBadge.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { billStatuses } from '@/lib/billStatus';
+import { billBadge, isDueToday } from '@/lib/billStatus';
 import { statementImportUrl } from '@/lib/cardStatements';
 import { formatDay, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
@@ -30,7 +30,9 @@ const meta = computed(() => {
 
     const when = statement.paidOn
         ? `paga em ${formatDay(statement.paidOn)}`
-        : `vence ${formatDay(statement.dueDate)}`;
+        : isDueToday(statement.status, statement.dueDate)
+          ? 'vence hoje'
+          : `vence ${formatDay(statement.dueDate)}`;
 
     return `Fatura · ${when} · ${plural(statement.transactionsCount, 'lançamento', 'lançamentos')}`;
 });
@@ -75,8 +77,7 @@ const importUrl = computed(() => statementImportUrl(props.month, props.cardId));
             >
             <StatusBadge
                 v-else-if="statement"
-                :tone="billStatuses[statement.status].tone"
-                :label="billStatuses[statement.status].label"
+                v-bind="billBadge(statement.status, statement.dueDate)"
             />
             <Button v-else variant="outline" size="sm" as-child>
                 <Link :href="importUrl">
