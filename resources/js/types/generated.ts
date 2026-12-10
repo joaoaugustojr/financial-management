@@ -55,7 +55,7 @@ thirdParties: ThirdPartyShareData[],
 };
 export type CategorizeTransactionsData = {
 ids: number[],
-subcategory_id?: number,
+subcategory_id?: number | null,
 person_id?: number | null,
 reimbursed_by_id?: number | null,
 };

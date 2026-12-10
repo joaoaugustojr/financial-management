@@ -196,7 +196,7 @@ const categorize = (
 const saveRow = (group: TransactionGroupData, changes: Changes) => {
     const targets = targetsOf(group);
     const focusKey =
-        changes.subcategory_id !== undefined
+        typeof changes.subcategory_id === 'number'
             ? nextUncategorizedAfter(group, targets)
             : group.key;
 
@@ -399,7 +399,9 @@ const meta = (group: TransactionGroupData) => {
                             :open="isOpen(group, 'subcategory')"
                             :categories="categories"
                             :subcategory-id="group.subcategoryId"
+                            clearable
                             @update:open="setOpen(group, 'subcategory', $event)"
+                            @clear="saveRow(group, { subcategory_id: null })"
                             @pick="
                                 (id) => saveRow(group, { subcategory_id: id })
                             "

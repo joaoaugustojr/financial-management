@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Check, Plus } from '@lucide/vue';
+import { ArrowLeft, Check, Plus, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import CommandCreateItem from '@/components/forms/CommandCreateItem.vue';
 import PickerButton from '@/components/forms/PickerButton.vue';
@@ -29,10 +29,12 @@ const props = defineProps<{
     categories: CategoryData[];
     subcategoryId: number | null;
     placeholder?: string;
+    clearable?: boolean;
 }>();
 const emit = defineEmits<{
     pick: [subcategoryId: number];
     create: [subcategory: NewSubcategory];
+    clear: [];
 }>();
 const isOpen = defineModel<boolean>('open', { required: true });
 
@@ -75,6 +77,11 @@ const pick = (subcategoryId: number) => {
     emit('pick', subcategoryId);
 };
 
+const clear = () => {
+    isOpen.value = false;
+    emit('clear');
+};
+
 const startCreating = (name: string) => {
     pendingName.value = name;
     step.value = 'category';
@@ -109,6 +116,15 @@ const create = (categoryId: number | null, categoryName: string | null) => {
             <Command v-if="step === 'search'" key="search">
                 <CommandInput placeholder="Buscar ou criar subcategoria…" />
                 <CommandList>
+                    <CommandGroup v-if="clearable && selected">
+                        <CommandItem value="clear" @select="clear">
+                            <X
+                                class="text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            Sem subcategoria
+                        </CommandItem>
+                    </CommandGroup>
                     <CommandGroup
                         v-for="category in active"
                         :key="category.id"

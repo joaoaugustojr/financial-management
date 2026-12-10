@@ -11,7 +11,7 @@ use Spatie\LaravelData\Optional;
 /**
  * Classifies a group of card transactions at once (usually every row sharing a
  * description). Only the fields sent change, so "para quem" can be set before the
- * subcategory is chosen.
+ * subcategory is chosen. A null subcategory clears a wrong choice.
  */
 #[MapName(SnakeCaseMapper::class)]
 class CategorizeTransactionsData extends Data
@@ -21,7 +21,7 @@ class CategorizeTransactionsData extends Data
      */
     public function __construct(
         public array $ids,
-        public int|Optional $subcategoryId,
+        public int|null|Optional $subcategoryId,
         public int|null|Optional $personId,
         public int|null|Optional $reimbursedById,
     ) {}
@@ -34,7 +34,7 @@ class CategorizeTransactionsData extends Data
         return [
             'ids' => ['required', 'array', 'min:1', 'max:500'],
             'ids.*' => ['integer', 'distinct', TenantRule::exists('card_transactions')],
-            'subcategory_id' => ['sometimes', 'required', 'integer', TenantRule::exists('subcategories')],
+            'subcategory_id' => ['sometimes', 'nullable', 'integer', TenantRule::exists('subcategories')],
             'person_id' => ['sometimes', 'nullable', 'integer', TenantRule::exists('people')],
             'reimbursed_by_id' => ['sometimes', 'nullable', 'integer', TenantRule::exists('people')],
         ];

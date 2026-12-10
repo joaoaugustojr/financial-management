@@ -16,7 +16,8 @@ class CategorizeTransactionsAction
     /**
      * Classifies the given transactions and remembers the result for each of their
      * descriptions once it has a subcategory, so the next import arrives categorized.
-     * The latest choice wins. Their card installment plans follow the subcategory and person.
+     * The latest choice wins, so clearing the subcategory forgets those descriptions.
+     * Their card installment plans follow the subcategory and person.
      */
     public function handle(CategorizeTransactionsData $data): void
     {
@@ -33,13 +34,22 @@ class CategorizeTransactionsAction
                     ->update($planChanges);
             }
 
-            CardTransaction::whereKey($data->ids)->whereNotNull('subcategory_id')->get()->toBase()
+            $byDescription = fn (bool $categorizedOnly) => CardTransaction::whereKey($data->ids)
+                ->when($categorizedOnly, fn ($query) => $query->whereNotNull('subcategory_id'))
+                ->get()->toBase()
                 ->groupBy(fn (CardTransaction $transaction) => (string) CardDescription::key($transaction->description))
-                ->except('')
-                ->each(fn ($transactions, string $key) => DescriptionLink::updateOrCreate(
-                    ['description' => $key],
-                    $transactions->first()->cardClassificationAttributes(),
-                ));
+                ->except('');
+
+            if (array_key_exists('subcategory_id', $changes) && $changes['subcategory_id'] === null) {
+                DescriptionLink::whereIn('description', $byDescription(false)->keys())->delete();
+
+                return;
+            }
+
+            $byDescription(true)->each(fn ($transactions, string $key) => DescriptionLink::updateOrCreate(
+                ['description' => $key],
+                $transactions->first()->cardClassificationAttributes(),
+            ));
         });
     }
 }

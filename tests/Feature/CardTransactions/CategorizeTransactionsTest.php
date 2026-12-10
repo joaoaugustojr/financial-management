@@ -99,6 +99,19 @@ test('only the fields sent change, and the link waits for a subcategory', functi
     expect(DescriptionLink::sole())->subcategory_id->toBe($this->groceries->id)->reimbursed_by_id->toBe($this->friend->id);
 });
 
+test('clearing the subcategory uncategorizes the rows and forgets their link', function () {
+    $transaction = cardTransaction('Loja Exemplo - Parcela 1/3');
+    $kept = cardTransaction('Padaria Exemplo');
+    categorize([$transaction->id, $kept->id]);
+
+    $this->actingAs($this->user)
+        ->patch(route('card-transactions.categorize'), ['ids' => [$transaction->id], 'subcategory_id' => null])
+        ->assertSessionHasNoErrors();
+
+    expect($transaction->refresh())->subcategory_id->toBeNull()->person_id->toBe($this->child->id);
+    expect(DescriptionLink::sole()->description)->toBe('padaria exemplo');
+});
+
 test('a description made only of numbers is categorized without a link', function () {
     $transaction = cardTransaction('123456');
 
@@ -149,7 +162,7 @@ test('categorization validation', function (Closure $override, string $field) {
     expect(DescriptionLink::count())->toBe(0);
 })->with([
     'no transactions' => [fn () => ['ids' => []], 'ids'],
-    'no subcategory' => [fn () => ['subcategory_id' => null], 'subcategory_id'],
+    'unknown subcategory' => [fn () => ['subcategory_id' => 999999], 'subcategory_id'],
     'unknown person' => [fn () => ['person_id' => 999999], 'person_id'],
 ]);
 
