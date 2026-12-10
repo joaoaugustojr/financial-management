@@ -265,22 +265,27 @@ class ShowChartsAction
         }
 
         [$month, $previousMonth] = [Month::format($selected), Month::format($previous)];
-        $changes = fn (array $now, array $before, callable $describe) => array_map(
-            fn (string|int $key) => $describe($key, $now[$key] ?? 0, $before[$key] ?? 0),
-            array_values(array_unique([...array_keys($now), ...array_keys($before)])),
-        );
+        $changes = fn (array $now, array $before, callable $describe) => collect(array_unique([...array_keys($now), ...array_keys($before)]))
+            ->mapWithKeys(fn (string|int $key) => [$key => $describe($key, $now[$key] ?? 0, $before[$key] ?? 0)]);
 
-        $categoryChanges = collect($changes(
+        $categoryChanges = $changes(
             $byCategory[$month],
             $byCategory[$previousMonth],
             fn (string $key, int $now, int $before) => new SpendingChangeData($key, self::categoryName($key, $categories), null, $now, $before),
-        ))->sortBy(fn (SpendingChangeData $change) => [$categories->get($change->key)->position ?? PHP_INT_MAX, $change->key]);
+        )->sortBy(fn (SpendingChangeData $change) => [$categories->get($change->key)->position ?? PHP_INT_MAX, $change->key]);
 
-        $risingSubcategories = collect($changes(
+        $subcategoryChanges = $changes(
             $spending[$month] ?? [],
             $spending[$previousMonth] ?? [],
             fn (int $id, int $now, int $before) => new SpendingChangeData(self::subcategoryKey($id), $subcategories->get($id)->name, $subcategories->get($id)->category->name, $now, $before),
-        ))
+        );
+
+        $subcategoriesByCategory = $subcategoryChanges
+            ->sortBy(fn (SpendingChangeData $change, int $id) => [$subcategories->get($id)->position, $id])
+            ->groupBy(fn (SpendingChangeData $change, int $id) => self::categoryKey($subcategories->get($id)->category_id))
+            ->map(fn ($group) => $group->values()->all());
+
+        $risingSubcategories = $subcategoryChanges
             ->filter(fn (SpendingChangeData $change) => $change->currentCents > $change->previousCents)
             ->sortByDesc(fn (SpendingChangeData $change) => $change->currentCents - $change->previousCents)
             ->take(self::RISING_SUBCATEGORIES);
@@ -289,6 +294,7 @@ class ShowChartsAction
             previousMonth: $previousMonth,
             categories: array_values($categoryChanges->all()),
             risingSubcategories: array_values($risingSubcategories->all()),
+            subcategoriesByCategory: $subcategoriesByCategory->all(),
         );
     }
 

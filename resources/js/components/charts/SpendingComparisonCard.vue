@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ArrowDownUp } from '@lucide/vue';
-import { computed } from 'vue';
+import { ArrowDownUp, ChevronDown } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { formatMonthName, monthName } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import type {
     SpendingChangeData,
     SpendingComparisonData,
@@ -19,9 +20,12 @@ const difference = (change: SpendingChangeData) =>
 const largest = computed(() =>
     Math.max(
         1,
-        ...(props.comparison?.categories ?? []).map((change) =>
-            Math.abs(difference(change)),
-        ),
+        ...[
+            ...(props.comparison?.categories ?? []),
+            ...Object.values(
+                props.comparison?.subcategoriesByCategory ?? {},
+            ).flat(),
+        ].map((change) => Math.abs(difference(change))),
     ),
 );
 
@@ -44,6 +48,34 @@ const changeTitle = (change: SpendingChangeData) => {
 
     return `${change.name}: ${verb} (${formatMoney(change.previousCents)} → ${formatMoney(change.currentCents)})`;
 };
+
+const subcategoriesOf = (change: SpendingChangeData) =>
+    props.comparison?.subcategoriesByCategory[change.key] ?? [];
+
+const expanded = ref(new Set<string>());
+const toggle = (key: string) => {
+    const next = new Set(expanded.value);
+
+    if (next.has(key)) {
+        next.delete(key);
+    } else {
+        next.add(key);
+    }
+
+    expanded.value = next;
+};
+
+const rows = computed(() =>
+    (props.comparison?.categories ?? []).flatMap((change) => [
+        { change, isSubcategory: false },
+        ...(expanded.value.has(change.key)
+            ? subcategoriesOf(change).map((sub) => ({
+                  change: sub,
+                  isSubcategory: true,
+              }))
+            : []),
+    ]),
+);
 
 const title = computed(() =>
     props.comparison
@@ -93,13 +125,43 @@ const title = computed(() =>
             <template v-else>
                 <ul class="flex flex-col gap-1">
                     <li
-                        v-for="change in comparison.categories"
+                        v-for="{ change, isSubcategory } in rows"
                         :key="change.key"
-                        class="flex min-h-10 items-center"
+                        :class="
+                            cn(
+                                'flex items-center',
+                                isSubcategory ? 'min-h-8 text-sm' : 'min-h-10',
+                            )
+                        "
                         :title="changeTitle(change)"
                     >
                         <span
-                            class="w-28 shrink-0 truncate font-medium sm:w-40"
+                            v-if="isSubcategory"
+                            class="w-28 shrink-0 truncate pl-5 text-muted-foreground sm:w-40"
+                            >{{ change.name }}</span
+                        >
+                        <button
+                            v-else-if="subcategoriesOf(change).length > 0"
+                            type="button"
+                            class="flex w-28 shrink-0 items-center gap-1 rounded-md text-left font-medium focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:w-40"
+                            :aria-expanded="expanded.has(change.key)"
+                            @click="toggle(change.key)"
+                        >
+                            <ChevronDown
+                                :class="
+                                    cn(
+                                        'size-4 shrink-0 text-muted-foreground transition-transform',
+                                        !expanded.has(change.key) &&
+                                            '-rotate-90',
+                                    )
+                                "
+                                aria-hidden="true"
+                            />
+                            <span class="truncate">{{ change.name }}</span>
+                        </button>
+                        <span
+                            v-else
+                            class="w-28 shrink-0 truncate pl-5 font-medium sm:w-40"
                             >{{ change.name }}</span
                         >
                         <span
@@ -119,7 +181,12 @@ const title = computed(() =>
                             />
                         </span>
                         <span
-                            class="w-28 shrink-0 text-right whitespace-nowrap tabular-nums sm:w-32"
+                            :class="
+                                cn(
+                                    'w-28 shrink-0 text-right whitespace-nowrap tabular-nums sm:w-32',
+                                    isSubcategory && 'text-muted-foreground',
+                                )
+                            "
                             >{{ changeLabel(change) }}</span
                         >
                     </li>

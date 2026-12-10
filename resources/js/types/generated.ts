@@ -407,6 +407,7 @@ export type SpendingComparisonData = {
 previousMonth: string,
 categories: SpendingChangeData[],
 risingSubcategories: SpendingChangeData[],
+subcategoriesByCategory: Record<string, SpendingChangeData[]>,
 };
 export type SpendingMonthData = {
 month: string,

@@ -150,6 +150,17 @@ test('the selected month is compared with the one before, by category and by sub
                 $change($groceries, 'Supermercado', 'Casa', 150000, 100000),
                 $change($power, 'Energia', 'Casa', 30000, 20000),
                 $change($water, 'Água', 'Casa', 15000, 10000),
+            ])
+            ->where('comparison.subcategoriesByCategory', [
+                "category-{$home->id}" => [
+                    $change($groceries, 'Supermercado', 'Casa', 150000, 100000),
+                    $change($power, 'Energia', 'Casa', 30000, 20000),
+                    $change($water, 'Água', 'Casa', 15000, 10000),
+                    $change($rent, 'Aluguel', 'Casa', 201000, 200000),
+                ],
+                "category-{$fun->id}" => [
+                    $change($restaurants, 'Restaurantes', 'Lazer', 25000, 40000),
+                ],
             ]));
 });
 
